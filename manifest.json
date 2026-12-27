@@ -1,14 +1,14 @@
 {
   "name": "Terraria de Noiadão",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "manifest_version": 1,
   "description": "Ficha e Gerenciador da mesa: turnos, baú compartilhado, diário de eventos e fichas dos jogadores.",
   "author": "Felipe Noiado",
-  "icon": "icone.svg",
+  "icon": "https://ifelipen.github.io/terraria-noiado/icone.svg",
   "action": {
     "title": "Terraria de Noiadão",
-    "icon": "icone.svg",
-    "popover": "gerenciador.html",
+    "icon": "https://ifelipen.github.io/terraria-noiado/icone.svg",
+    "popover": "https://ifelipen.github.io/terraria-noiado/gerenciador.html",
     "width": 460,
     "height": 760
   }
