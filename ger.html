@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gerenciador · Terraria de Noiadão</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ui:#2a3a86;--ui2:#1b2660;--edge:#0d1338;--hi:#5a6fd0;--ink:#f3efe2;--dim:#b9b4c9;--gold:#ffd84a;--grass:#4cbb3c;--red:#e8404a;--mana:#3c8cff}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{color:var(--ink);font:19px/1.25 VT323,ui-monospace,monospace;background:var(--ui2);display:flex;flex-direction:column}
+h1,h2,h3{font-family:"Pixelify Sans",VT323,sans-serif;line-height:1.05;margin:0;color:var(--gold);text-shadow:2px 2px 0 #000;font-weight:700}
+h1{font-size:24px}h2{font-size:19px;margin:12px 0 6px}
+.px{image-rendering:pixelated}
+button,input,select{font:inherit;color:var(--ink)}
+button{cursor:pointer;background:var(--hi);border:3px solid var(--edge);border-radius:4px;padding:2px 10px;min-height:38px;box-shadow:inset -3px -3px 0 rgba(0,0,0,.3),inset 3px 3px 0 rgba(255,255,255,.18)}
+button:hover{filter:brightness(1.15)}button:disabled{opacity:.4;cursor:not-allowed}
+button.ok{background:#2f8a3a}button.mal{background:#a8323a}button.mini{min-height:30px;padding:0 7px;font-size:17px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input,select{background:#10183f;border:3px solid var(--edge);border-radius:4px;padding:3px 6px;min-height:38px}
+header{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--ui);border-bottom:3px solid var(--edge)}
+header h1{flex:1}
+nav{display:flex;gap:4px;padding:6px 8px 0;background:var(--ui);border-bottom:3px solid var(--edge)}
+nav button{flex:1;font-size:17px;border-bottom:0;border-radius:4px 4px 0 0;min-height:34px;background:#1b2660;padding:0 4px}
+nav button[aria-selected=true]{background:var(--hi);color:var(--gold)}
+main{flex:1;overflow:auto;padding:8px 10px 14px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.row>input[type=text],.row>select.grow{flex:1 1 140px}
+.muted{color:var(--dim)}
+.caixa{background:var(--ui);border:3px solid var(--edge);border-radius:6px;padding:8px}
+.vez{text-align:center}.vez b{display:block;font-family:"Pixelify Sans";font-size:26px;color:var(--gold);text-shadow:2px 2px 0 #000;margin:2px 0}
+ol.ordem{list-style:none;margin:8px 0;padding:0}
+ol.ordem li{display:flex;align-items:center;gap:6px;padding:4px 6px;border:3px solid var(--edge);border-radius:4px;margin-bottom:4px;background:#1f2b70}
+ol.ordem li.on{background:#3d4fa8;border-color:var(--gold)}
+ol.ordem li .nm{flex:1}
+.tag{font-size:15px;padding:0 5px;border-radius:3px;background:#10183f;color:var(--dim)}
+.tag.npc{color:#ffb36b}.tag.jog{color:#8fd65a}
+.pvn{display:flex;align-items:center;gap:3px;font-size:17px}
+.bau{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:5px}
+.slot{position:relative;aspect-ratio:1;border:3px solid var(--edge);border-radius:4px;background:#1f2b70;display:grid;place-items:center;padding:4px;min-height:0;box-shadow:none}
+.slot img{width:70%;height:70%;object-fit:contain}
+.slot .q{position:absolute;right:3px;bottom:0;font-size:17px;text-shadow:1px 1px 0 #000,-1px -1px 0 #000}
+.slot.on{border-color:var(--gold);background:#3d4fa8}
+.diario p{margin:0;padding:4px 6px;border-left:4px solid var(--hi);background:#1f2b70;margin-bottom:4px;border-radius:0 4px 4px 0}
+.diario small{color:var(--dim)}
+.diario .drop{border-color:#ffd84a}.diario .morte{border-color:#e8404a}.diario .npc{border-color:#ff9a3c}.diario .item{border-color:#4cbb3c}.diario .turno{border-color:#5a6fd0}.diario .nota{border-color:#b9b4c9}
+.card{background:var(--ui);border:3px solid var(--edge);border-radius:6px;padding:8px;margin-bottom:8px}
+.card h3{font-size:19px}
+.bar{position:relative;height:21px;background:#10183f;border:2px solid var(--edge);border-radius:3px;margin:2px 0;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0}
+.bar span{position:relative;display:block;font-size:16px;padding-left:5px;line-height:17px;text-shadow:1px 1px 0 #000}
+.at{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0}
+.kF,.kH,.kA,.kR,.kP{font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:help}
+.kF{color:#ff5252}.kH{color:#4fa8ff}.kA{color:#ff9a3c}.kR{color:#8fd65a}.kP{color:#ff7a95}
+.chips{display:flex;gap:4px;flex-wrap:wrap}.chips span{font-size:15px;background:#10183f;border-radius:3px;padding:0 5px}
+details summary{cursor:pointer;color:var(--gold)}
+.mini-inv{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.mini-inv span{display:flex;align-items:center;gap:3px;font-size:16px}.mini-inv img{width:20px;height:20px}
+#toast{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);background:#10183f;border:3px solid var(--gold);border-radius:4px;padding:4px 10px;display:none;z-index:9}
+#off{padding:20px;text-align:center}
+.relogio{text-align:center}.relogio .hora{display:block;font-family:"Pixelify Sans";font-size:34px;color:var(--gold);text-shadow:2px 2px 0 #000;margin:2px 0}
+.fase{display:inline-block;padding:0 8px;border-radius:3px;background:#10183f;font-size:17px}
+.fase.dia{color:#ffd84a}.fase.ataque{color:#ff6b6b}.fase.noite{color:#a9b8ff}
+.linhaacao{display:flex;align-items:center;gap:6px;margin:4px 0;padding:4px 6px;background:#1f2b70;border:3px solid var(--edge);border-radius:4px}
+.linhaacao .nm{flex:1}
+.ameaca{display:flex;align-items:center;gap:8px;justify-content:center;margin:6px 0;font-size:22px}
+.ameaca img{width:40px;height:40px}
+.pedido{background:#3a2d10;border:3px solid var(--gold);border-radius:6px;padding:6px 8px;margin-bottom:8px}
+.lista-npc li{display:flex;align-items:center;gap:6px;padding:4px 6px;border:3px solid var(--edge);border-radius:4px;margin-bottom:4px;background:#1f2b70}
+.lista-npc{list-style:none;margin:6px 0;padding:0}.lista-npc .nm{flex:1}
+</style>
+</head>
+<body>
+<header><h1>Gerenciador <small id="versao" style="font:14px VT323,monospace;color:var(--dim);text-shadow:none">v4</small></h1><button id="abrirFicha" title="Abre a sua ficha por cima da mesa">Minha ficha</button></header>
+<nav role="tablist">
+  <button role="tab" data-tab="turnos" aria-selected="true">Dia</button>
+  <button role="tab" data-tab="bau" aria-selected="false">Baú</button>
+  <button role="tab" data-tab="diario" aria-selected="false">Diário</button>
+  <button role="tab" data-tab="jogadores" aria-selected="false">Jogadores</button>
+</nav>
+<main>
+<div id="off" hidden><p>Abra este Gerenciador dentro de uma sala do Owlbear Rodeo.</p></div>
+
+<section id="turnos">
+  <div class="caixa relogio"><span class="muted" id="diaN">Dia 1</span><span class="hora" id="hora">08:00</span><span class="fase" id="fase"></span></div>
+  <div id="painel"></div>
+  <h2>Grupo</h2>
+  <div class="row"><button id="tPuxar" title="Coloca no grupo todo mundo da sala que já abriu a ficha">Puxar jogadores</button></div>
+  <ul class="lista-npc" id="grupo"></ul>
+  <h2>NPCs em cena</h2>
+  <ul class="lista-npc" id="npcs"></ul>
+  <div class="row"><input type="text" id="nNome" placeholder="Nome do NPC" aria-label="Nome do NPC"><input type="number" id="nPV" min="0" style="width:74px" placeholder="PV" aria-label="PV do NPC"><button class="ok" id="nAdd">Adicionar</button></div>
+  <details style="margin-top:10px"><summary>Ajustar relógio</summary>
+    <p class="muted" style="font-size:16px;margin:4px 0">Muda só a hora, sem gastar Fome e Sede de ninguém. Serve pra corrigir engano.</p>
+    <div class="row"><button class="mini" id="hMenos">−1h</button><button class="mini" id="hMais">+1h</button><button class="mini mal" id="dReset" title="Volta pro Dia 1 às 8h">Recomeçar do Dia 1</button></div></details>
+</section>
+
+<section id="bau" hidden>
+  <div class="bau" id="bauGrid"></div>
+  <p class="muted" id="bauVazio">O baú está vazio. Mande itens pela sua ficha, no Armazenamento, com <b>Enviar pro baú</b>.</p>
+  <div class="row" id="pegarRow" hidden><span id="pegarNome" style="flex:1"></span><input type="number" id="pegarQ" value="1" min="1" style="width:70px" aria-label="Quantidade"><button class="ok" id="pegar" title="Tira do baú e coloca na sua ficha">Pegar</button></div>
+  <h2>Registrar drop</h2>
+  <div class="row"><select id="dItem" class="grow" aria-label="Item"></select><input type="number" id="dQ" value="1" min="1" style="width:70px" aria-label="Quantidade"></div>
+  <div class="row"><input type="text" id="dDe" placeholder="De onde caiu (opcional)" aria-label="De onde caiu"><button class="ok" id="dAdd" title="Coloca o drop no baú e registra no Diário">Dropar no baú</button></div>
+</section>
+
+<section id="diario" hidden>
+  <div class="row"><select id="eTipo" aria-label="Tipo do evento"><option value="drop">Drop</option><option value="morte">Morte</option><option value="npc">NPC apareceu</option><option value="nota" selected>Nota</option></select>
+    <input type="text" id="eTxt" placeholder="O que aconteceu?" aria-label="O que aconteceu"></div>
+  <div class="row"><button class="ok" id="eAdd">Registrar</button><span style="flex:1"></span><button class="mal mini" id="eLimpar" title="Apaga o Diário inteiro, pra todo mundo">Limpar diário</button></div>
+  <div class="diario" id="log"></div>
+</section>
+
+<section id="jogadores" hidden>
+  <div id="pedidos"></div>
+  <div id="cards"></div>
+  <div id="extra"></div>
+</section>
+</main>
+<div id="toast" role="status"></div>
+<script>document.write('<script src="obr.js?v='+Date.now()+'"><\/script>')</script>
+<script>
+const K='tdn.ger',FK='tdn.ficha',SK='tdn.s',BK='tdn.bk.',EK='tdn.env.',PED='tdn.ped',CONV='tdn.conv',REC='tdn.rec';
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const abc=(a,b)=>a.localeCompare(b,'pt-BR');
+const DEF=()=>({d:{n:1,h:8,f:'acao',ac:{}},o:[],bau:{},log:[],ev:{},seq:0});
+const AT=[['F','Força','kF'],['H','Habilidade','kH'],['R','Resistência','kR'],['A','Armadura','kA'],['P','Poder de Fogo','kP']];
+const ACOES=[['combate','Combate','entrou em combate'],['criar','Criar','criou algo'],['descansar','Descansar','descansou'],['encontrar','Encontrar recurso','procurou recursos'],['explorar','Explorar','explorou'],['reparar','Reparar','reparou algo']];
+const ALM={poder:'Alma do poder',visao:'Alma da visão',luz:'Alma da luz',noite:'Alma da noite',voo:'Alma do voo',estranheza:'Alma da estranheza'};
+const PESO={dia:{luz:40,poder:40,visao:5,voo:5,noite:5,estranheza:5},noite:{noite:40,estranheza:40,poder:5,visao:5,luz:5,voo:5}};
+let G=DEF(),RM={},IT={},EU='',ME=null,PL=[],selB='',GM=false;
+const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)};
+const icon=id=>IT[id]?IT[id][1]:'';
+const nome=id=>IT[id]?IT[id][0]:id;
+const d100=()=>1+Math.floor(Math.random()*100),d6=()=>1+Math.floor(Math.random()*6);
+const hh=h=>String(h%24).padStart(2,'0')+':00';
+const norm=m=>{const g=Object.assign(DEF(),JSON.parse(JSON.stringify(m||{})));g.d=Object.assign(DEF().d,g.d||{});g.o=(g.o||[]).filter(p=>p.k!=='n'||p.n);return g};
+async function mut(fn){
+  const m=await OBR.room.getMetadata();const g=norm(m[K]);
+  fn(g);while(g.log.length>20&&JSON.stringify(g).length>9000)g.log.pop();
+  await OBR.room.setMetadata({[K]:g});G=g;render();
+}
+const log=(g,k,x)=>g.log.unshift([Date.now(),k,x,EU]);
+const evento=(g,pid,t,v)=>{if(!pid)return;g.seq++;const L=g.ev[pid]=g.ev[pid]||[];L.push([g.seq,t,v]);while(L.length>30)L.shift()};
+const grupo=g=>g.o.filter(p=>p.k==='j');
+const sorteia=tipo=>{const P=PESO[tipo];let r=Math.random()*Object.values(P).reduce((a,b)=>a+b,0);for(const k in P){r-=P[k];if(r<0)return k}return Object.keys(P)[0]};
+const almaHTML=k=>`<img class="px" src="almas/${k}.png" alt=""> ${esc(ALM[k])}`;
+
+/* abas */
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>{x.setAttribute('aria-selected',x===b);$(x.dataset.tab).hidden=x!==b})});
+
+/* ---------- Dia ---------- */
+function renderDia(){
+  const d=G.d,gp=grupo(G);
+  $('diaN').textContent='Dia '+d.n;$('hora').textContent=hh(d.h);
+  const F={acao:[d.h<12?'Manhã':'Tarde','dia'],ataque:['Ataque!','ataque'],fuga:['Noite: hora de se proteger','noite'],sono:['Noite: dormir','noite']}[d.f]||['',''];
+  $('fase').textContent=F[0];$('fase').className='fase '+F[1];
+  let h='';
+  if(d.f==='acao'){
+    const falta=(d.h<12?12:18)-d.h;
+    h=`<p class="muted" style="margin:6px 0;font-size:16px">${falta} ${falta>1?'turnos':'turno'} até o ataque ${d.h<12?'do meio-dia':'da noite'}. Toda ação gasta 1 de Fome e 1 de Sede, menos Descansar, que recupera 1 PV e 1 PM.</p>`;
+    h+=gp.length?gp.map(p=>`<div class="linhaacao"><span class="nm">${esc(p.n)}</span><select data-ac="${esc(p.id||p.n)}" aria-label="Ação de ${esc(p.n)}"><option value="">Ação…</option>${ACOES.map(([k,n])=>`<option value="${k}"${d.ac[p.id||p.n]===k?' selected':''}>${n}</option>`).join('')}</select></div>`).join('')
+      :'<p class="muted">Ninguém no grupo ainda. Use <b>Puxar jogadores</b>, aqui embaixo.</p>';
+    const pront=gp.filter(p=>d.ac[p.id||p.n]).length;
+    h+=`<div class="row" style="justify-content:center"><button class="ok" id="dConf" ${gp.length?'':'disabled'} title="Aplica as ações e passa 1 hora">Confirmar turno (${pront}/${gp.length})</button></div>`;
+  }else if(d.f==='ataque'){
+    h=`<div class="caixa" style="margin-top:8px;text-align:center"><b style="color:#ff6b6b">${d.h>=18?'Ataque da noite':'Ataque do meio-dia'}${d.extra?' (de novo)':''}</b>
+      <div class="ameaca">${almaHTML(d.am)}</div><p class="muted" style="margin:0;font-size:16px">O mestre escolhe as criaturas dessa alma. O combate gasta 1 hora, 1 de Fome e 1 de Sede.</p>
+      <div class="row" style="justify-content:center"><button class="ok" id="dFimC">Fim do combate</button></div></div>`;
+  }else if(d.f==='fuga'){
+    h=`<div class="caixa" style="margin-top:8px"><p style="margin:0 0 6px">Sem abrigo, o grupo precisa fugir e passar num teste.</p>
+      <div class="row"><button class="ok" id="fAbrigo" title="O grupo está num abrigo: noite segura">Estão no abrigo</button></div>
+      <div class="row"><label class="muted" for="fCD">CD do teste</label><input type="number" id="fCD" min="1" style="width:70px" value="${d.cd??''}" placeholder="—"></div>
+      <div class="row"><button class="ok" id="fPass">Passaram</button><button class="mal" id="fFalha" title="Rola a chance de 35% de não serem atacados">Falharam</button></div></div>`;
+  }else if(d.f==='sono'){
+    h=`<div class="caixa" style="margin-top:8px"><p style="margin:0 0 6px">Quantas horas cada um dormiu? Cada hora recupera 1 PV e 1 PM. Quem dormir menos de 10h fica Cansado até descansar o que faltou.</p>`
+      +(gp.map(p=>`<div class="linhaacao"><span class="nm">${esc(p.n)}</span><input type="number" min="0" max="24" value="10" style="width:70px" data-sono="${esc(p.id||p.n)}" aria-label="Horas que ${esc(p.n)} dormiu">h</div>`).join('')||'<p class="muted">Ninguém no grupo.</p>')
+      +`<div class="row" style="justify-content:center"><button class="ok" id="sFim">Começar o Dia ${d.n+1}</button></div></div>`;
+  }
+  $('painel').innerHTML=h;
+  $('grupo').innerHTML=gp.map(p=>`<li><span class="nm">${esc(p.n)}</span><button class="mini mal" data-morte="${esc(p.n)}" title="Morreu: registra no Diário e tira do grupo">☠</button><button class="mini" data-tira="${esc(p.n)}" title="Tira do grupo sem registrar">✕</button></li>`).join('')||'<li class="muted">Vazio</li>';
+  const np=G.o.filter(p=>p.k==='n');
+  $('npcs').innerHTML=np.map(p=>`<li><span class="nm">${esc(p.n)}</span>${p.pvm!=null?`<span class="pvn"><button class="mini" data-pv="${esc(p.n)}" data-d="-1" aria-label="Tirar 1 PV">−</button>${p.pv}/${p.pvm} PV<button class="mini" data-pv="${esc(p.n)}" data-d="1" aria-label="Dar 1 PV">+</button></span>`:''}<button class="mini mal" data-morte="${esc(p.n)}" title="Morreu: registra no Diário e tira da cena">☠</button><button class="mini" data-tira="${esc(p.n)}" title="Tira da cena sem registrar">✕</button></li>`).join('')||'<li class="muted">Nenhum</li>';
+}
+const novoAtaque=(g,extra)=>{const d=g.d,tp=d.h>=18?'noite':'dia';d.am=sorteia(tp);d.f='ataque';d.extra=!!extra;log(g,'npc',`${hh(d.h)}: ataque! Ameaça da ${ALM[d.am]}`)};
+$('painel').onchange=e=>{const s=e.target.closest('[data-ac]');if(!s)return;const k=s.dataset.ac,v=s.value;mut(g=>{if(v)g.d.ac[k]=v;else delete g.d.ac[k]})};
+$('painel').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='dConf')mut(g=>{const d=g.d,gp=grupo(g),txt=[];
+    for(const p of gp){const k=p.id||p.n,a=d.ac[k]||'';if(!a){txt.push(`${p.n} não fez nada`);continue}
+      const A=ACOES.find(x=>x[0]===a);txt.push(`${p.n} ${A[2]}`);evento(g,p.id,a==='descansar'?'r':'a',1)}
+    log(g,'turno',`Dia ${d.n}, ${hh(d.h)}: `+txt.join(', '));d.ac={};d.h++;
+    if(d.h===12||d.h===18)novoAtaque(g)});
+  if(b.id==='dFimC')mut(g=>{const d=g.d;for(const p of grupo(g))evento(g,p.id,'a',1);log(g,'turno',`${hh(d.h)}: fim do combate contra a ${ALM[d.am]}`);d.h++;
+    d.f=d.h>=19?'fuga':'acao';delete d.am;delete d.extra});
+  if(b.id==='fAbrigo')mut(g=>{log(g,'turno',`${hh(g.d.h)}: o grupo passou a noite no abrigo`);g.d.f='sono'});
+  if(b.id==='fPass')mut(g=>{const cd=$('fCD').value;log(g,'turno',`${hh(g.d.h)}: o grupo fugiu${cd?' (CD '+cd+')':''} e não sofre mais ataques esta noite`);g.d.f='sono'});
+  if(b.id==='fFalha')mut(g=>{const r=d100(),cd=$('fCD').value;g.d.cd=cd||undefined;
+    if(r<=35){log(g,'turno',`${hh(g.d.h)}: falharam na fuga${cd?' (CD '+cd+')':''}, mas tiveram sorte (${r} nos 35%). Sem mais ataques esta noite`);g.d.f='sono'}
+    else{log(g,'turno',`${hh(g.d.h)}: falharam na fuga${cd?' (CD '+cd+')':''} e o azar veio (${r}, precisava de até 35)`);novoAtaque(g,1)}});
+  if(b.id==='sFim'){const H={};document.querySelectorAll('[data-sono]').forEach(i=>H[i.dataset.sono]=Math.max(0,Math.min(24,Math.floor(+i.value||0))));
+    mut(g=>{const d=g.d,txt=[];for(const p of grupo(g)){const h=H[p.id||p.n]??10;txt.push(`${p.n} ${h}h${h<10?' (Cansado)':''}`);evento(g,p.id,'s',h)}
+      log(g,'turno',`Noite do Dia ${d.n}: dormiram `+(txt.join(', ')||'ninguém'));
+      d.n++;d.h=8;d.f='acao';d.ac={};delete d.cd;
+      const r=d100();if(r<=5){const q=d6();log(g,'npc',`Dia ${d.n}: ${q} ${q>1?'NPCs aparecem':'NPC aparece'} hoje (${r} nos 5%)`)}else log(g,'turno',`Dia ${d.n} começou às 08:00`)})}
+};
+$('hMenos').onclick=()=>mut(g=>{g.d.h=Math.max(8,g.d.h-1);if(g.d.f!=='acao'){g.d.f='acao';delete g.d.am}});
+$('hMais').onclick=()=>mut(g=>{g.d.h=Math.min(19,g.d.h+1)});
+$('dReset').onclick=()=>{if(confirm('Voltar pro Dia 1 às 8h? O Baú e o Diário continuam.'))mut(g=>{g.d=DEF().d;log(g,'turno','O relógio voltou pro Dia 1, 08:00')})};
+$('tPuxar').onclick=()=>{const L=[...(ME?[ME]:[]),...PL].filter(p=>p.role!=='GM'&&p.metadata?.[FK]);
+  mut(g=>{let n=0;for(const p of L){const nm=p.metadata[FK].n||p.name,e=g.o.find(x=>x.id===p.id)||g.o.find(x=>!x.id&&x.k==='j'&&x.n===nm);if(e){e.n=nm;e.id=p.id;continue}g.o.push({n:nm,k:'j',id:p.id});n++}toast(n?`${n} entrou no grupo`:'Todo mundo já está no grupo')})};
+$('nAdd').onclick=()=>{const n=$('nNome').value.trim();if(!n){toast('Escreva um nome');return}const pv=$('nPV').value===''?null:Math.max(0,+$('nPV').value);
+  mut(g=>{if(g.o.some(p=>p.n===n)){toast('Já tem alguém com esse nome');return}const e={n,k:'n'};if(pv!=null){e.pv=pv;e.pvm=pv}g.o.push(e);log(g,'npc',`NPC apareceu: ${n}`)});$('nNome').value='';$('nPV').value=''};
+$('nNome').onkeydown=e=>{if(e.key==='Enter')$('nAdd').click()};
+document.querySelector('#turnos').addEventListener('click',e=>{const b=e.target.closest('[data-pv],[data-morte],[data-tira]');if(!b)return;const d=b.dataset;
+  if(d.pv!=null)mut(g=>{const p=g.o.find(x=>x.n===d.pv);if(p)p.pv=Math.max(0,Math.min(p.pvm,p.pv+ +d.d))});
+  else mut(g=>{const i=g.o.findIndex(x=>x.n===(d.morte??d.tira));if(i<0)return;if(d.morte!=null)log(g,'morte',`☠ ${g.o[i].n} morreu`);g.o.splice(i,1)})});
+
+/* ---------- Baú ---------- */
+function renderBau(){
+  const ids=Object.keys(G.bau).filter(k=>G.bau[k]>0).sort((a,b)=>abc(nome(a),nome(b)));
+  if(!ids.includes(selB))selB='';
+  $('bauGrid').innerHTML=ids.map(id=>`<button class="slot${id===selB?' on':''}" data-b="${id}" title="${esc(nome(id))}"><img class="px" src="${icon(id)}" alt="${esc(nome(id))}"><span class="q">${G.bau[id]}</span></button>`).join('');
+  $('bauVazio').hidden=!!ids.length;$('pegarRow').hidden=!selB;
+  if(selB){$('pegarNome').textContent=nome(selB)+' ('+G.bau[selB]+')';$('pegarQ').max=G.bau[selB]}
+}
+$('bauGrid').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;selB=selB===b.dataset.b?'':b.dataset.b;$('pegarQ').value=1;render()};
+$('pegar').onclick=()=>{const id=selB,q=Math.max(1,Math.floor(+$('pegarQ').value||1));let ok=false;
+  mut(g=>{if(!(g.bau[id]>=q)){toast('O baú não tem tudo isso');return}g.bau[id]-=q;if(!g.bau[id])delete g.bau[id];log(g,'item',`${EU} pegou ${q}× ${nome(id)} do baú`);ok=true}).then(()=>{if(!ok)return;
+    let L=[];try{L=JSON.parse(localStorage.getItem('tdn-receber')||'[]')}catch(e){}L.push([id,q]);localStorage.setItem('tdn-receber',JSON.stringify(L));toast(`${q}× ${nome(id)} foi pra sua ficha`)})};
+$('dAdd').onclick=()=>{const id=$('dItem').value,q=Math.max(1,Math.floor(+$('dQ').value||1)),de=$('dDe').value.trim();
+  mut(g=>{g.bau[id]=(g.bau[id]||0)+q;log(g,'drop',`Drop: ${q}× ${nome(id)}${de?' de '+de:''}`)});$('dDe').value='';toast('Drop no baú')};
+
+/* ---------- Diário ---------- */
+function renderLog(){$('log').innerHTML=G.log.length?G.log.map(([t,k,x,a])=>`<p class="${k}">${esc(x)}<br><small>${new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}${a?' · '+esc(a):''}</small></p>`).join(''):'<p class="muted nota">Nada registrado ainda.</p>'}
+$('eAdd').onclick=()=>{const x=$('eTxt').value.trim();if(!x){toast('Escreva o que aconteceu');return}const k=$('eTipo').value;
+  const pre={drop:'Drop: ',morte:'☠ ',npc:'NPC apareceu: ',nota:''}[k];mut(g=>log(g,k,pre+x));$('eTxt').value=''};
+$('eTxt').onkeydown=e=>{if(e.key==='Enter')$('eAdd').click()};
+$('eLimpar').onclick=()=>{if(confirm('Apagar o Diário inteiro pra todo mundo da sala?'))mut(g=>{g.log=[]})};
+
+/* ---------- Jogadores ---------- */
+const barra=(v,m,cor,rot)=>v==null||!m?'':`<div class="bar" title="${rot}"><i style="width:${Math.max(0,Math.min(100,v/m*100))}%;background:${cor}"></i><span>${rot} ${v}/${m}</span></div>`;
+const meta=(p,k)=>p?.metadata?.[k];
+const lst=(p,k)=>Array.isArray(meta(p,k))?meta(p,k):[];
+function card(p,botao){const f=meta(p,FK);
+  if(!f)return `<div class="card">${botao||''}<h3>${esc(p.name)}</h3><p class="muted" style="margin:4px 0 0">Ainda não abriu a ficha nesta sala.</p></div>`;
+  const inv=Object.entries(f.inv||{}).sort((a,b)=>abc(nome(a[0]),nome(b[0])));
+  return `<div class="card">${botao||''}<h3>${esc(f.n||'Sem nome')} <small class="muted">· ${esc(p.name)}${p.role==='GM'?' (mestre)':''}</small></h3>
+    <div class="muted">${esc(f.r||'Sem raça')}${f.a?' · '+esc(f.a):''} · Nível ${f.nv}</div>
+    ${barra(f.pv,f.pvm,'#c8303c','PV')}${barra(f.pm,f.pmm,'#2f6fd6','PM')}${barra(f.fo,f.fom,'#c9822b','Fome')}${barra(f.se,f.sem,'#2aa3c9','Sede')}
+    ${f.sg?barra(f.sg[0],f.sg[1],'#8a1020','Sede Sanguínea'):''}${f.en?barra(f.en[0],f.en[1],'#c9b52b','Energia'):''}
+    <div class="at">${AT.map(([k,n,c])=>`<span><span class="${c}" title="${n}">${k}</span> ${f.at?.[k]??0}</span>`).join('')}</div>
+    ${f.arma?`<div>Arma: ${esc(f.arma)}</div>`:''}
+    ${f.st?.length?`<div class="chips">${[...f.st].sort(abc).map(s=>`<span>${esc(s)}</span>`).join('')}</div>`:''}
+    <details><summary>Mochila (${inv.length})</summary><div class="mini-inv">${inv.map(([id,q])=>`<span title="${esc(nome(id))}"><img class="px" src="${icon(id)}" alt="">${q}× ${esc(nome(id))}</span>`).join('')||'<span class="muted">Vazia</span>'}</div></details></div>`}
+const verBtn=id=>`<button class="mini" data-ver="${esc(id)}" title="Abre a ficha completa por cima da mesa" style="float:right">Ver ficha</button>`;
+function renderCards(){
+  const outros=[...PL].sort((a,b)=>abc(a.name,b.name)),eu=ME;
+  if(!eu){$('cards').innerHTML='';return}
+  let ped='',ext='';
+  /* pedidos que chegaram pra mim */
+  const meus=new Set(lst(eu,CONV)),rec=new Set(lst(eu,REC));
+  for(const p of outros)if(lst(p,PED).includes(eu.id)&&!meus.has(p.id)&&!rec.has(p.id))
+    ped+=`<div class="pedido"><b>${esc(p.name)}</b> quer ver a sua ficha.<div class="row"><button class="ok mini" data-aceita="${esc(p.id)}">Aceitar</button><button class="mal mini" data-recusa="${esc(p.id)}">Recusar</button></div></div>`;
+  $('pedidos').innerHTML=ped;
+  if(GM){
+    $('cards').innerHTML=outros.map(p=>card(p,meta(p,SK)?verBtn(p.id):'')).join('')||'<p class="muted">Nenhum jogador na sala.</p>';
+    const on=new Set(PL.map(p=>p.id));
+    const bks=Object.entries(RM).filter(([k])=>k.startsWith(BK)).map(([k,v])=>[k.slice(BK.length),v]).sort((a,b)=>abc(a[1][0]||'',b[1][0]||''));
+    if(bks.length){const sel=`<option value="">Mandar pra…</option>`+outros.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+      ext=`<h2>Backups das fichas</h2><p class="muted" style="font-size:16px;margin:0 0 6px">Cópia que a sala guarda de cada ficha. Se alguém perder a ficha, mande o backup pra ele: a pessoa precisa aceitar na ficha dela.</p>`
+      +bks.map(([id,[n,pn,ts]])=>`<div class="card"><h3>${esc(n||'Sem nome')} <small class="muted">· ${esc(pn)}${on.has(id)?'':' (fora da sala)'}</small></h3><div class="muted" style="font-size:16px">Salvo em ${new Date(ts).toLocaleString('pt-BR')}</div>
+        <div class="row"><button class="mini" data-ver="${esc(id)}">Ver ficha</button><select class="grow" data-envia="${esc(id)}" aria-label="Mandar esse backup pra qual jogador">${sel}</select><button class="mini mal" data-apaga="${esc(id)}" title="Apaga esse backup da sala">Apagar</button></div></div>`).join('');}
+  }else{
+    const libera=outros.filter(p=>lst(p,CONV).includes(eu.id)),pedi=new Set(lst(eu,PED));
+    $('cards').innerHTML=card(eu)+libera.map(p=>card(p,meta(p,SK)?verBtn(p.id):'')).join('');
+    const resto=outros.filter(p=>p.role!=='GM'&&!libera.includes(p)&&meta(p,FK));
+    if(resto.length)ext+=`<h2>Pedir pra ver a ficha</h2>`+resto.map(p=>{const rcs=lst(p,REC).includes(eu.id);
+      return `<div class="linhaacao"><span class="nm">${esc(meta(p,FK).n||p.name)} <small class="muted">· ${esc(p.name)}</small></span>${pedi.has(p.id)?`<span class="muted">${rcs?'Recusou':'Pedido enviado'}</span><button class="mini" data-cancela="${esc(p.id)}">Cancelar</button>`:`<button class="mini" data-pede="${esc(p.id)}">Pedir</button>`}</div>`}).join('');
+    const vem=outros.filter(p=>meus.has(p.id));
+    if(vem.length)ext+=`<h2>Quem pode ver a sua ficha</h2>`+vem.map(p=>`<div class="linhaacao"><span class="nm">${esc(p.name)}</span><button class="mini mal" data-tiraacesso="${esc(p.id)}">Tirar acesso</button></div>`).join('');
+  }
+  $('extra').innerHTML=ext;
+}
+const setLst=async(k,fn)=>{const m=await OBR.player.getMetadata();const L=new Set(Array.isArray(m[k])?m[k]:[]);fn(L);await OBR.player.setMetadata({[k]:[...L]})};
+$('jogadores').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.ver){localStorage.setItem('tdn-ver',d.ver);OBR.modal.open({id:'tdn.ver',url:new URL('index.html?ver=1&v='+Date.now(),location.href).href,width:1100,height:900})}
+  if(d.aceita){await setLst(CONV,L=>L.add(d.aceita));await setLst(REC,L=>L.delete(d.aceita));toast('Pedido aceito')}
+  if(d.recusa){await setLst(REC,L=>L.add(d.recusa));toast('Pedido recusado')}
+  if(d.pede){await setLst(PED,L=>L.add(d.pede));toast('Pedido enviado')}
+  if(d.cancela)await setLst(PED,L=>L.delete(d.cancela));
+  if(d.tiraacesso){await setLst(CONV,L=>L.delete(d.tiraacesso));toast('Acesso tirado')}
+  if(d.apaga&&confirm('Apagar esse backup da sala?'))await OBR.room.setMetadata({[BK+d.apaga]:undefined});
+});
+$('jogadores').addEventListener('change',async e=>{const s=e.target.closest('[data-envia]');if(!s||!s.value)return;const de=s.dataset.envia,para=s.value,bk=RM[BK+de],pn=PL.find(p=>p.id===para)?.name;
+  if(bk&&confirm(`Mandar a ficha "${bk[0]||'sem nome'}" pra ${pn}? Ele vai poder aceitar ou recusar.`)){await OBR.room.setMetadata({[EK+para]:[Date.now(),bk[3],bk[0]]});toast('Ficha enviada')}s.value=''});
+
+function render(){renderDia();renderBau();renderLog();renderCards()}
+$('abrirFicha').onclick=()=>OBR.modal.open({id:'tdn.ficha',url:new URL('index.html?v='+Date.now(),location.href).href,width:1100,height:900});
+fetch('itens.json').then(r=>r.json()).then(d=>{IT=d;$('dItem').innerHTML=Object.entries(IT).sort((a,b)=>abc(a[1][0],b[1][0])).map(([k,v])=>`<option value="${k}">${esc(v[0])}</option>`).join('');render()});
+
+if(!new URLSearchParams(location.search).has('obrref')){$('off').hidden=false;document.querySelectorAll('section,nav,header button').forEach(e=>e.hidden=true)}
+else OBR.onReady(async()=>{
+  EU=await OBR.player.getName();
+  ME={id:await OBR.player.getId(),name:EU,role:await OBR.player.getRole(),metadata:await OBR.player.getMetadata()};GM=ME.role==='GM';
+  PL=await OBR.party.getPlayers();
+  RM=await OBR.room.getMetadata();G=norm(RM[K]);render();
+  OBR.room.onMetadataChange(m=>{RM=m;G=norm(m[K]);render()});
+  OBR.party.onChange(p=>{PL=p;renderCards()});
+  OBR.player.onChange(p=>{EU=p.name;ME={id:p.id,name:p.name,role:p.role,metadata:p.metadata};GM=p.role==='GM';renderCards()});
+});
+</script>
+</body>
+</html>
