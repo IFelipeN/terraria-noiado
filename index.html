@@ -2367,7 +2367,7 @@ function mesaEvento(t,v){const f=rfx(),st=n=>{const i=S.status.indexOf(n);return
   if(t==='k'){S.conhece={...(S.conhece||{}),[v]:1};msg=`Agora você sabe o que fazer com ${ITEMS[v]?.n||v}`}
   if(t==='kf'){S.inspF={...(S.inspF||{}),[v[0]]:v[1]};msg=`Não entendeu ${ITEMS[v[0]]?.n||v[0]}. Só tenta de novo amanhã`}
   if(t==='r'||t==='s'){S.pv=Math.min(maxPV(),(S.pv??maxPV())+v);if(!f.semPM)S.pm=Math.min(maxPM(),(S.pm??maxPM())+v);
-    if(t==='r')S.sonoFalta=Math.max(0,(S.sonoFalta||0)-v);else S.sonoFalta=(S.sonoFalta||0)+Math.max(0,10-v);
+    if(t==='r')S.sonoFalta=Math.max(0,(S.sonoFalta||0)-v);else{S.sonoFalta=(S.sonoFalta||0)+Math.max(0,10-v);S.cons=0}
     const i=st('Cansado');if(S.sonoFalta>0&&i<0)S.status.push('Cansado');if(!(S.sonoFalta>0)&&i>=0)S.status.splice(i,1);
     msg=(t==='s'?`Dormiu ${v}h`:`Descansou ${v}h`)+`: +${v} PV`+(f.semPM?'':` e +${v} PM`)+(S.sonoFalta>0?` · Cansado, faltam ${S.sonoFalta}h de descanso`:'')}
   renderAll();save();if(msg)toast(msg)}
