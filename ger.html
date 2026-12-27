@@ -74,7 +74,7 @@ details summary{cursor:pointer;color:var(--gold)}
 </style>
 </head>
 <body>
-<header><h1>Gerenciador <small id="versao" style="font:14px VT323,monospace;color:var(--dim);text-shadow:none">v6</small></h1><button id="abrirFicha" title="Abre a sua ficha por cima da mesa">Minha ficha</button></header>
+<header><h1>Gerenciador <small id="versao" style="font:14px VT323,monospace;color:var(--dim);text-shadow:none">v7</small></h1><button id="abrirFicha" title="Abre a sua ficha por cima da mesa">Minha ficha</button></header>
 <nav role="tablist">
   <button role="tab" data-tab="turnos" aria-selected="true">Dia</button>
   <button role="tab" data-tab="bau" aria-selected="false">Baú</button>
@@ -190,7 +190,12 @@ function renderDia(){
   const np=G.o.filter(p=>p.k==='n');
   $('npcs').innerHTML=np.map(p=>`<li><span class="nm">${esc(p.n)}</span>${p.pvm!=null?`<span class="pvn"><button class="mini" data-pv="${esc(p.n)}" data-d="-1" aria-label="Tirar 1 PV">−</button>${p.pv}/${p.pvm} PV<button class="mini" data-pv="${esc(p.n)}" data-d="1" aria-label="Dar 1 PV">+</button></span>`:''}<button class="mini mal" data-morte="${esc(p.n)}" title="Morreu: registra no Diário e tira da cena">☠</button><button class="mini" data-tira="${esc(p.n)}" title="Tira da cena sem registrar">✕</button></li>`).join('')||'<li class="muted">Nenhum</li>';
 }
-const ficha=p=>{const q=[...(ME?[ME]:[]),...PL].find(x=>x.id===p.id);return q?.metadata?.[FK]};
+const BKC={};
+async function descomprime(s){const u=Uint8Array.from(atob(s),c=>c.charCodeAt(0));return JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text())}
+const doBackup=id=>{const bk=RM[BK+id];if(!bk)return null;const c=BKC[id];if(c&&c.ts===bk[2])return c.f;
+  if(!c||c.ts!==bk[2]){BKC[id]={ts:bk[2],f:c?.f||null};descomprime(bk[3]).then(o=>{BKC[id]={ts:bk[2],f:{per:o.per||{},inv:Object.fromEntries(Object.entries(o.inv||{}).filter(([k,v])=>v>0)),con:Object.keys(o.conhece||{}),kf:o.inspF||{},velho:1}};renderDia()}).catch(()=>{})}
+  return BKC[id].f};
+const ficha=p=>{const q=[...(ME?[ME]:[]),...PL].find(x=>x.id===p.id);return q?.metadata?.[FK]||(p.id?doBackup(p.id):null)};
 const pronto=x=>x&&x.a&&(!acN(x.a)?.[2].length||(x.r&&(x.a!=='inspecionar'||x.it)));
 function linhaAcao(p,d){const k=p.id||p.n,x=d.ac[k]||{},A=acN(x.a),f=ficha(p);
   let s=`<div class="linhaacao" style="flex-wrap:wrap"><span class="nm">${esc(p.n)}</span><select data-k="${esc(k)}" data-f="a" aria-label="Ação de ${esc(p.n)}"><option value="">Ação…</option>${ACOES.map(([a,n])=>`<option value="${a}"${x.a===a?' selected':''}>${n}</option>`).join('')}</select>`;
@@ -201,9 +206,11 @@ function linhaAcao(p,d){const k=p.id||p.n,x=d.ac[k]||{},A=acN(x.a),f=ficha(p);
       +`<span class="muted">${f?.per?(f.per[pr]??0):'?'} + 1d6</span><label class="muted" for="cd${esc(k)}">CD</label><input id="cd${esc(k)}" type="number" min="1" style="width:60px" data-k="${esc(k)}" data-f="cd" value="${x.cd??''}" placeholder="—">`
       +`<select data-k="${esc(k)}" data-f="r" aria-label="Resultado do teste"><option value="">Teste…</option><option value="p"${x.r==='p'?' selected':''}>Passou</option><option value="f"${x.r==='f'?' selected':''}>Falhou</option></select></div>`;
     if(x.a==='inspecionar'){const con=new Set(f?.con||[]),kf=f?.kf||{};
-      const L=Object.keys(f?.inv||{}).filter(id=>!con.has(id)).sort((a,b)=>abc(nome(a),nome(b)));
-      s+=`<div class="row" style="flex-basis:100%;margin:2px 0"><select class="grow" data-k="${esc(k)}" data-f="it" aria-label="Item que vai inspecionar"><option value="">Qual item?</option>${L.map(id=>{const bl=kf[id]===d.n;return `<option value="${id}"${x.it===id?' selected':''}${bl?' disabled':''}>${esc(nome(id))}${bl?' (só amanhã)':''}</option>`}).join('')}</select></div>`;
-      if(!L.length)s+=`<div class="muted" style="flex-basis:100%;font-size:16px">${f?'Nada novo pra inspecionar na mochila.':'Abra a ficha pra ver a mochila.'}</div>`}}
+      const mo=Object.keys(f?.inv||{}).filter(id=>f.inv[id]>0),bau=Object.keys(G.bau).filter(id=>G.bau[id]>0&&!mo.includes(id));
+      const L=[...mo,...bau].filter(id=>IT[id]&&!con.has(id)).sort((a,b)=>abc(nome(a),nome(b))),noBau=new Set(bau);
+      s+=`<div class="row" style="flex-basis:100%;margin:2px 0"><select class="grow" data-k="${esc(k)}" data-f="it" aria-label="Item que vai inspecionar"><option value="">Qual item?</option>${L.map(id=>{const bl=kf[id]===d.n;return `<option value="${id}"${x.it===id?' selected':''}${bl?' disabled':''}>${esc(nome(id))}${noBau.has(id)?' (no baú)':''}${bl?' (só amanhã)':''}</option>`}).join('')}</select></div>`;
+      if(f?.velho)s+=`<div class="muted" style="flex-basis:100%;font-size:16px">Usando o backup da ficha: pode estar um pouco desatualizado.</div>`;
+      if(!L.length)s+=`<div class="muted" style="flex-basis:100%;font-size:16px">${f?'Nada novo pra inspecionar na mochila nem no baú.':'Não achei a ficha desse jogador: peça pra ele abrir a ficha uma vez.'}</div>`}}
   return s+'</div>'}
 const novoAtaque=(g,extra)=>{const d=g.d,tp=d.h>=18?'noite':'dia';d.am=sorteia(tp);d.f='ataque';d.extra=!!extra;log(g,'npc',`${hh(d.h)}: ataque! Ameaça da ${ALM[d.am]}`)};
 $('painel').onchange=e=>{const s=e.target.closest('[data-f]');if(!s)return;const k=s.dataset.k,f=s.dataset.f,v=s.value;
