@@ -1,33 +1,62 @@
 /* Terraria de Noiadão: liga a ficha à sala do Owlbear Rodeo */
 (()=>{
-const K='tdn.ger',FK='tdn.ficha',SK='tdn.s';
-const DEF=()=>({r:1,i:0,o:[],bau:{},log:[]});
+const K='tdn.ger',FK='tdn.ficha',SK='tdn.s',BK='tdn.bk.',EK='tdn.env.';
+const DEF=()=>({d:{n:1,h:8,f:'acao',ac:{}},o:[],bau:{},log:[],ev:{},seq:0});
 async function mut(fn){
   const m=await OBR.room.getMetadata();const g=Object.assign(DEF(),JSON.parse(JSON.stringify(m[K]||{})));
-  fn(g);while(g.log.length>20&&JSON.stringify(g).length>14000)g.log.pop();
+  fn(g);while(g.log.length>20&&JSON.stringify(g).length>9000)g.log.pop();
   await OBR.room.setMetadata({[K]:g});return g;
 }
-function fechar(rot){
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)};
+async function comprime(o){const r=new Response(new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream('deflate-raw')));return b64(new Uint8Array(await r.arrayBuffer()))}
+async function descomprime(s){const u=Uint8Array.from(atob(s),c=>c.charCodeAt(0));return JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text())}
+window.TDNdescomprime=descomprime;
+function fechar(rot,id){
   const x=document.createElement('button');x.textContent=rot;x.title='Fecha e volta pra mesa';
-  x.style.cssText='position:fixed;right:10px;bottom:10px;z-index:9999';x.onclick=()=>OBR.modal.close(TDN.SOVER?'tdn.ver':'tdn.ficha');document.body.append(x);
+  x.style.cssText='position:fixed;right:10px;bottom:10px;z-index:9999';x.onclick=()=>OBR.modal.close(id);document.body.append(x);
 }
 OBR.onReady(async()=>{
   if(TDN.SOVER){
-    /* modo mestre/colega: mostra a ficha de outro jogador, sem salvar nada aqui */
+    /* mostra a ficha de outro jogador, sem salvar nada aqui */
     const alvo=localStorage.getItem('tdn-ver');
     const faixa=document.createElement('div');
     faixa.style.cssText='position:sticky;top:0;z-index:9998;background:#a8323a;color:#fff;text-align:center;padding:6px 10px;border-bottom:3px solid #0d1338;font:20px VT323,monospace';
-    document.body.prepend(faixa);
-    const aplicar=L=>{const p=L.find(x=>x.id===alvo),o=p?.metadata?.[SK];
-      if(!o){faixa.textContent='Esse jogador não está na sala agora, ou ainda não abriu a ficha.';return}
-      TDN.carregar(o);faixa.textContent=`Vendo a ficha de ${o.nome||'personagem sem nome'} (${p.name}). Atualiza sozinha. O que você mexer aqui não salva.`};
-    aplicar(await OBR.party.getPlayers());OBR.party.onChange(aplicar);fechar('Fechar');return;
+    document.body.prepend(faixa);fechar('Fechar','tdn.ver');
+    let online=false;
+    const aplicar=L=>{const p=L.find(x=>x.id===alvo),o=p?.metadata?.[SK];if(!o)return false;online=true;
+      TDN.carregar(o);faixa.textContent=`Vendo a ficha de ${o.nome||'personagem sem nome'} (${p.name}). Atualiza sozinha. O que você mexer aqui não salva.`;return true};
+    if(!aplicar(await OBR.party.getPlayers())){
+      const bk=(await OBR.room.getMetadata())[BK+alvo];
+      if(bk){TDN.carregar(await descomprime(bk[3]));faixa.textContent=`Backup da ficha de ${bk[0]||'personagem sem nome'} (${bk[1]}), salvo em ${new Date(bk[2]).toLocaleString('pt-BR')}. O jogador não está na sala. O que você mexer aqui não salva.`}
+      else faixa.textContent='Esse jogador não está na sala e não tem backup da ficha.';
+    }
+    OBR.party.onChange(aplicar);return;
   }
-  const eu=await OBR.player.getName();
+  const eu=await OBR.player.getName(),meuId=await OBR.player.getId(),sala=OBR.room.id;
   const btn=document.getElementById('invSend');if(btn)btn.hidden=false;
   window.TDNenviar=(id,q)=>mut(g=>{g.bau[id]=(g.bau[id]||0)+q;g.log.unshift([Date.now(),'item',`${eu} mandou ${q}× ${TDN.ITEMS[id].n} pro baú`,eu])});
-  let t=0;const pub=()=>{clearTimeout(t);t=setTimeout(()=>{try{OBR.player.setMetadata({[FK]:TDN.resumo(),[SK]:TDN.copia()})}catch(e){}},500)};
+
+  /* resumo e cópia pra sala: o mestre vê, e fica o backup */
+  let t=0,tb=0,aviso=false;
+  const backup=async()=>{try{const o=TDN.copia(),z=await comprime(o),m=await OBR.room.getMetadata(),v=[o.nome||'',eu,Date.now(),z];
+    const tam=JSON.stringify({...m,[BK+meuId]:v}).length;
+    if(tam>15500){if(!aviso){aviso=true;OBR.notification.show('A sala do Owlbear está sem espaço pro backup da sua ficha. Avise o mestre.','WARNING')}return}
+    await OBR.room.setMetadata({[BK+meuId]:v})}catch(e){}};
+  const pub=()=>{clearTimeout(t);t=setTimeout(()=>{try{OBR.player.setMetadata({[FK]:TDN.resumo(),[SK]:TDN.copia()})}catch(e){}},500);clearTimeout(tb);tb=setTimeout(backup,4000)};
   window.TDNsalvou=pub;pub();
-  fechar('Fechar ficha');
+
+  /* eventos do dia (gasto das ações, descanso, sono) e ficha mandada pelo mestre */
+  const SEQ='tdn-seq-'+sala;let vistoEnv=+localStorage.getItem('tdn-env-'+sala)||0,ocupado=false;
+  const sync=async m=>{if(ocupado)return;ocupado=true;try{
+    const g=m[K];const L=g?.ev?.[meuId]||[];let s=+localStorage.getItem(SEQ)||0;
+    if(!localStorage.getItem(SEQ)){s=L.length?Math.max(...L.map(e=>e[0])):0;localStorage.setItem(SEQ,s)}
+    for(const [q,tp,v] of L)if(q>s){TDN.evento(tp,v);s=q;localStorage.setItem(SEQ,s)}
+    const env=m[EK+meuId];
+    if(env&&env[0]>vistoEnv){vistoEnv=env[0];localStorage.setItem('tdn-env-'+sala,vistoEnv);
+      if(confirm(`O mestre te mandou a ficha de "${env[2]||'personagem sem nome'}". Trocar a sua ficha atual por ela?`)){TDN.substituir(await descomprime(env[1]));OBR.notification.show('Ficha recuperada','SUCCESS')}
+      await OBR.room.setMetadata({[EK+meuId]:undefined})}
+  }finally{ocupado=false}};
+  sync(await OBR.room.getMetadata());OBR.room.onMetadataChange(sync);
+  fechar('Fechar ficha','tdn.ficha');
 });
 })();
