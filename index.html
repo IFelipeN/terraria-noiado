@@ -1320,7 +1320,8 @@ function renderRules(){
 function clampAll(){for(const k in S.attr)S.attr[k]=Math.min(S.attr[k],cap(k));
   const t=rg('perTeto');if(t)for(const k in S.per)S.per[k]=Math.min(S.per[k],t);
   S.pv=Math.min(S.pv??maxPV(),maxPV());S.pm=Math.min(S.pm??maxPM(),maxPM());S.fome=Math.min(S.fome,fMax());S.sede=Math.min(S.sede,sMax());S.sangue=Math.max(0,Math.min(S.sangue||0,sgMax()));S.energia=Math.max(0,Math.min(S.energia??enMax(),enMax()))}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));window.TDNsalvou?.()}catch(e){if(S.foto)toast('Sem espaço para salvar a imagem neste navegador')}}
+const SOVER=new URLSearchParams(location.search).has('ver');
+function save(){if(SOVER)return;try{localStorage.setItem(KEY,JSON.stringify(S));window.TDNsalvou?.()}catch(e){if(S.foto)toast('Sem espaço para salvar a imagem neste navegador')}}
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)}
 function log(html){S.log.unshift(html);S.log=S.log.slice(0,40);renderLog()}
 
@@ -2352,17 +2353,20 @@ $('invSend').onclick=()=>{const id=sel,q=Math.max(1,Math.floor(+$('invQty').valu
   S.inv[id]-=q;renderAll();save();
   window.TDNenviar(id,q).then(()=>toast(`${q}× ${ITEMS[id].n} foi pro baú da mesa`)).catch(()=>{S.inv[id]=(S.inv[id]||0)+q;renderAll();save();toast('Não deu pra enviar, o item voltou pra sua mochila')})};
 const RECV='tdn-receber';
-function receber(){let L;try{L=JSON.parse(localStorage.getItem(RECV)||'[]')}catch(e){L=[]}if(!L.length)return;localStorage.removeItem(RECV);const nm=[];
+function receber(){if(SOVER)return;let L;try{L=JSON.parse(localStorage.getItem(RECV)||'[]')}catch(e){L=[]}if(!L.length)return;localStorage.removeItem(RECV);const nm=[];
   for(const [id,q] of L){if(!ITEMS[id]||!(q>0))continue;S.inv[id]=(S.inv[id]||0)+q;nm.push(q+'× '+ITEMS[id].n)}renderAll();save();if(nm.length)toast('Recebido do baú: '+nm.join(', '))}
 addEventListener('storage',e=>{if(e.key===RECV&&e.newValue)receber()});
-window.TDN={ITEMS,icon,resumo:()=>{const f=rfx();return{n:S.nome||'',j:S.jogador||'',r:S.raca||'',a:S.alma||'',sx:S.sexo||'m',nv:nivel(),pv:S.pv,pvm:maxPV(),pm:f.semPM?null:S.pm,pmm:maxPM(),
+window.TDN={ITEMS,icon,SOVER,
+  copia:()=>{const o=JSON.parse(JSON.stringify(S,(k,v)=>typeof v==='string'&&v.startsWith('data:')?undefined:v));o.log=[];if(o.mesa)delete o.mesa.textos;if(JSON.stringify(o).length>15000)o.notas='';return o},
+  carregar:o=>{S={...fresh(),...o,cores:{...fresh().cores,...o.cores},attr:{...fresh().attr,...o.attr},per:{...fresh().per,...o.per},eq:{...fresh().eq,...o.eq},mesa:{...o.mesa}};renderAll()},
+  resumo:()=>{const f=rfx();return{n:S.nome||'',j:S.jogador||'',r:S.raca||'',a:S.alma||'',sx:S.sexo||'m',nv:nivel(),pv:S.pv,pvm:maxPV(),pm:f.semPM?null:S.pm,pmm:maxPM(),
   fo:f.semFS||f.semF||f.energia||f.sangue?null:S.fome,fom:fMax(),se:f.semFS||f.energia||f.sangue?null:S.sede,sem:sMax(),sg:f.sangue?[S.sangue||0,sgMax()]:null,en:f.energia?[S.energia||0,enMax()]:null,
   at:Object.fromEntries(['F','H','R','A','P'].map(k=>[k,aT(k)])),st:S.status.slice(0,12),arma:ITEMS[S.arma]?.n||'',inv:Object.fromEntries(Object.entries(S.inv).filter(([k,v])=>v>0&&ITEMS[k]))}}};
 
 /* ---------- início ---------- */
 function start(d){
   let o=d&&d.S;
-  if(!o){try{o=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}}
+  if(!o&&!SOVER){try{o=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}}
   if(o)S={...fresh(),...o,cores:{...fresh().cores,...o.cores},attr:{...fresh().attr,...o.attr},per:{...fresh().per,...o.per},eq:{...fresh().eq,...o.eq},mesa:{...o.mesa}};
   route();renderAll();receber();
   window.claude?.hot?.snapshot?.(()=>({S}));

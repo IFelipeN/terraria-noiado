@@ -108,7 +108,7 @@ details summary{cursor:pointer;color:var(--gold)}
 <div id="toast" role="status"></div>
 <script src="obr.js"></script>
 <script>
-const K='tdn.ger',FK='tdn.ficha';
+const K='tdn.ger',FK='tdn.ficha',SK='tdn.s';
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const abc=(a,b)=>a.localeCompare(b,'pt-BR');
@@ -151,7 +151,8 @@ function renderCards(){
   $('cards').innerHTML=todos.map(p=>{const f=p.metadata?.[FK];
     if(!f)return `<div class="card"><h3>${esc(p.name)}</h3><p class="muted" style="margin:4px 0 0">Ainda não abriu a ficha nesta sala.</p></div>`;
     const inv=Object.entries(f.inv||{}).sort((a,b)=>abc(nome(a[0]),nome(b[0])));
-    return `<div class="card"><h3>${esc(f.n||'Sem nome')} <small class="muted">· ${esc(p.name)}${p.role==='GM'?' (mestre)':''}</small></h3>
+    const ver=p!==ME&&p.metadata?.[SK]?`<button class="mini" data-ver="${esc(p.id)}" title="Abre a ficha completa desse jogador por cima da mesa" style="float:right">Ver ficha</button>`:'';
+    return `<div class="card">${ver}<h3>${esc(f.n||'Sem nome')} <small class="muted">· ${esc(p.name)}${p.role==='GM'?' (mestre)':''}</small></h3>
       <div class="muted">${esc(f.r||'Sem raça')}${f.a?' · '+esc(f.a):''} · Nível ${f.nv}</div>
       ${barra(f.pv,f.pvm,'#c8303c','PV')}${barra(f.pm,f.pmm,'#2f6fd6','PM')}${barra(f.fo,f.fom,'#c9822b','Fome')}${barra(f.se,f.sem,'#2aa3c9','Sede')}
       ${f.sg?barra(f.sg[0],f.sg[1],'#8a1020','Sede Sanguínea'):''}${f.en?barra(f.en[0],f.en[1],'#c9b52b','Energia'):''}
@@ -191,6 +192,8 @@ $('eTxt').onkeydown=e=>{if(e.key==='Enter')$('eAdd').click()};
 $('nNome').onkeydown=e=>{if(e.key==='Enter')$('nAdd').click()};
 $('eLimpar').onclick=()=>{if(confirm('Apagar o Diário inteiro pra todo mundo da sala?'))mut(g=>{g.log=[]})};
 
+$('cards').onclick=e=>{const b=e.target.closest('[data-ver]');if(!b)return;localStorage.setItem('tdn-ver',b.dataset.ver);
+  OBR.modal.open({id:'tdn.ver',url:new URL('index.html?ver=1',location.href).href,width:1100,height:900})};
 $('abrirFicha').onclick=()=>OBR.modal.open({id:'tdn.ficha',url:new URL('index.html',location.href).href,width:1100,height:900});
 
 fetch('itens.json').then(r=>r.json()).then(d=>{IT=d;$('dItem').innerHTML=Object.entries(IT).sort((a,b)=>abc(a[1][0],b[1][0])).map(([k,v])=>`<option value="${k}">${esc(v[0])}</option>`).join('');render()});
