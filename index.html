@@ -1321,7 +1321,8 @@ function clampAll(){for(const k in S.attr)S.attr[k]=Math.min(S.attr[k],cap(k));
   const t=rg('perTeto');if(t)for(const k in S.per)S.per[k]=Math.min(S.per[k],t);
   S.pv=Math.min(S.pv??maxPV(),maxPV());S.pm=Math.min(S.pm??maxPM(),maxPM());S.fome=Math.min(S.fome,fMax());S.sede=Math.min(S.sede,sMax());S.sangue=Math.max(0,Math.min(S.sangue||0,sgMax()));S.energia=Math.max(0,Math.min(S.energia??enMax(),enMax()))}
 const SOVER=new URLSearchParams(location.search).has('ver');
-function save(){if(SOVER)return;try{localStorage.setItem(KEY,JSON.stringify(S));window.TDNsalvou?.()}catch(e){if(S.foto)toast('Sem espaço para salvar a imagem neste navegador')}}
+let semSalvar=false;
+function save(){if(SOVER||semSalvar)return;try{localStorage.setItem(KEY,JSON.stringify(S));window.TDNsalvou?.()}catch(e){if(S.foto)toast('Sem espaço para salvar a imagem neste navegador')}}
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)}
 function log(html){S.log.unshift(html);S.log=S.log.slice(0,40);renderLog()}
 
@@ -2013,7 +2014,8 @@ function fit(){const w=heroEl.clientWidth,h=heroEl.clientHeight,s=Math.max(w/SW,
   const st={width:cw+'px',height:ch+'px',left:(w-cw)/2+'px',top:(h-BOT*s)+'px'};Object.assign(cvS.style,st);Object.assign(cvC.style,st)}
 const heroRO=new ResizeObserver(fit);heroRO.observe(heroEl);fit();setPersonagem();
 if(!still){let vis=true,last=0;try{new IntersectionObserver(es=>{vis=es[0].isIntersecting}).observe(heroEl)}catch(e){}
-  const loop=now=>{requestAnimationFrame(loop);if(!vis||document.hidden||now-last<33){if(!vis||document.hidden)tPrev=now;return}last=now;const dt=Math.min(.05,(now-(tPrev||now))/1000);tPrev=now;if(ready===5){step(dt);frame(now)}};requestAnimationFrame(loop)}
+  const semAnim=new URLSearchParams(location.search).has('bg');
+  const loop=now=>{if(semAnim)return;requestAnimationFrame(loop);if(!vis||document.hidden||now-last<33){if(!vis||document.hidden)tPrev=now;return}last=now;const dt=Math.min(.05,(now-(tPrev||now))/1000);tPrev=now;if(ready===5){step(dt);frame(now)}};requestAnimationFrame(loop)}
 
 /* ---------- modo mestre e editor de regras ---------- */
 const MKEY='tdn-mestre';let edG='';
@@ -2369,7 +2371,9 @@ function mesaEvento(t,v){const f=rfx(),st=n=>{const i=S.status.indexOf(n);return
     const i=st('Cansado');if(S.sonoFalta>0&&i<0)S.status.push('Cansado');if(!(S.sonoFalta>0)&&i>=0)S.status.splice(i,1);
     msg=(t==='s'?`Dormiu ${v}h`:`Descansou ${v}h`)+`: +${v} PV`+(f.semPM?'':` e +${v} PM`)+(S.sonoFalta>0?` · Cansado, faltam ${S.sonoFalta}h de descanso`:'')}
   renderAll();save();if(msg)toast(msg)}
-window.TDN={ITEMS,icon,SOVER,evento:mesaEvento,
+window.TDN={ITEMS,icon,SOVER,evento:mesaEvento,BG:new URLSearchParams(location.search).has('bg'),
+  get S(){return S},salvar:()=>save(),
+  recarregar:()=>{let o=null;try{o=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}if(!o)return;S={...fresh(),...o,cores:{...fresh().cores,...o.cores},attr:{...fresh().attr,...o.attr},per:{...fresh().per,...o.per},eq:{...fresh().eq,...o.eq},mesa:{...o.mesa}};semSalvar=true;try{renderAll()}catch(e){}semSalvar=false},
   substituir:o=>{const ft=S.foto;window.TDN.carregar(o);if(ft)S.foto=ft;renderAll();save()},
   copia:()=>{const o=JSON.parse(JSON.stringify(S,(k,v)=>typeof v==='string'&&v.startsWith('data:')?undefined:v));o.log=[];if(o.mesa)delete o.mesa.textos;if(JSON.stringify(o).length>15000)o.notas='';return o},
   carregar:o=>{S={...fresh(),...o,cores:{...fresh().cores,...o.cores},attr:{...fresh().attr,...o.attr},per:{...fresh().per,...o.per},eq:{...fresh().eq,...o.eq},mesa:{...o.mesa}};renderAll()},
