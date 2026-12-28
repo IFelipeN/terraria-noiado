@@ -386,9 +386,7 @@ function render(){
   if(!abas.some(a=>a[0]===ui.aba))ui.aba='turno';
   const nav=`<nav class="abas" role="tablist">${abas.map(([k,n])=>`<button role="tab" data-aba="${k}" aria-selected="${ui.aba===k}">${n}</button>`).join('')}</nav>`;
   if(ui.aba==='turno'){
-    h+=ctl+`<h2>Registro</h2><div class="clog caixa-log">${C.log.map(([k,t])=>`<p class="${k}">${esc(t)}</p>`).join('')||'<p class="muted">Nada ainda.</p>'}</div>`;
-    let fila=L;if(C.vez&&C.ord.length){const k=C.ord.indexOf(C.vez);fila=[...C.ord.slice(k),...C.ord.slice(0,k)].map(id=>C.c[id]).filter(Boolean)}
-    h+=`<h2>${C.r?'Fila de turnos':'Quem vai lutar'}</h2><div class="fila">${fila.map((x,n)=>filaLinha(x,n)).join('')||'<p class="muted">Ninguém no combate ainda.</p>'}</div>`}
+    h+=ctl+`<h2>Registro</h2><div class="clog caixa-log">${C.log.map(([k,t])=>`<p class="${k}">${esc(t)}</p>`).join('')||'<p class="muted">Nada ainda.</p>'}</div>`}
   else if(ui.aba==='comb')h+=painelComb();
   else h+=bestiario();
   h=topo+nav+h;
