@@ -91,7 +91,7 @@ details summary{cursor:pointer;color:var(--gold)}
 .pl{position:relative;flex:0 0 74px;height:88px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:13px 12px 4px 10px;background:#f3efe2;color:#1b2660;clip-path:polygon(0 0,82% 0,100% 50%,82% 100%,0 100%,14% 50%);overflow:visible}
 .pl.c{background:#ffe3e3}.pl.j{background:#e6ffe0}.pl.i{background:#f1e6ff}.pl.a{background:#e0f6ff}
 .pl.agora{background:#ffd84a;flex-basis:82px;height:92px}.pl.caiu{opacity:.55;filter:grayscale(1)}
-.pl .ic{width:40px;height:40px;display:grid;place-items:center}.pl .ic img{max-width:40px;max-height:40px;image-rendering:pixelated}
+.pl .ic{width:40px;height:40px;display:grid;place-items:center}.pl .ic img{max-width:40px;max-height:40px;image-rendering:pixelated}.pl .ic img.rosto{width:40px;height:40px;max-width:none;max-height:none;border-radius:4px;background:#0001}
 .pl .ic b{font:700 20px "Pixelify Sans",sans-serif}.pl.c .ic b{color:#c8303c}.pl.j .ic b{color:#2f8a3a}.pl.i .ic b{color:#6b4fd6}.pl.a .ic b{color:#1f7fb0}
 .pl .pn{font-size:13px;line-height:13px;max-width:56px;text-align:center;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;margin-top:2px}
 .pl .pb{position:absolute;left:14%;right:22%;bottom:4px;height:4px;background:#0003}.pl .pb i{display:block;height:100%;background:#c8303c}
@@ -329,9 +329,10 @@ function painelVez(){const x=C.c[C.vez];const e=ef(x);
     <div class="row"><input type="text" id="susnome" placeholder="Nome (se for outra)" style="flex:1" aria-label="Nome da magia"><input type="number" id="suspm" min="0" value="2" style="width:56px" aria-label="PM por Turno"><span class="muted">PM/t</span></div><div class="row"><button class="ok" id="faz">Começar a sustentar</button>`}
   h+=`<span style="flex:1"></span>${tem(x,'Caído')?'<button id="levanta" title="Gasta um Movimento. Gera ataque de oportunidade">Levantar</button>':''}${tem(x,'Agarrando')?'<button id="solta" title="Ação Livre">Soltar</button>':''}${x.vinhaDe&&tem(x,'Impossibilitado')?'<button id="vinha" title="Força contra a Habilidade da planta, uma vez por Turno">Soltar das vinhas</button>':''}<button id="prox">Passar a vez</button></div></div>`;
   return h}
+const rosto=s=>/^(sprites|minions)\//.test(s||'')?'rostos/'+s.split('/').pop():s;
 function placa(x,rot){const p=x.pvm?Math.max(0,Math.min(100,x.pv/x.pvm*100)):0,ini=(x.n.match(/[A-Za-zÀ-ú0-9]/g)||['?']).slice(0,2).join('').toUpperCase();
   return `<div class="pl ${TG[x.t][1]}${rot==='agora'?' agora':''}${x.morto?' morto':x.caiu?' caiu':''}" title="${esc(x.n)} · ${x.pv}/${x.pvm} PV${Object.keys(x.st||{}).length?' · '+esc(Object.keys(x.st).join(', ')):''}">
-    ${rot?`<span class="rot">${rot==='agora'?'AGORA':'PRÓXIMO'}</span>`:''}<div class="ic">${x.img?`<img class="px" src="${esc(x.img)}" alt="">`:`<b>${esc(ini)}</b>`}</div><span class="pn">${esc(x.t==='i'&&x.base?x.base:x.n)}</span><span class="pb"><i style="width:${p}%"></i></span></div>`}
+    ${rot?`<span class="rot">${rot==='agora'?'AGORA':'PRÓXIMO'}</span>`:''}<div class="ic">${x.img?`<img class="px${/^(sprites|minions)\//.test(x.img)?' rosto':''}" src="${esc(rosto(x.img))}" alt="">`:`<b>${esc(ini)}</b>`}</div><span class="pn">${esc(x.t==='i'&&x.base?x.base:x.n)}</span><span class="pb"><i style="width:${p}%"></i></span></div>`}
 function barraIni(){if(!C.ord.length){const L=Object.values(C.c);return L.length?`<div class="ib">${L.map(x=>placa(x)).join('')}</div>`:''}
   const k=Math.max(0,C.ord.indexOf(C.vez)),vivos=id=>{const x=C.c[id];return x&&!x.morto};
   let out=[],r=C.r,i=k,n=0;const max=14;
