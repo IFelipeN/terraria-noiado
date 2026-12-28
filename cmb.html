@@ -145,7 +145,7 @@ const STATUS=[
 ['Intoxicação alimentar','Recebe 1d6 de dano na fome. Depois teste de Resistência CD 6: se passar, perde o status; se falhar, recebe mais 1d6 na fome e perde o status.'],
 ['Congelado','Não soma Armadura na FD. Perde o status ao receber dano de qualquer fonte.']
 ];
-const EXTRA=[['Agarrando','Está agarrando alguém: não ataca, gasta Ação padrão pra se mover e fica Desprevenido. Soltar é Ação Livre.'],['Preso','Não age nem se move. Tenta Força × Força uma vez por Turno e fica Indefeso se atacado.'],['Segurado','Não usa Movimento pra se mover e só ataca com armas de uma mão. Sai com teste de Força × Força.']];
+const EXTRA=[['Visão prejudicada','−1 na FA (vômito do Ghoul).'],['Agarrando','Está agarrando alguém: não ataca, gasta Ação padrão pra se mover e fica Desprevenido. Soltar é Ação Livre.'],['Preso','Não age nem se move. Tenta Força × Força uma vez por Turno e fica Indefeso se atacado.'],['Segurado','Não usa Movimento pra se mover e só ataca com armas de uma mão. Sai com teste de Força × Força.']];
 const STL=[...STATUS.filter(s=>!s[2]||s[0]==='Fúria'),...EXTRA].sort((a,b)=>abc(a[0],b[0]));
 const DESC=Object.fromEntries([...STATUS,...EXTRA].map(s=>[s[0],s[1]]));
 const NA_FICHA=new Set(STATUS.map(s=>s[0]));
@@ -162,7 +162,15 @@ async function mutC(fn,desfazivel=true){const m=await OBR.scene.getMetadata();co
   if(ev.length)await mandaEventos(ev)}
 async function mandaEventos(ev){const r=await OBR.room.getMetadata();const g=Object.assign(DEFG(),JSON.parse(JSON.stringify(r[K]||{})));
   for(const e of ev){if(e.ev&&e.pid){g.seq++;const L=g.ev[e.pid]=g.ev[e.pid]||[];L.push([g.seq,e.ev,e.v]);while(L.length>30)L.shift()}
-    if(e.dia)g.log.unshift([Date.now(),e.k||'nota',e.dia,EU]);if(e.bau)for(const [id,q] of e.bau)g.bau[id]=(g.bau[id]||0)+q}
+    if(e.dia)g.log.unshift([Date.now(),e.k||'nota',e.dia,EU]);if(e.bau)for(const [id,q] of e.bau)g.bau[id]=(g.bau[id]||0)+q
+    if(e.fimCombate){const d=g.d=Object.assign({n:1,h:8,f:'acao',ac:{}},g.d||{}),ALM={poder:'Alma do poder',visao:'Alma da visão',luz:'Alma da luz',noite:'Alma da noite',voo:'Alma do voo',estranheza:'Alma da estranheza'};
+      const custo=p=>{g.seq++;const L=g.ev[p]=g.ev[p]||[];L.push([g.seq,'a',1]);while(L.length>30)L.shift()};
+      if(d.f==='ataque'){/* combate do meio-dia ou da noite: gasta 1h, 1 de Fome e 1 de Sede, e o Dia segue */
+        e.pids.forEach(custo);g.log.unshift([Date.now(),'turno',`${String(d.h).padStart(2,'0')}:00: fim do combate${d.am?' contra a '+ALM[d.am]:''}. Cada um gastou 1 de Fome e 1 de Sede`,EU]);
+        d.h++;d.f=d.h>=19?'fuga':'acao';delete d.am;delete d.extra}
+      else{/* combate fora do ataque do dia: quem escolheu a ação Combate neste turno já paga no Confirmar turno */
+        const ja=new Set(Object.entries(d.ac||{}).filter(([k,v])=>v&&v.a==='combate').map(([k])=>k));const L=e.pids.filter(p=>!ja.has(p));L.forEach(custo);
+        if(L.length)g.log.unshift([Date.now(),'turno','Fim do combate: cada um gastou 1 de Fome e 1 de Sede',EU])}}}
   while(g.log.length>20&&JSON.stringify(g).length>9000)g.log.pop();await OBR.room.setMetadata({[K]:g})}
 const clog=(c,k,x)=>c.log.unshift([k,x]);
 
@@ -174,7 +182,7 @@ function ef(x){const e={};const s=n=>tem(x,n);
   if(s('Paralisado')||s('Congelado'))e.noA=1;
   if(s('Desprevenido')||s('Indefeso')||s('Dormindo')||s('Preso')||s('Agarrando')){e.noHd=1;e.noD=1;e.noEsq=1}
   if(s('Paralisado'))e.noEsq=1;
-  if(s('Medo'))e.m=1;if(s('Fúria'))e.furia=2;
+  if(s('Medo'))e.m=1;if(s('Visão prejudicada'))e.vp=1;if(s('Fúria'))e.furia=2;
   if(s('Cansado')||s('Agarrando'))e.noAtk=1;if(s('Preso'))e.preso=1;
   return e}
 function poeSt(c,ev,x,n,dur){x.st=x.st||{};const novo=!tem(x,n);x.st[n]=dur||0;if(novo&&x.t==='j'&&NA_FICHA.has(n))ev.push({pid:x.dono,ev:'st',v:[n,1]})}
@@ -182,8 +190,11 @@ function tiraSt(c,ev,x,n,motivo){if(!tem(x,n))return;delete x.st[n];if(x.t==='j'
 
 /* ---------- regras ---------- */
 const vivo=x=>x&&!x.caiu&&!x.morto;
-function faDe(x,tipo,crit){const e=ef(x);const F=e.noF?0:x.at.F+(e.furia||0),P=x.at.P,H=e.noHa?0:x.at.H,arma=tipo==='d'?0:Math.max(0,x.fa-x.at.F-x.at.H);
-  const md=x.mod?.FA||0,base=(tipo==='d'?P:F)*(crit?2:1)+H+arma-(e.m||0)+md;return {v:base,t:`${tipo==='d'?'PdF':'F'}${tipo==='d'?P:F}${crit?'×2':''}+H${H}${arma?'+arma '+arma:''}${md?(md>0?'+':'')+md+' mod':''}${e.m?'−1 medo':''}`}}
+const ATN={F:'Força',H:'Habilidade',R:'Resistência',A:'Armadura',P:'Poder de Fogo'};
+function faDe(x,tipo,crit){const e=ef(x);
+  if(tipo==='x'&&x.fx){const k=x.fx.at,vA=(k==='F'&&e.noF)?0:x.at[k]+(k==='F'?(e.furia||0):0),H=x.fx.h?(e.noHa?0:x.at.H):0,md=(x.mod?.FA||0)-(e.vp||0)-(e.m||0);
+    return {v:vA*(crit?2:1)+H+md,t:`${k}${vA}${crit?'×2':''}${x.fx.h?'+H'+H:''}${md?(md>0?'+':'')+md:''}`}}const F=e.noF?0:x.at.F+(e.furia||0),P=x.at.P,H=e.noHa?0:x.at.H,arma=tipo==='d'?0:Math.max(0,x.fa-x.at.F-x.at.H);
+  const md=(x.mod?.FA||0)-(e.vp||0),base=(tipo==='d'?P:F)*(crit?2:1)+H+arma-(e.m||0)+md;return {v:base,t:`${tipo==='d'?'PdF':'F'}${tipo==='d'?P:F}${crit?'×2':''}+H${H}${arma?'+arma '+arma:''}${md?(md>0?'+':'')+md+' mod':''}${e.m?'−1 medo':''}`}}
 function fdDe(x,crit,dd){const e=ef(x);const H=e.noHd?0:x.at.H,A=e.noA?0:x.at.A*(crit&&!e.noD?2:1),extra=Math.max(0,x.fd-x.at.H-x.at.A),d=e.noD?0:dd;
   const md=x.mod?.FD||0;return {v:H+A+extra+d-(e.m||0)+md,t:`H${H}+A${A}${crit&&!e.noD&&!e.noA&&x.at.A?'(×2)':''}${extra?'+'+extra:''}${md?(md>0?'+':'')+md+' mod':''}${e.noD?' sem d6':'+🎲'+dd}${e.m?'−1 medo':''}`}}
 function podeEsquivar(a,d){const e=ef(d);return !e.noEsq&&d.at.H>a.at.H&&(d.esq||0)<d.at.H}
@@ -230,7 +241,7 @@ function verificaFim(c,ev){const L=Object.values(c.c);if(c.fim)return;
   if(L.some(x=>x.t==='c')&&L.filter(x=>x.t==='c').every(x=>!vivo(x))){c.fim='vitoria';clog(c,'sis','Vitória! Todos os inimigos caíram');c.drops=rolaDrops(c)}
   else if(L.some(x=>x.t==='j')&&L.filter(x=>x.t==='j').every(x=>!vivo(x))){c.fim='derrota';clog(c,'sis','Derrota: todos os jogadores caíram')}}
 /* teste FA × FD de um atacante contra um alvo (sem aplicar dano). volta {acertou, dif, txt} */
-function disputa(c,a,d,tipo,daFixo){const tt=tipo==='d'?'à distância':'corpo a corpo';
+function disputa(c,a,d,tipo,daFixo){const tt=tipo==='x'&&a.fx?(a.fx.nome||'ataque especial'):tipo==='d'?'à distância':'corpo a corpo';
   if(podeEsquivar(a,d)){const dif=d.at.H-a.at.H,de=d6();d.esq=(d.esq||0)+1;
     if(de<=dif)return {esquivou:1,txt:`${d.n} esquivou (🎲${de}, precisava de até ${dif})`}}
   const da=daFixo??d6(),fa=faDe(a,tipo,da===6),FA=fa.v+da;
@@ -239,9 +250,18 @@ function disputa(c,a,d,tipo,daFixo){const tt=tipo==='d'?'à distância':'corpo a
 function atacar(c,ev,aid,alvos,tipo){const a=c.c[aid];if(!vivo(a))return;const da=d6();
   for(const did of alvos){const d=c.c[did];if(!vivo(d))continue;const r=disputa(c,a,d,tipo,da);
     if(r.esquivou){clog(c,'esq',`${a.n} atacou ${d.n}, mas ${r.txt}`);continue}
-    let dano=Math.max(0,r.dif);if(dano&&tem(d,'Ferido'))dano+=1;
+    let dano=Math.max(0,r.dif);if(dano&&tem(d,'Ferido'))dano+=1;const superou=r.dif>0;
     clog(c,'dano',`${a.n} → ${d.n} (${r.tt}${alvos.length>1?', em área':''}): ${r.txt} → ${dano} de dano${dano&&tem(d,'Ferido')?' (+1 Ferido)':''}`);
-    if(dano){if(tem(d,'Medo')&&d.medoDe===a.id)tiraSt(c,ev,d,'Medo','causou dano em quem dava medo');danoEm(c,ev,d,dano);if(vivo(d))clog(c,'dano',`${d.n}: ${d.pv}/${d.pvm} PV`)}}}
+    if(dano){if(tem(d,'Medo')&&d.medoDe===a.id)tiraSt(c,ev,d,'Medo','causou dano em quem dava medo');danoEm(c,ev,d,dano);if(vivo(d))clog(c,'dano',`${d.n}: ${d.pv}/${d.pvm} PV`)}
+    if(vivo(d))passiva(c,ev,a,d,superou,dano)}}
+const contra=(x,kx,y,ky)=>{const a=d6(),b=d6(),va=a+x.at[kx],vb=b+y.at[ky];return {ok:va>=vb,txt:`${ATN[kx]} ${x.at[kx]}+🎲${a} = ${va} contra ${ATN[ky]} ${y.at[ky]}+🎲${b} = ${vb}`}};
+function passiva(c,ev,a,d,superou,dano){const b=a.base||'';
+  if(b==='Golem'&&superou){const t=contra(d,'A',a,'A');clog(c,'sis',`Armadura Plasmática: ${d.n} testa ${t.txt} → ${t.ok?'aguentou':'foi empurrado'}`);
+    if(!t.ok){const q=Math.max(1,a.at.F);clog(c,'sis',`${d.n} recuou ${q} ${q>1?'quadrados':'quadrado'}`)}}
+  if(b==='Ghoul'&&dano>0){const t=contra(d,'R',a,'F');clog(c,'sis',`Vômito de Sangue: ${d.n} testa ${t.txt} → ${t.ok?'resistiu':'ficou com a visão prejudicada'}`);
+    if(!t.ok){const dur=Math.max(1,a.at.F);poeSt(c,ev,d,'Visão prejudicada',dur);clog(c,'sis',`${d.n}: −1 na FA por ${dur} ${dur>1?'Turnos':'Turno'}`)}}
+  if(b==='Planta Selvagem'&&superou){const t=contra(d,'H',a,'H');clog(c,'sis',`Emaranhado de Vinhas: ${d.n} testa ${t.txt} → ${t.ok?'escapou':'ficou preso nas vinhas'}`);
+    if(!t.ok){poeSt(c,ev,d,'Impossibilitado',0);d.vinhaDe=a.id}}}
 function manobra(c,ev,aid,did,tipo){const a=c.c[aid],d=c.c[did];if(!vivo(a)||!vivo(d))return;
   const nome={agarrar:'Agarrar',derrubar:'Derrubar',empurrar:'Empurrar',segurar:'Segurar'}[tipo];
   const r=disputa(c,a,d,'c');if(r.esquivou){clog(c,'esq',`${a.n} tentou ${nome} ${d.n}, mas ${r.txt}`);return}
@@ -250,6 +270,9 @@ function manobra(c,ev,aid,did,tipo){const a=c.c[aid],d=c.c[did];if(!vivo(a)||!vi
   if(tipo==='empurrar'){const q=Math.max(1,a.at.F);clog(c,'sis',`${d.n} recuou ${q} ${q>1?'quadrados':'quadrado'}`);if(r.dif>=3){poeSt(c,ev,d,'Caído',0);clog(c,'sis',`${d.n} ficou Caído (diferença ${r.dif})`)}}
   if(tipo==='agarrar'){poeSt(c,ev,d,'Preso',0);poeSt(c,ev,a,'Agarrando',0);a.agarra=d.id;clog(c,'sis',`${d.n} está Preso e ${a.n} está Agarrando`)}
   if(tipo==='segurar'){const n=Object.values(c.c).filter(y=>y.agarra===d.id).length+1;a.agarra=d.id;poeSt(c,ev,d,n>=2?'Preso':'Segurado',0);clog(c,'sis',n>=2?`${d.n} foi segurado por 2 ou mais e conta como Preso`:`${d.n} está Segurado`)}}
+function soltaVinha(c,ev,x){const p=c.c[x.vinhaDe];if(!p||!vivo(p)){tiraSt(c,ev,x,'Impossibilitado','a planta caiu');delete x.vinhaDe;return}
+  if(x.tentouVinha===c.r){clog(c,'sis',`${x.n} já tentou se soltar das vinhas nesta rodada`);return}x.tentouVinha=c.r;
+  const t=contra(x,'F',p,'H');clog(c,t.ok?'sis':'esq',`${x.n} tenta se soltar das vinhas: ${t.txt} → ${t.ok?'se soltou!':'continua preso'}`);if(t.ok){tiraSt(c,ev,x,'Impossibilitado');delete x.vinhaDe}}
 function soltarSe(c,ev,x){const quem=Object.values(c.c).filter(y=>y.agarra===x.id&&vivo(y));if(!quem.length){tiraSt(c,ev,x,'Preso');tiraSt(c,ev,x,'Segurado');return}
   const y=quem[0],a=d6(),b=d6(),va=a+(x.at.Fb??x.at.F),vb=b+(y.at.Fb??y.at.F),ok=va>vb;
   clog(c,ok?'sis':'esq',`${x.n} tenta se soltar de ${y.n}: Força ${x.at.Fb??x.at.F}+🎲${a} = ${va} contra ${y.at.Fb??y.at.F}+🎲${b} = ${vb} → ${ok?'se soltou!':'não conseguiu'}`);
@@ -270,6 +293,8 @@ function linha(x){const tg={j:['Jogador','j'],c:['Inimigo','c'],i:['Invocação'
     ${barra(x.pv,x.pvm,'#c8303c','PV')}${x.pmm?barra(x.pm,x.pmm,'#2f6fd6','PM'):''}
     ${Object.keys(x.st||{}).length||x.sus?.length?`<div class="chips2">${Object.entries(x.st||{}).sort((a,b)=>abc(a[0],b[0])).map(([n,t])=>chip(x,n,t)).join('')}${(x.sus||[]).map((s,i)=>`<span class="stc sus" title="Magia sustentada: cobra PM no começo de cada Turno">${esc(s.n)} ${s.pm} PM/t${meu(x)?`<button class="x" data-susx="${esc(x.id)}|${i}" aria-label="Parar de sustentar">×</button>`:''}</span>`).join('')}</div>`:''}
     ${ui.stAlvo===x.id&&GM?`<div class="row" style="flex-basis:100%"><select id="stn" class="grow" aria-label="Status">${STL.map(([n])=>`<option>${esc(n)}</option>`).join('')}</select><input type="number" id="std" min="0" value="0" style="width:56px" title="Duração em Turnos do alvo. 0 = até tirar" aria-label="Duração em Turnos"><button class="ok mini" data-stok="${esc(x.id)}">Pôr</button></div>`:''}</div>`}
+function selTipo(x){if(ui.tipoVez!==x.id){ui.tipoVez=x.id;ui.tipo=x.fx?.pad?'x':'c'}if(ui.tipo==='x'&&!x.fx)ui.tipo='c';
+  return `<select id="tipo" aria-label="Tipo de ataque"><option value="c"${ui.tipo==='c'?' selected':''}>Corpo a corpo (F+H)</option><option value="d"${ui.tipo==='d'?' selected':''}>À distância (PdF+H)</option>${x.fx?`<option value="x"${ui.tipo==='x'?' selected':''}>${esc(x.fx.nome||'Especial')} (${x.fx.at}${x.fx.h?'+H':''})</option>`:''}</select>`}
 function painelVez(){const x=C.c[C.vez];const e=ef(x);
   if(!meu(x))return `<div class="acao"><b>Vez de ${esc(x.n)}</b><p class="muted" style="margin:4px 0 0">${x.t==='c'?'O mestre joga pela criatura.':'Aguardando a jogada.'}</p></div>`;
   const inimigos=Object.values(C.c).filter(y=>vivo(y)&&y.id!==x.id&&((x.t==='c')!==(y.t==='c'))).sort((a,b)=>abc(a.n,b.n));
@@ -281,18 +306,18 @@ function painelVez(){const x=C.c[C.vez];const e=ef(x);
   h+=`<div class="row"><select id="modo" class="grow" aria-label="O que fazer">${modos.map(([k,n])=>`<option value="${k}"${ui.modo===k?' selected':''}>${n}</option>`).join('')}</select></div>`;
   const m=ui.modo;
   if(['atk','agarrar','derrubar','empurrar','segurar'].includes(m)){if(!inimigos.some(y=>y.id===ui.alvo))ui.alvo=inimigos[0]?.id||'';
-    h+=`<div class="row"><select id="alvo" class="grow" aria-label="Alvo">${inimigos.map(y=>`<option value="${esc(y.id)}"${y.id===ui.alvo?' selected':''}>${esc(y.n)} (${y.pv}/${y.pvm} PV)</option>`).join('')}</select>${m==='atk'?`<select id="tipo" aria-label="Tipo"><option value="c"${ui.tipo==='c'?' selected':''}>Corpo a corpo</option><option value="d"${ui.tipo==='d'?' selected':''}>À distância</option></select>`:''}</div>`;
+    h+=`<div class="row"><select id="alvo" class="grow" aria-label="Alvo">${inimigos.map(y=>`<option value="${esc(y.id)}"${y.id===ui.alvo?' selected':''}>${esc(y.n)} (${y.pv}/${y.pvm} PV)</option>`).join('')}</select>${m==='atk'?selTipo(x):''}</div>`;
     if(e.noAtk&&m==='atk')h+=`<p class="rd" style="margin:2px 0">${tem(x,'Agarrando')?'Agarrando':'Cansado'}: não pode atacar.</p>`;
     h+=`<div class="row"><button class="ok" id="faz"${inimigos.length&&!(e.noAtk&&m!=='segurar')?'':' disabled'}>${m==='atk'?'Atacar':modos.find(q=>q[0]===m)[1]}</button>`}
   else if(m==='area'){h+=`<p class="muted" style="margin:2px 0;font-size:16px">Uma rolagem de FA contra a FD de cada alvo marcado.</p><div class="chips2">${inimigos.map(y=>`<label class="stc"><input type="checkbox" data-area="${esc(y.id)}"${ui.area[y.id]?' checked':''}> ${esc(y.n)}</label>`).join('')}</div>
-    <div class="row"><select id="tipo" aria-label="Tipo"><option value="c"${ui.tipo==='c'?' selected':''}>Corpo a corpo</option><option value="d"${ui.tipo==='d'?' selected':''}>À distância</option></select><input type="number" id="pmq" min="0" value="${ui.pm}" style="width:60px" aria-label="PM gasto" title="PM gasto na magia ou habilidade"><span class="muted">PM</span></div><div class="row"><button class="ok" id="faz"${e.noAtk?' disabled':''}>Atacar em área</button>`}
+    <div class="row">${selTipo(x)}<input type="number" id="pmq" min="0" value="${ui.pm}" style="width:60px" aria-label="PM gasto" title="PM gasto na magia ou habilidade"><span class="muted">PM</span></div><div class="row"><button class="ok" id="faz"${e.noAtk?' disabled':''}>Atacar em área</button>`}
   else if(m==='cura'){if(!amigos.some(y=>y.id===ui.alvo))ui.alvo=x.id;
     h+=`<div class="row"><select id="alvo" class="grow" aria-label="Quem recebe">${amigos.map(y=>`<option value="${esc(y.id)}"${y.id===ui.alvo?' selected':''}>${esc(y.n)} (${y.pv}/${y.pvm} PV)</option>`).join('')}</select></div>
     <div class="row"><label class="muted" for="curq">PV</label><input type="number" id="curq" min="1" value="${ui.cura}" style="width:60px"><label class="muted" for="pmq">PM gasto</label><input type="number" id="pmq" min="0" value="${ui.pm}" style="width:60px"></div><div class="row"><button class="ok" id="faz">Curar</button>`}
   else if(m==='pm'){h+=`<div class="row"><input type="number" id="pmq" min="1" value="${ui.pm}" style="width:60px" aria-label="PM"><span class="muted">PM numa magia ou habilidade</span></div><div class="row"><button class="ok" id="faz">Usar PM</button>`}
   else if(m==='sus'){const L=x.susL||[];h+=`<div class="row"><select id="susn" class="grow" aria-label="Magia">${L.map((s,i)=>`<option value="${i}">${esc(s.n)} (${s.pm} PM/Turno${s.ini?`, ${s.ini} PM pra ativar`:''})</option>`).join('')}<option value="-1">Outra…</option></select></div>
     <div class="row"><input type="text" id="susnome" placeholder="Nome (se for outra)" style="flex:1" aria-label="Nome da magia"><input type="number" id="suspm" min="0" value="2" style="width:56px" aria-label="PM por Turno"><span class="muted">PM/t</span></div><div class="row"><button class="ok" id="faz">Começar a sustentar</button>`}
-  h+=`<span style="flex:1"></span>${tem(x,'Caído')?'<button id="levanta" title="Gasta um Movimento. Gera ataque de oportunidade">Levantar</button>':''}${tem(x,'Agarrando')?'<button id="solta" title="Ação Livre">Soltar</button>':''}<button id="prox">Passar a vez</button></div></div>`;
+  h+=`<span style="flex:1"></span>${tem(x,'Caído')?'<button id="levanta" title="Gasta um Movimento. Gera ataque de oportunidade">Levantar</button>':''}${tem(x,'Agarrando')?'<button id="solta" title="Ação Livre">Soltar</button>':''}${x.vinhaDe&&tem(x,'Impossibilitado')?'<button id="vinha" title="Força contra a Habilidade da planta, uma vez por Turno">Soltar das vinhas</button>':''}<button id="prox">Passar a vez</button></div></div>`;
   return h}
 const TG={j:['Jogador','j'],c:['Inimigo','c'],i:['Invocação','i'],a:['Aliado','a']};
 const pode=x=>x&&(GM||(x.dono===ME?.id&&x.t!=='c'));
@@ -312,6 +337,7 @@ function editor(x){const k=esc(x.id),bt=(c,rot)=>`<span class="aj"><span>${rot}<
   return `<div class="edt"><div class="ajs">${bt('pv','PV')}${x.pmm?bt('pm','PM'):''}${GM?bt('pvm','PV máx'):''}${bt('FA','FA')}${bt('FD','FD')}</div>
     <div class="ajs">${AT.map(([c,n,cl])=>`<span class="aj"><span class="${cl}" title="${n}">${c} ${x.at[c]}</span><button class="mini" data-aj="${k}|at${c}|-1" aria-label="Diminuir ${n}">−</button><button class="mini" data-aj="${k}|at${c}|1" aria-label="Aumentar ${n}">+</button></span>`).join('')}</div>
     <p class="muted" style="margin:2px 0;font-size:15px">FA e FD aqui são modificadores só desse combate. Mexer nos atributos também muda FA e FD.</p>
+    <div class="row"><span class="muted">Ataque especial:</span><select id="fxat" aria-label="Atributo do ataque especial"><option value="">Nenhum</option>${AT.map(([c,n])=>`<option value="${c}"${x.fx?.at===c?' selected':''}>${n}</option>`).join('')}</select><label class="muted"><input type="checkbox" id="fxh"${x.fx?.h?' checked':''}> + Habilidade</label><button class="mini" data-fx="${k}">Salvar</button></div>
     <div class="row"><select id="stn" class="grow" aria-label="Status">${STL.map(([n])=>`<option>${esc(n)}</option>`).join('')}</select><input type="number" id="std" min="0" value="0" style="width:56px" title="Duração em Turnos. 0 = até tirar" aria-label="Duração em Turnos"><button class="ok mini" data-stok="${k}">Pôr status</button></div></div>`}
 function render(){
   if(!C||!C.on){$('m').innerHTML=`<p class="muted">Nenhum combate aberto.</p>`+(GM?`<button class="ok" id="abrir">Abrir combate</button>`:'');$('rod').textContent='';return}
@@ -387,6 +413,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
       if(campo==='FA'||campo==='FD'){y.mod[campo]=(y.mod[campo]||0)+st;clog(c,'sis',`${y.n}: ${campo} ${y.mod[campo]>0?'+':''}${y.mod[campo]} (modificador do combate)`);return}
       if(campo.startsWith('at')){const k=campo.slice(2),v=Math.max(0,y.at[k]+st),dl=v-y.at[k];if(!dl)return false;y.at[k]=v;
         if(k==='F')y.fa+=dl;if(k==='H'){y.fa+=dl;y.fp+=dl;y.fd+=dl}if(k==='A')y.fd+=dl;if(k==='P')y.fp+=dl;clog(c,'sis',`${y.n}: ${k} ${dl>0?'+':''}${dl} (agora ${v})`)}});return}
+  if(d.fx){const cid=d.fx;if(!pode(C.c[cid]))return;const at=$('fxat').value,hh=$('fxh').checked;
+    mutC(c=>{const y=c.c[cid];if(!y)return false;if(!at){delete y.fx;clog(c,'sis',`${y.n} voltou pro ataque normal`);return}y.fx={at,h:hh,nome:y.fx?.nome||'Especial',pad:1};clog(c,'sis',`${y.n} ataca com ${ATN[at]}${hh?' + Habilidade':''} + 1d6`)});return}
   if(d.stok){const n=$('stn').value,t=Math.max(0,+$('std').value||0),cid=d.stok;if(!pode(C.c[cid]))return;mutC((c,ev)=>{const y=c.c[cid];if(!y)return false;poeSt(c,ev,y,n,t);clog(c,'sis',`${y.n} está ${n}${t?` por ${t} ${t>1?'Turnos':'Turno'}`:''}`)});return}
   if(d.stx){const [cid,n]=d.stx.split('|');if(!pode(C.c[cid]))return;mutC((c,ev)=>{const y=c.c[cid];if(!y)return false;if(n==='Agarrando'){const v=c.c[y.agarra];if(v){tiraSt(c,ev,v,'Preso');tiraSt(c,ev,v,'Segurado')}delete y.agarra}tiraSt(c,ev,y,n,1)});return}
   const vez=C?.vez,x=C?.c?.[vez];
@@ -406,6 +434,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   if(id==='prox'&&meu(x)){mutC((c,ev)=>{if(c.vez!==vez)return false;proximo(c,ev)});return}
   if(id==='levanta'&&meu(x)){mutC((c,ev)=>{const y=c.c[vez];tiraSt(c,ev,y,'Caído');clog(c,'sis',`${y.n} gastou o Movimento pra levantar (gera ataque de oportunidade)`)});return}
   if(id==='solta'&&meu(x)){mutC((c,ev)=>{const y=c.c[vez],v=c.c[y.agarra];if(v){tiraSt(c,ev,v,'Preso');tiraSt(c,ev,v,'Segurado')}delete y.agarra;tiraSt(c,ev,y,'Agarrando',1)});return}
+  if(id==='vinha'&&meu(x)){mutC((c,ev)=>{soltaVinha(c,ev,c.c[vez])});return}
   if(id==='soltase'&&meu(x)){mutC((c,ev)=>{if(c.vez!==vez)return false;soltarSe(c,ev,c.c[vez]);if(!c.fim)proximo(c,ev)});return}
   if(d.susx){const [cid,i]=d.susx.split('|');if(!meu(C.c[cid]))return;mutC(c=>{const y=c.c[cid];const s=y.sus?.[+i];if(!s)return false;y.sus.splice(+i,1);clog(c,'sis',`${y.n} parou de sustentar ${s.n}`)});return}
   if(d.fugir!=null){mutC(c=>{if(!c.fuga)return false;const s=JSON.parse(localStorage.getItem('tdn-ficha-v1')||'{}'),v=+(s.per?.S||0),dd=d6();c.fuga.rol=c.fuga.rol||{};c.fuga.rol[ME.id]=[dd,v];
@@ -454,13 +483,15 @@ function fecha(c,ev,xp,drops){const ini=Object.values(c.c).filter(x=>x.t==='c').
   /* tira os status de combate da ficha dos jogadores */
   Object.values(c.c).filter(x=>x.t==='j').forEach(x=>Object.keys(x.st||{}).forEach(n=>tiraSt(c,ev,x,n)));
   ev.push({dia:`⚔ Combate contra ${contra}: ${res} em ${c.r} ${c.r===1?'rodada':'rodadas'}${xp>0?`. Cada jogador ganhou ${xp} XP`:''}`,k:'npc'});
+  ev.push({fimCombate:1,pids:[...new Set(Object.values(c.c).filter(x=>x.t==='j'&&!x.morto).map(x=>x.dono))]});
   if(dl.length)ev.push({dia:`Drop do combate: ${dl.map(([k,q])=>`${q}× ${nomeIt(k)}`).join(', ')}`,k:'drop',bau:dl});
   Object.assign(c,novoC(),{on:0})}
+const PASS={'Golem':{fx:{at:'A',h:0,nome:'Armadura Plasmática',pad:1}},'Selvagem Carniceiro':{mod:{FA:1}}};
 function puxar(c){let n=0;
   for(const p of jogadores()){const f=p.metadata?.[FK];if(p.role==='GM'||!f||!f.cb)continue;const cb=f.cb;
     if(!c.c[p.id]){c.c[p.id]={id:p.id,n:f.n||p.name,t:'j',dono:p.id,at:{F:cb.F,H:cb.H,R:f.at?.R||0,A:cb.A,P:cb.P,Fb:cb.Fb,Ab:cb.Ab},fa:cb.FA,fp:cb.FP,fd:cb.FD,pv:f.pv??f.pvm,pvm:f.pvm,pm:f.pm??0,pmm:f.pmm||0,pmTurno:cb.pmT,susL:f.sus||[],st:{}};
       (f.st||[]).forEach(s=>{if(STL.some(q=>q[0]===s))c.c[p.id].st[s]=0});if(c.r>0){c.c[p.id].ini=d6()+cb.H;c.ord.push(p.id)}n++}
-    (f.invs||[]).forEach(v=>{const id='i:'+p.id+':'+v.id;if(c.c[id])return;const at=v.at;c.c[id]={id,n:v.n+' de '+(f.n||p.name),t:'i',dono:p.id,pai:p.id,at,fa:at.F+at.H,fp:at.P+at.H,fd:at.H+at.A,pv:v.pvm,pvm:v.pvm,pmm:0,pm:0,st:{}};
+    (f.invs||[]).forEach(v=>{const id='i:'+p.id+':'+v.id;if(c.c[id])return;const at=v.at;c.c[id]={id,n:v.n+' de '+(f.n||p.name),base:v.n,t:'i',dono:p.id,pai:p.id,at,fa:at.F+at.H,fp:at.P+at.H,fd:at.H+at.A,pv:v.pvm,pvm:v.pvm,pmm:0,pm:0,st:{},...(PASS[v.n]||{})};
       if(c.r>0){c.c[id].ini=c.c[p.id].ini;const k=c.ord.indexOf(p.id);c.ord.splice(k+1,0,id)}n++});
     (f.alis||[]).forEach((a,i)=>{const id='a:'+p.id+':'+i;if(c.c[id])return;const at=a.at;c.c[id]={id,n:a.n,t:'a',dono:p.id,pai:p.id,at,fa:at.F+at.H,fp:at.P+at.H,fd:at.H+at.A,pv:a.pv??a.pvm,pvm:a.pvm,pmm:0,pm:0,st:{}};if(c.r>0){c.c[id].ini=d6()+at.H;c.ord.push(id)}n++})}
   clog(c,'sis',n?`${n} entrou no combate`:'Ninguém novo pra puxar');toast(n?`${n} entrou no combate`:'Todo mundo com ficha já está no combate')}
