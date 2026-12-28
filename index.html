@@ -124,7 +124,14 @@ label.f{display:grid;gap:4px;color:var(--dim);font-size:19px}
 .rpick{position:relative}.rpick .tsel-b{font-size:20px}.rpick .tsel-b small{font-size:16px}
 .rp-l{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:45;max-height:min(420px,60vh);overflow:auto;background:#10183f;border:3px solid var(--gold);border-radius:4px;padding:4px;box-shadow:4px 4px 0 rgba(0,0,0,.5)}
 .rp-g{font-family:"Pixelify Sans";color:var(--gold);font-size:17px;padding:6px 6px 2px}
-.apbox{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;margin-top:8px}.apbox .f{flex:0 0 auto;display:flex;flex-direction:column;gap:2px}.apbox input[type=color]{width:56px;height:38px;padding:2px;border:3px solid var(--edge);background:#10183f;border-radius:4px}
+.apbox{display:grid;gap:8px;margin-top:8px}.apbox .f{display:flex;flex-direction:column;gap:2px}.apbox .sexo{flex-wrap:wrap}
+.apcri{background:#10183f;border:3px solid var(--edge);border-radius:4px;padding:6px;display:grid;gap:6px}
+.aptabs{display:flex;gap:4px;flex-wrap:wrap}.aptabs button{width:48px;height:48px;min-height:0;padding:2px;display:grid;place-items:center}.aptabs button[aria-selected=true]{background:#ffd75a;border-color:#fff2b0}
+.aptabs canvas,.apop canvas{image-rendering:pixelated;display:block}
+.appan h4{margin:0 0 4px;font:inherit;color:var(--gold)}.apops{display:flex;flex-wrap:wrap;gap:4px}
+.apop{width:86px;min-height:0;padding:2px 2px 0;display:flex;flex-direction:column;align-items:center;font-size:14px;line-height:1.05;background:#2a3a86}.apop span{min-height:2.1em;display:grid;place-items:center;text-align:center}.apop[aria-pressed=true]{background:#ffd75a;color:#1a1408;border-color:#fff2b0}
+.apcor{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:6px}.apcor button{width:30px;height:30px;min-height:0;padding:0;box-shadow:none}.apcor button[aria-pressed=true]{outline:3px solid var(--gold);outline-offset:1px}
+.apcor input[type=color]{width:44px;height:30px;min-height:0;padding:1px}.apcor .orig{width:auto;padding:0 6px;font-size:15px;background:#2a3a86}.apnota{font-size:16px;color:var(--dim)}
 .sexo{display:flex;gap:6px}.sexo button{min-height:40px;padding:0 10px;white-space:nowrap}.sexo button[aria-pressed="true"]{background:#ffd75a;color:#1a1408;border-color:#fff2b0}
 .almaT{display:inline-flex;align-items:center;gap:6px;text-shadow:1px 1px 0 #000}.almaT img{width:20px;height:20px;image-rendering:pixelated}
 .rp-o{padding:5px 8px 5px 20px;cursor:pointer;border-radius:3px;font-size:19px}.rp-o:hover,.rp-o:focus{background:#2a3a8c;outline:none}.rp-o.on{box-shadow:inset 0 0 0 2px #ffb060}
@@ -285,13 +292,11 @@ textarea{width:100%;min-height:110px;resize:vertical;font-size:18px}
             <div class="f" style="flex:0 0 auto"><span id="sxLbl">Sexo</span><div class="sexo" role="group" aria-labelledby="sxLbl"><button type="button" data-sexo="m" aria-pressed="false">♂ Masculino</button><button type="button" data-sexo="f" aria-pressed="false">♀ Feminino</button></div></div>
           </div>
           <div id="apBox" class="apbox" hidden>
-            <div class="f"><label for="apOn">Aparência</label><select id="apOn"><option value="">Sprite da raça</option><option value="1">Montar (teste)</option></select></div>
-            <div class="f apx"><label for="apCorpo">Tipo corporal</label><select id="apCorpo"><option value="magro">Magro</option><option value="medio">Médio</option><option value="forte">Musculoso</option></select></div>
-            <div class="f apx"><label for="apRosto">Rosto</label><select id="apRosto"><option value="rosto_f1">Rosto 1 (delicado)</option><option value="rosto_m1">Rosto 2 (marrento)</option><option value="">Sem rosto</option></select></div>
-            <div class="f apx"><label for="apCab">Cabelo</label><select id="apCab"><option value="">Careca</option><option value="cabelo_curto">Curto</option><option value="cabelo_rabo">Rabo de cavalo</option></select></div>
-            <div class="f apx"><label for="apCorC">Cor do cabelo</label><input type="color" id="apCorC" value="#d8302c"></div>
-            <div class="f apx"><label for="apRoupa">Roupa</label><select id="apRoupa"><option value="roupa_aventureiro">Aventureiro</option><option value="">Sem roupa</option></select></div>
-            <div class="f apx"><label for="apCorR">Cor da roupa</label><input type="color" id="apCorR" value="#4a78c8"></div>
+            <div class="f"><span id="apOnL">Aparência</span><div class="sexo" role="group" aria-labelledby="apOnL"><button type="button" data-apon="" aria-pressed="false">Sprite da raça</button><button type="button" data-apon="1" aria-pressed="false">Montar (teste)</button></div></div>
+            <div class="apx apcri">
+              <div class="aptabs" role="tablist" aria-label="Partes do personagem" id="apTabs"></div>
+              <div class="appan" role="tabpanel" id="apPan"></div>
+            </div>
           </div>
         </div>
       </div>
@@ -1880,21 +1885,34 @@ function charObj(raca,sx){const d=SPR[raca]?.[sx];if(!d)return null;const k=raca
     Object.assign(o,{ok:true,d,W:c.width,H:c.height,D,skin:!e?null:e.skin?at(...e.skin):at(e.xs[0],e.rows[1]+1),lash:!e?null:e.lash?at(...e.lash):at(e.xs[0]+1,e.rows[0]-1),cache:new Map()});
     if(k===chKey)CH=o;drawChar(null,performance.now()/1000)};im.src=d.src;return null}
 /* ---------- manequim: personagem montado por peças (teste com a Humana) ---------- */
-const MQV='3';/* troque este número sempre que mudar algum arquivo da pasta manequim */
-const MQ={},MQP=['corpo_f','corpo_f_magro','corpo_f_forte','corpo_m','corpo_m_magro','corpo_m_forte','rosto_f1','rosto_m1','cabelo_curto','cabelo_rabo','roupa_aventureiro_magro','roupa_aventureiro_medio','roupa_aventureiro_forte','roupa_aventureiro_m_magro','roupa_aventureiro_m_medio','roupa_aventureiro_m_forte'];
+const MQV='10';/* troque este número sempre que mudar algum arquivo da pasta manequim */
+const MQ={},MQP=['corpo_f','corpo_f_magro','corpo_f_forte','corpo_m','corpo_m_magro','corpo_m_forte','rosto_f1','rosto_m1','cabelo_curto','cabelo_rabo','barba_cheia','barba_rala','bigode_escovinha','roupa_aventureiro_magro','roupa_aventureiro_medio','roupa_aventureiro_forte','roupa_aventureiro_m_magro','roupa_aventureiro_m_medio','roupa_aventureiro_m_forte'];
 const MQC={magro:'corpo_f_magro',medio:'corpo_f',forte:'corpo_f_forte'},MQCm={magro:'corpo_m_magro',medio:'corpo_m',forte:'corpo_m_forte'};let MQok=false,APD=null,APK='',mqUlt='';
-function mqCarrega(){if(MQok||MQ._ld)return;MQ._ld=1;let n=0;MQP.forEach(p=>{const i=new Image();i.onload=()=>{MQ[p]=i;if(++n===MQP.length){MQok=true;setPersonagem(true)}};i.src='manequim/'+p+'.png?v='+MQV})}
+function mqCarrega(){if(MQok||MQ._ld)return;MQ._ld=1;let n=0;MQP.forEach(p=>{const i=new Image();i.onload=()=>{MQ[p]=i;if(++n===MQP.length){MQok=true;setPersonagem(true);try{apMostra()}catch(e){}}};i.src='manequim/'+p+'.png?v='+MQV})}
 const apAtivo=()=>S.raca==='Humano'&&S.ap?.on;
 function mqTinge(img,hex){const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const g=c.getContext('2d');g.drawImage(img,0,0);const D=g.getImageData(0,0,c.width,c.height),p=D.data;
   const col=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
   for(let i=0;i<p.length;i+=4){if(!p[i+3]||Math.max(p[i],p[i+1],p[i+2])-Math.min(p[i],p[i+1],p[i+2])>26)continue; /* só pinta o cinza: pele e contorno ficam */const v=(p[i]+p[i+1]+p[i+2])/765,f=v<.3?v*1.1:v*1.35;for(let k=0;k<3;k++)p[i+k]=Math.min(255,col[k]*f)}g.putImageData(D,0,0);return c}
 const MQT=new Map();function mqTopo(img){if(MQT.has(img))return MQT.get(img);const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const g=c.getContext('2d');g.drawImage(img,0,0);const D=g.getImageData(0,0,c.width,c.height).data;let y=0;
   for(;y<c.height;y++){let a=0;for(let x=0;x<c.width;x++)if(D[(y*c.width+x)*4+3])a=1;if(a)break}MQT.set(img,y);return y}
-function mqMonta(){const a=S.ap||{},sx=S.sexo||'m',CC=sx==='f'?MQC:MQCm,tc=CC[a.corpo]?a.corpo:'medio',key=[sx,tc,a.rosto,a.cab,a.corC,a.roupa,a.corR].join('|');if(APD&&APK===key)return APD;
-  const c=document.createElement('canvas');c.width=82;c.height=130;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
+const MQO=new Map();
+/* recolore só a íris: pixels médios (nem contorno escuro, nem pele) perto do branco dos olhos */
+function mqOlho(img,hex){const k=img.src+hex;if(MQO.has(k))return MQO.get(k);const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const g=c.getContext('2d');g.drawImage(img,0,0);const D=g.getImageData(0,0,c.width,c.height),p=D.data,W=c.width;
+  const br=i=>{const m=Math.min(p[i],p[i+1],p[i+2]),M=Math.max(p[i],p[i+1],p[i+2]);return p[i+3]&&m>190&&M-m<45},pts=[];for(let y=0;y<c.height;y++)for(let x=0;x<W;x++)if(br((y*W+x)*4))pts.push([x,y]);
+  if(pts.length){const col=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)),y0=Math.min(...pts.map(q=>q[1]))-3,y1=Math.max(...pts.map(q=>q[1]))+1,x0=Math.min(...pts.map(q=>q[0]))-2,x1=Math.max(...pts.map(q=>q[0]))+2;
+    for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=(y*W+x)*4,s=p[i]+p[i+1]+p[i+2];if(!p[i+3]||s<180||s>360)continue;const f=Math.min(1.25,s/250);for(let q=0;q<3;q++)p[i+q]=Math.min(255,col[q]*f)}g.putImageData(D,0,0)}
+  MQO.set(k,c);return c}
+function apNorm(a,sx){a=Object.assign({},a||{});const CC=sx==='f'?MQC:MQCm;if(!CC[a.corpo])a.corpo='medio';if(a.rosto===undefined)a.rosto=sx==='f'?'rosto_f1':'rosto_m1';if(a.cab===undefined)a.cab='cabelo_curto';if(a.roupa===undefined)a.roupa='roupa_aventureiro';if(a.barba===undefined)a.barba='';a.corC=a.corC||'#d8302c';a.corR=a.corR||'#4a78c8';return a}
+/* monta as camadas: corpo, roupa, rosto, pelos faciais e cabelo */
+function mqCompor(a,sx){const CC=sx==='f'?MQC:MQCm,tc=a.corpo,c=document.createElement('canvas');c.width=82;c.height=130;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
   const rp=a.roupa&&(MQ[a.roupa+(sx==='f'?'_':'_m_')+tc]||MQ[a.roupa]);
   /* a roupa traz o corpo inteiro do pescoço pra baixo (braços inclusive): o manequim só aparece acima dela */
-  if(rp){const yc=mqTopo(rp);g.drawImage(MQ[CC[tc]],0,0,82,yc,0,0,82,yc);g.drawImage(mqTinge(rp,a.corR||'#4a78c8'),0,0)}else g.drawImage(MQ[CC[tc]],0,0);if(a.rosto&&MQ[a.rosto])g.drawImage(MQ[a.rosto],0,0);if(a.cab&&MQ[a.cab])g.drawImage(mqTinge(MQ[a.cab],a.corC||'#d8302c'),0,0);
+  if(rp){const yc=mqTopo(rp);g.drawImage(MQ[CC[tc]],0,0,82,yc,0,0,82,yc);g.drawImage(mqTinge(rp,a.corR),0,0)}else g.drawImage(MQ[CC[tc]],0,0);
+  if(a.rosto&&MQ[a.rosto])g.drawImage(a.corO?mqOlho(MQ[a.rosto],a.corO):MQ[a.rosto],0,0);
+  if(a.barba&&MQ[a.barba])g.drawImage(mqTinge(MQ[a.barba],a.corB||a.corC),0,0);
+  if(a.cab&&MQ[a.cab])g.drawImage(mqTinge(MQ[a.cab],a.corC),0,0);return c}
+function mqMonta(){const sx=S.sexo||'m',a=apNorm(S.ap,sx),key=[sx,a.corpo,a.rosto,a.cab,a.corC,a.roupa,a.corR,a.barba,a.corO,a.corB].join('|');if(APD&&APK===key)return APD;
+  const c=mqCompor(a,sx);
   /* corta do mesmo jeito do sprite da raça (33×57, em resolução dupla) */
   const o=document.createElement('canvas');o.width=66;o.height=114;o.getContext('2d').drawImage(c,8,8,66,114,0,0,66,114);
   /* piscada: os pixels do olho viram pele, com a linha de baixo como cílio */
@@ -1913,9 +1931,40 @@ function setPersonagem(forca){const sx=S.sexo||'m';
   if(apAtivo()){if(!MQok){mqCarrega();if(!SPR[S.raca]?.[sx])return}else{const d=mqMonta(),k='_AP|'+sx;if(k===chKey&&APK===mqUlt&&!forca)return;chKey=k;mqUlt=APK;CH=null;gC.clearRect(0,0,cvC.width,cvC.height);
       SPR._AP={[sx]:d};delete CHO['_AP|'+sx];CH=charObj('_AP',sx);return}}
   const d=SPR[S.raca]?.[sx],k=d?S.raca+'|'+sx:'';if(k===chKey&&!forca)return;chKey=k;CH=null;gC.clearRect(0,0,cvC.width,cvC.height);if(!d)return;CH=charObj(S.raca,sx)}
-function apLe(){S.ap={on:!!$('apOn').value,corpo:$('apCorpo').value,rosto:$('apRosto').value,cab:$('apCab').value,corC:$('apCorC').value,roupa:$('apRoupa').value,corR:$('apCorR').value};save();setPersonagem(true)}
-function apMostra(){const a=S.ap||{};if(!$('apOn'))return;$('apOn').value=a.on?'1':'';$('apCorpo').value=MQC[a.corpo]?a.corpo:'medio';$('apRosto').value=a.rosto??((S.sexo||'m')==='f'?'rosto_f1':'rosto_m1');$('apCab').value=a.cab??'cabelo_curto';$('apCorC').value=a.corC||'#d8302c';$('apRoupa').value=a.roupa??'roupa_aventureiro';$('apCorR').value=a.corR||'#4a78c8'}
-['apOn','apCorpo','apRosto','apCab','apRoupa'].forEach(i=>$(i)?.addEventListener('change',apLe));['apCorC','apCorR'].forEach(i=>$(i)?.addEventListener('input',apLe));
+/* ---------- criador de aparência, em abas como o do Terraria ---------- */
+const AP_TAB=[
+  {k:'cab',t:'Cabelo',op:[['','Careca'],['cabelo_curto','Curto'],['cabelo_rabo','Rabo de cavalo']],cor:'corC',pal:['#1b1310','#3b2618','#6b4226','#a0652e','#d8a25a','#efe0b0','#d8302c','#e07820','#7a2f8a','#2f5fb8','#3c8a3c','#9a9a9a','#f4f4f4']},
+  {k:'corpo',t:'Corpo',op:[['magro','Magro'],['medio','Médio'],['forte','Musculoso']]},
+  {k:'barba',t:'Pelos faciais',op:[['barba_cheia','Barba cheia'],['barba_rala','Barba rala'],['bigode_escovinha','Bigode escovinha'],['','Nenhum']],cor:'corB',orig:'Igual ao cabelo',pal:['#1b1310','#3b2618','#6b4226','#a0652e','#d8a25a','#efe0b0','#d8302c','#e07820','#7a2f8a','#2f5fb8','#3c8a3c','#9a9a9a','#f4f4f4']},
+  {k:'rosto',t:'Rosto',op:[['rosto_f1','Delicado'],['rosto_m1','Marrento'],['','Sem rosto']],cor:'corO',orig:true,corT:'Cor dos olhos',pal:['#2a1a12','#6b4226','#a06a2a','#2f6fd0','#5ab0f0','#2f8a4a','#7ac040','#808890','#c02828','#d8a020','#8a3ab0']},
+  {k:'roupa',t:'Roupa',op:[['roupa_aventureiro','Aventureiro'],['','Sem roupa']],cor:'corR',pal:['#4a78c8','#2f4f9a','#7a4a2a','#4a3020','#3c7a3c','#7a8a3a','#a02828','#d8a020','#6a3a8a','#303030','#9a9a9a','#e8e0d0']}];
+let apTab='cab';
+const apCv=(a,sx,cab)=>{const c=mqCompor(a,sx),o=document.createElement('canvas');const [x,y,w,h]=cab?[22,8,44,44]:[8,8,66,114];o.width=w;o.height=h;o.getContext('2d').drawImage(c,x,y,w,h,0,0,w,h);return o};
+/* ícone de cada aba: só a peça daquela aba */
+function apIcone(k,a,sx){const b={corpo:a.corpo,corC:a.corC,corB:a.corB,corR:a.corR,corO:a.corO,rosto:'',cab:'',barba:'',roupa:''};
+  if(k==='cab')b.cab=a.cab||'cabelo_curto';if(k==='barba')b.barba=a.barba||'barba_cheia';if(k==='rosto')b.rosto=a.rosto||'rosto_f1';
+  if(k==='roupa')b.roupa=a.roupa||'roupa_aventureiro';const body=k==='corpo'||k==='roupa';return apMini(apCv(b,sx,!body),body?24:40)}
+function apMini(cv,px){cv.style.width=px+'px';cv.style.height=(px*cv.height/cv.width)+'px';return cv}
+function apSalva(ch){const sx=S.sexo||'m';S.ap=Object.assign(apNorm(S.ap,sx),ch);save();setPersonagem(true);apMostra()}
+function apMostra(){const box=$('apBox');if(!box)return;const sx=S.sexo||'m',a=apNorm(S.ap,sx);
+  box.querySelectorAll('[data-apon]').forEach(b=>b.setAttribute('aria-pressed',(!!S.ap?.on)===!!b.dataset.apon));
+  if(!S.ap?.on||S.raca!=='Humano')return;if(!MQok){mqCarrega();return}
+  const tb=$('apTabs');tb.innerHTML='';AP_TAB.forEach(T=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',T.k===apTab);b.title=T.t;b.setAttribute('aria-label',T.t);b.dataset.aptab=T.k;
+    b.appendChild(apIcone(T.k,a,sx));tb.appendChild(b)});
+  const T=AP_TAB.find(t=>t.k===apTab),pn=$('apPan'),cab=!(T.k==='roupa'||T.k==='corpo'),semCab=T.k==='rosto'?{cab:''}:{};
+  pn.innerHTML=`<h4>${T.t}</h4><div class="apops"></div>`+(T.nota?`<div class="apnota">${T.nota}</div>`:'');
+  const ops=pn.querySelector('.apops');T.op.forEach(([v,l])=>{const b=document.createElement('button');b.type='button';b.className='apop';b.dataset.apv=v;b.setAttribute('aria-pressed',a[T.k]===v);
+    b.appendChild(apMini(apCv(Object.assign({},a,semCab,{[T.k]:v}),sx,cab),cab?56:32));const s=document.createElement('span');s.textContent=l;b.appendChild(s);ops.appendChild(b)});
+  if(T.cor){const d=document.createElement('div');d.className='apcor';d.innerHTML=`<span>${T.corT||'Cor'}:</span>`+(T.orig?`<button type="button" class="orig" data-apc="" aria-pressed="${!a[T.cor]}">${T.orig===true?'Original':T.orig}</button>`:'')+
+      T.pal.map(c=>`<button type="button" data-apc="${c}" style="background:${c}" aria-label="Cor ${c}" aria-pressed="${a[T.cor]===c}"></button>`).join('')+`<input type="color" aria-label="Outra cor" value="${a[T.cor]||'#6b4226'}">`;
+    pn.appendChild(d)}}
+$('apBox')?.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.apon!==undefined){S.ap=Object.assign(S.ap||{},{on:!!t.dataset.apon});save();setPersonagem(true);apMostra();return}
+  if(t.dataset.aptab){apTab=t.dataset.aptab;apMostra();$('apTabs').querySelector(`[data-aptab="${apTab}"]`)?.focus();return}
+  const T=AP_TAB.find(x=>x.k===apTab);if(t.dataset.apv!==undefined){apSalva({[T.k]:t.dataset.apv});return}
+  if(t.dataset.apc!==undefined){apSalva({[T.cor]:t.dataset.apc||null})}});
+$('apBox')?.addEventListener('input',e=>{if(e.target.type!=='color')return;const T=AP_TAB.find(x=>x.k===apTab);const sx=S.sexo||'m';S.ap=Object.assign(apNorm(S.ap,sx),{[T.cor]:e.target.value});save();setPersonagem(true)});
+$('apBox')?.addEventListener('change',e=>{if(e.target.type==='color')apMostra()});
 const HK=8; /* quadros do cabelo ao vento */
 function hairEdges(o){const {W,H,D,d}=o,p=D.data,A=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&p[(y*W+x)*4+3]>0;
   const isHair=(x,y)=>{const i=(y*W+x)*4,r=p[i],g=p[i+1],b=p[i+2];if(!p[i+3])return false;if(d.hairT==='verde')return g>=r-4&&g>b+5&&r+g+b<300;if(d.hairT==='claro')return (r>180&&g>150&&b>110&&r>b)||(r-g>=18&&r<110&&b<r&&g<60);if(d.hairT==='verdeclaro')return g>r+25&&g>b+25&&g>120;if(d.hairT==='azul')return b-r>=25&&b>=g;return r>100&&r>g*1.6&&r>b*1.4};
