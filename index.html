@@ -1673,7 +1673,7 @@ document.addEventListener('click',e=>{
   if(D.slot){sel=D.slot;renderInv()}
   if(D.craft){const [l,i]=D.craft.split(':'),r=(l==='r'?REC:EST)[i];if(!r||r.pend||!has(r.in))return;
     for(const id in r.in)S.inv[id]-=r.in[id];
-    if(r.est){S.estr[r.est]=true;toast(`${estrN(r.est)} construída`)}else for(const id in r.out){S.inv[id]=(S.inv[id]||0)+r.out[id];if(ITEMS[id].arma&&S.durab[id]==null)S.durab[id]=ITEMS[id].arma.vida;toast(`+${r.out[id]} ${ITEMS[id].n}`)}
+    if(r.est){if(!S.criados?.['e.'+r.est]){S.criados={...(S.criados||{}),['e.'+r.est]:1};window.TDNconquista?.('Criação',`construiu ${estrN(r.est)} pela primeira vez`)}S.estr[r.est]=true;toast(`${estrN(r.est)} construída`)}else for(const id in r.out){if(!S.criados?.[id]){S.criados={...(S.criados||{}),[id]:1};window.TDNconquista?.('Criação',`criou ${ITEMS[id].n} pela primeira vez`)}S.inv[id]=(S.inv[id]||0)+r.out[id];if(ITEMS[id].arma&&S.durab[id]==null)S.durab[id]=ITEMS[id].arma.vida;toast(`+${r.out[id]} ${ITEMS[id].n}`)}
     refresh()}
   if(D.wear){const v=(S.durab[D.wear]??ITEMS[D.wear].arma.vida)-1;if(v<=0){S.durab[D.wear]=0;toast('A arma quebrou: repare para voltar a usar')}else S.durab[D.wear]=v;refresh()}
   if(D.rep){const w=ITEMS[D.rep].arma,rc=repCost(w);if(!has(rc)||!(S.durab[D.rep]===0||vQtd('mestre_reparador')>0||document.body.classList.contains('mestre')))return;for(const id in rc)S.inv[id]-=rc[id];S.durab[D.rep]=w.vida;toast('Reparada');refresh()}
@@ -2362,7 +2362,10 @@ function receber(){if(SOVER)return;let L;try{L=JSON.parse(localStorage.getItem(R
 addEventListener('storage',e=>{if(e.key===RECV&&e.newValue)receber()});
 function mesaEvento(t,v){const f=rfx(),st=n=>{const i=S.status.indexOf(n);return i};let msg='';
   if(t==='a'){if(f.energia)S.energia=Math.max(0,(S.energia||0)-1);else if(f.sangue)S.sangue=Math.max(0,(S.sangue||0)-1);else if(!f.semFS){if(!f.semF)S.fome=Math.max(0,S.fome-1);S.sede=Math.max(0,S.sede-1)}msg='Ação do turno: '+(f.semFS?'sem gasto':f.energia?'−1 Energia':f.sangue?'−1 Sede Sanguínea':f.semF?'−1 Sede':'−1 Fome e −1 Sede')}
-  if(t==='i'){const [id,q]=v;if(ITEMS[id]){S.inv[id]=(S.inv[id]||0)+q;msg=`Achou ${q}× ${ITEMS[id].n}`}}
+  if(t==='i'){const [id,q]=v;if(ITEMS[id]){if(!S.vistos?.[id]&&!(S.inv[id]>0)){S.vistos={...(S.vistos||{}),[id]:1};window.TDNconquista?.('Descoberta',`achou ${ITEMS[id].n} pela primeira vez`)}S.inv[id]=(S.inv[id]||0)+q;msg=`Achou ${q}× ${ITEMS[id].n}`}}
+  if(t==='pv'){S.pv=Math.max(0,Math.min(maxPV(),(S.pv??maxPV())+v));msg=v<0?`Levou ${-v} de dano: ${S.pv} PV`:`Recuperou ${v} PV`}
+  if(t==='pm'){S.pm=Math.max(0,Math.min(maxPM(),(S.pm??maxPM())+v));msg=v<0?`Gastou ${-v} PM`:`Recuperou ${v} PM`}
+  if(t==='xp'){const bon=vfx('xpBonus');S.xp=Math.max(0,(S.xp||0)+v+bon);msg=`+${v} XP`+(bon?` e +${bon} do Prodígio`:'')}
   if(t==='k'){S.conhece={...(S.conhece||{}),[v]:1};msg=`Agora você sabe o que fazer com ${ITEMS[v]?.n||v}`}
   if(t==='kf'){S.inspF={...(S.inspF||{}),[v[0]]:v[1]};msg=`Não entendeu ${ITEMS[v[0]]?.n||v[0]}. Só tenta de novo amanhã`}
   if(t==='r'||t==='s'){S.pv=Math.min(maxPV(),(S.pv??maxPV())+v);if(!f.semPM)S.pm=Math.min(maxPM(),(S.pm??maxPM())+v);
@@ -2378,7 +2381,9 @@ window.TDN={ITEMS,icon,SOVER,evento:mesaEvento,BG:new URLSearchParams(location.s
   carregar:o=>{S={...fresh(),...o,cores:{...fresh().cores,...o.cores},attr:{...fresh().attr,...o.attr},per:{...fresh().per,...o.per},eq:{...fresh().eq,...o.eq},mesa:{...o.mesa}};renderAll()},
   resumo:()=>{const f=rfx();return{n:S.nome||'',j:S.jogador||'',r:S.raca||'',a:S.alma||'',sx:S.sexo||'m',nv:nivel(),pv:S.pv,pvm:maxPV(),pm:f.semPM?null:S.pm,pmm:maxPM(),
   fo:f.semFS||f.semF||f.energia||f.sangue?null:S.fome,fom:fMax(),se:f.semFS||f.energia||f.sangue?null:S.sede,sem:sMax(),sg:f.sangue?[S.sangue||0,sgMax()]:null,en:f.energia?[S.energia||0,enMax()]:null,
-  at:Object.fromEntries(['F','H','R','A','P'].map(k=>[k,aT(k)])),st:S.status.slice(0,12),per:{...S.per},con:Object.keys(S.conhece||{}),kf:S.inspF||{},arma:ITEMS[S.arma]?.n||'',inv:Object.fromEntries(Object.entries(S.inv).filter(([k,v])=>v>0&&ITEMS[k]))}}};
+  at:Object.fromEntries(['F','H','R','A','P'].map(k=>[k,aT(k)])),st:S.status.slice(0,12),per:{...S.per},cb:(()=>{const f=fafdParts();return{FA:f.FA,FD:f.FD,FP:f.FP,F:aT('F'),H:aT('H'),A:aT('A'),P:aT('P')}})(),
+  invs:Object.entries(S.reserva||{}).filter(([id,n])=>n>0&&S.mag.includes(id)).flatMap(([id,n])=>{const m=magL().find(x=>x.id===id);if(!m?.inv)return[];const at={F:0,H:0,R:0,A:0,P:0,...m.inv.at},pvm=at.R>0?at.R*rg('pvPorR'):rg('pvR0');return Array.from({length:Math.min(n,5)},(_,i)=>({id:id+'_'+i,n:m.inv.n,img:m.inv.img,at,pvm}))}),
+  alis:(S.aliados||[]).slice(0,aliN()).filter(a=>a.nome||a.raca).map((a,i)=>({n:a.nome||('Aliado '+(i+1)),at:Object.fromEntries(['F','H','R','A','P'].map(k=>[k,aliAT(a,k)])),pv:a.pv,pvm:aliPV(a)})),con:Object.keys(S.conhece||{}),kf:S.inspF||{},arma:ITEMS[S.arma]?.n||'',inv:Object.fromEntries(Object.entries(S.inv).filter(([k,v])=>v>0&&ITEMS[k]))}}};
 
 /* ---------- início ---------- */
 function start(d){

@@ -75,7 +75,7 @@ details summary{cursor:pointer;color:var(--gold)}
 </style>
 </head>
 <body>
-<header><h1>Gerenciador <small id="versao" style="font:14px VT323,monospace;color:var(--dim);text-shadow:none">v10</small></h1><button id="abrirFicha" title="Abre a sua ficha por cima da mesa">Minha ficha</button></header>
+<header><h1>Gerenciador <small id="versao" style="font:14px VT323,monospace;color:var(--dim);text-shadow:none">v11</small></h1><button class="mini" id="abrirCmb" title="Abre o tracker de combate">Combate</button><button id="abrirFicha" title="Abre a sua ficha por cima da mesa">Minha ficha</button></header>
 <nav role="tablist">
   <button role="tab" data-tab="turnos" aria-selected="true">Dia</button>
   <button role="tab" data-tab="bau" aria-selected="false">Baú</button>
@@ -86,6 +86,7 @@ details summary{cursor:pointer;color:var(--gold)}
 <div id="off" hidden><p>Abra este Gerenciador dentro de uma sala do Owlbear Rodeo.</p></div>
 
 <section id="turnos">
+  <div id="conq"></div>
   <div class="caixa relogio"><span class="muted" id="diaN">Dia 1</span><span class="hora" id="hora">08:00</span><span class="fase" id="fase"></span></div>
   <div id="painel"></div>
   <h2>Grupo</h2>
@@ -128,7 +129,8 @@ const K='tdn.ger',FK='tdn.ficha',SK='tdn.s',BK='tdn.bk.',EK='tdn.env.',PED='tdn.
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const abc=(a,b)=>a.localeCompare(b,'pt-BR');
-const DEF=()=>({d:{n:1,h:8,f:'acao',ac:{}},o:[],bau:{},log:[],ev:{},seq:0});
+const DEF=()=>({d:{n:1,h:8,f:'acao',ac:{}},o:[],bau:{},log:[],ev:{},seq:0,cq:[]});
+const CK='tdn.cmb',CQ='tdn.cq.';
 const AT=[['F','Força','kF'],['H','Habilidade','kH'],['R','Resistência','kR'],['A','Armadura','kA'],['P','Poder de Fogo','kP']];
 const ACOES=[['coletar','Coletar',[]],['combate','Combate',[]],['criar','Criar/Reparar',['D','I']],['descansar','Descansar',[]],['explorar','Explorar',['S']],['fugir','Fugir',['S']],['inspecionar','Inspecionar',['S']],['interagir','Interagir',['I','D']]];
 const PER={D:'Determinação',I:'Inteligência',S:'Sobrevivência'},PERC={D:'kDe',I:'kIn',S:'kSo'};
@@ -144,7 +146,7 @@ const icon=id=>IT[id]?IT[id][1]:'';
 const nome=id=>IT[id]?IT[id][0]:id;
 const d100=()=>1+Math.floor(Math.random()*100),d6=()=>1+Math.floor(Math.random()*6);
 const hh=h=>String(h%24).padStart(2,'0')+':00';
-const norm=m=>{const g=Object.assign(DEF(),JSON.parse(JSON.stringify(m||{})));g.d=Object.assign(DEF().d,g.d||{});g.o=(g.o||[]).filter(p=>p.k!=='n'||p.n);for(const k in g.d.ac){const v=g.d.ac[k];if(typeof v==='string')g.d.ac[k]={a:{reparar:'criar',encontrar:'explorar'}[v]||v}}return g};
+const norm=m=>{const g=Object.assign(DEF(),JSON.parse(JSON.stringify(m||{})));if(!Array.isArray(g.cq))g.cq=[];g.d=Object.assign(DEF().d,g.d||{});g.o=(g.o||[]).filter(p=>p.k!=='n'||p.n);for(const k in g.d.ac){const v=g.d.ac[k];if(typeof v==='string')g.d.ac[k]={a:{reparar:'criar',encontrar:'explorar'}[v]||v}}return g};
 async function mut(fn){
   const m=await OBR.room.getMetadata();const g=norm(m[K]);
   fn(g);while(g.log.length>20&&JSON.stringify(g).length>9000)g.log.pop();
@@ -178,7 +180,7 @@ function renderDia(){
   }else if(d.f==='ataque'){
     h=`<div class="caixa" style="margin-top:8px;text-align:center"><b style="color:#ff6b6b">${d.h>=18?'Ataque da noite':'Ataque do meio-dia'}${d.extra?' (de novo)':''}</b>
       <div class="ameaca">${almaHTML(d.am)}</div><p class="muted" style="margin:0;font-size:16px">O mestre escolhe as criaturas dessa alma. O combate gasta 1 hora, 1 de Fome e 1 de Sede.</p>
-      ${GM?'<div class="row" style="justify-content:center"><button class="ok" id="dFimC">Fim do combate</button></div>':'<p class="muted" style="text-align:center;margin:6px 0 0">Aguardando o mestre encerrar o combate.</p>'}</div>`;
+      ${GM?'<div class="row" style="justify-content:center"><button id="dCmb" title="Abre o tracker de combate pra todo mundo">Abrir combate</button><button class="ok" id="dFimC">Fim do combate</button></div>':'<p class="muted" style="text-align:center;margin:6px 0 0">Aguardando o mestre encerrar o combate.</p>'}</div>`;
   }else if(d.f==='fuga'){
     h=`<div class="caixa" style="margin-top:8px"><p style="margin:0 0 6px">Sem abrigo, o grupo precisa fugir e passar num teste.</p>
       ${GM?`<div class="row"><button class="ok" id="fAbrigo" title="O grupo está num abrigo: noite segura">Estão no abrigo</button></div>
@@ -246,12 +248,13 @@ $('painel').onclick=e=>{const b=e.target.closest('button');if(!b)return;
       const A=acN(x.a),ok=x.r==='p';let t=`${p.n}: ${A[1]}`;
       if(A[2].length){const pr=prDe(x);t+=` (${PER[pr]} ${x.rol[1]} + 🎲${x.rol[0]} = ${x.rol[0]+x.rol[1]}, CD ${x.cd}) ${ok?'passou':'falhou'}`}
       if(x.a==='descansar')t=`${p.n} descansou`;
-      else if(x.a==='inspecionar'){t+=ok?`: agora sabe o que fazer com ${nome(x.it)}`:`: não entendeu ${nome(x.it)}, só tenta de novo amanhã`;evento(g,p.id,ok?'k':'kf',ok?x.it:[x.it,d.n])}
-      else if(x.a==='explorar'){t+=': '+RES.explorar[ok?0:1];if(ok){const c=sorteiaComida();t+=` e achou ${nome(c)}`;evento(g,p.id,'i',[c,1])}}
+      else if(x.a==='inspecionar'){if(ok)g.cq.push([Date.now(),'Investigação',`inspecionou ${nome(x.it)} pela primeira vez`,p.n,p.id]);t+=ok?`: agora sabe o que fazer com ${nome(x.it)}`:`: não entendeu ${nome(x.it)}, só tenta de novo amanhã`;evento(g,p.id,ok?'k':'kf',ok?x.it:[x.it,d.n])}
+      else if(x.a==='explorar'){t+=': '+RES.explorar[ok?0:1];if(ok){g.cq.push([Date.now(),'Exploração','descobriu uma área nova',p.n,p.id]);const c=sorteiaComida();t+=` e achou ${nome(c)}`;evento(g,p.id,'i',[c,1])}}
       else if(RES[x.a])t+=A[2].length?': '+RES[x.a][ok?0:1]:': '+RES[x.a][0];
       txt.push(t);evento(g,p.id,x.a==='descansar'?'r':'a',1)}
     log(g,'turno',`Dia ${d.n}, ${hh(d.h)}: `+txt.join('; '));d.ac={};d.h++;
     if(d.h===12||d.h===18)novoAtaque(g)})}
+  if(b.id==='dCmb'){abreCombate(true);return}
   if(b.id==='dFimC')mut(g=>{const d=g.d;for(const p of grupo(g))evento(g,p.id,'a',1);log(g,'turno',`${hh(d.h)}: fim do combate contra a ${ALM[d.am]}`);d.h++;
     d.f=d.h>=19?'fuga':'acao';delete d.am;delete d.extra});
   if(b.id==='fAbrigo')mut(g=>{log(g,'turno',`${hh(g.d.h)}: o grupo passou a noite no abrigo`);g.d.f='sono'});
@@ -356,7 +359,22 @@ $('jogadores').addEventListener('click',async e=>{const b=e.target.closest('butt
 $('jogadores').addEventListener('change',async e=>{const s=e.target.closest('[data-envia]');if(!s||!s.value)return;const de=s.dataset.envia,para=s.value,bk=RM[BK+de],pn=PL.find(p=>p.id===para)?.name;
   if(bk&&confirm(`Mandar a ficha "${bk[0]||'sem nome'}" pra ${pn}? Ele vai poder aceitar ou recusar.`)){await OBR.room.setMetadata({[EK+para]:[Date.now(),bk[3],bk[0]]});toast('Ficha enviada')}s.value=''});
 
-function render(){document.body.classList.toggle('gm',GM);renderDia();renderBau();renderLog();renderCards()}
+function conquistas(){const L=[];(G.cq||[]).forEach((c,i)=>L.push({c,src:'g',i}));
+  Object.entries(RM).filter(([k])=>k.startsWith(CQ)).forEach(([k,v])=>(Array.isArray(v)?v:[]).forEach((c,i)=>L.push({c:[c[0],c[1],c[2],c[3],k.slice(CQ.length)],src:k,i})));
+  return L.sort((a,b)=>a.c[0]-b.c[0])}
+function renderConq(){if(!GM){$('conq').innerHTML='';return}const L=conquistas();
+  $('conq').innerHTML=L.length?`<div class="pedido"><b>Conquistas pela primeira vez</b><p class="muted" style="margin:2px 0 6px;font-size:16px">Você decide quanto XP cada uma vale. Zero ou Ignorar não dá nada.</p>`+L.map(({c,src,i})=>`<div class="linhaacao" style="flex-wrap:wrap"><span class="nm"><b>${esc(c[3])}</b> ${esc(c[2])} <small class="muted">(${esc(c[1])})</small></span><input type="number" min="0" value="1" style="width:56px" data-cqx="${esc(src)}|${i}" aria-label="XP"><button class="ok mini" data-cqd="${esc(src)}|${i}">Dar XP</button><button class="mini" data-cqi="${esc(src)}|${i}">Ignorar</button></div>`).join('')+'</div>':''}
+$('conq').addEventListener('click',async e=>{const b=e.target.closest('[data-cqd],[data-cqi]');if(!b||!GM)return;const [src,i]=(b.dataset.cqd||b.dataset.cqi).split('|'),dar=!!b.dataset.cqd;
+  const xp=dar?Math.max(0,+document.querySelector(`[data-cqx="${src}|${i}"]`).value||0):0;
+  const it=conquistas().find(x=>x.src===src&&x.i===+i);if(!it)return;const [ts,tipo,txt,nm,pid]=it.c;
+  if(src!=='g'){const m=await OBR.room.getMetadata(),L=(m[src]||[]).filter((_,j)=>j!==+i);await OBR.room.setMetadata({[src]:L.length?L:undefined})}
+  mut(g=>{if(src==='g')g.cq=g.cq.filter(c=>!(c[0]===ts&&c[2]===txt));if(xp>0){evento(g,pid,'xp',xp);log(g,'nota',`${nm} ganhou ${xp} XP: ${txt} (${tipo})`)}})});
+async function abreCombate(novo){
+  if(novo&&GM){if(!(await OBR.scene.isReady())){toast('Abra uma cena no Owlbear primeiro');return}const m=await OBR.scene.getMetadata();
+    if(!m[CK]?.on)await OBR.scene.setMetadata({[CK]:{on:1,r:0,vez:null,ord:[],c:{},fuga:null,fim:null,log:[['sis',G.d.am?'Ameaça da '+ALM[G.d.am]:'Combate aberto']],n:0}})}
+  OBR.popover.open({id:'tdn.combate',url:new URL('combate.html',location.href).href,width:430,height:740,anchorReference:'POSITION',anchorPosition:{left:490,top:56},anchorOrigin:{horizontal:'LEFT',vertical:'TOP'},transformOrigin:{horizontal:'LEFT',vertical:'TOP'},disableClickAway:true})}
+$('abrirCmb').onclick=()=>abreCombate(false);
+function render(){document.body.classList.toggle('gm',GM);renderConq();renderDia();renderBau();renderLog();renderCards()}
 $('abrirFicha').onclick=()=>OBR.modal.open({id:'tdn.ficha',url:new URL('index.html?v='+Date.now(),location.href).href,width:1100,height:900});
 fetch('itens.json').then(r=>r.json()).then(d=>{IT=d;$('dItem').innerHTML=Object.entries(IT).sort((a,b)=>abc(a[1][0],b[1][0])).map(([k,v])=>`<option value="${k}">${esc(v[0])}</option>`).join('');render()});
 

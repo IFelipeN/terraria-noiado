@@ -1,6 +1,6 @@
 /* Terraria de Noiadão: liga a ficha à sala do Owlbear Rodeo */
 (()=>{
-const K='tdn.ger',FK='tdn.ficha',SK='tdn.s',BK='tdn.bk.',EK='tdn.env.',KEY='tdn-ficha-v1',VIVO='tdn-bg-vivo';
+const CK='tdn.cmb',CQ='tdn.cq.',K='tdn.ger',FK='tdn.ficha',SK='tdn.s',BK='tdn.bk.',EK='tdn.env.',KEY='tdn-ficha-v1',VIVO='tdn-bg-vivo';
 const DEF=()=>({d:{n:1,h:8,f:'acao',ac:{}},o:[],bau:{},log:[],ev:{},seq:0});
 async function mut(fn){
   const m=await OBR.room.getMetadata();const g=Object.assign(DEF(),JSON.parse(JSON.stringify(m[K]||{})));
@@ -40,6 +40,8 @@ OBR.onReady(async()=>{
     await OBR.room.setMetadata({[BK+meuId]:v})}catch(e){}};
   const pub=()=>{clearTimeout(t);t=setTimeout(()=>{try{OBR.player.setMetadata({[FK]:TDN.resumo(),[SK]:TDN.copia()})}catch(e){}},500);clearTimeout(tb);tb=setTimeout(backup,4000)};
   window.TDNsalvou=pub;
+  /* conquista feita pela primeira vez: o mestre decide o XP no Gerenciador */
+  window.TDNconquista=async(tipo,txt)=>{try{const m=await OBR.room.getMetadata(),L=Array.isArray(m[CQ+meuId])?m[CQ+meuId]:[];L.push([Date.now(),tipo,txt,TDN.S.nome||eu]);while(L.length>10)L.shift();await OBR.room.setMetadata({[CQ+meuId]:L})}catch(e){}};
 
   /* a outra cópia da ficha (fundo ou janela) salvou: recarrega pra não sobrescrever */
   addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){TDN.recarregar();pub()}});
@@ -60,6 +62,11 @@ OBR.onReady(async()=>{
     const bate=()=>localStorage.setItem(VIVO,Date.now());bate();setInterval(bate,4000);
     TDN.recarregar();pub();
     eventos(await OBR.room.getMetadata());OBR.room.onMetadataChange(eventos);
+    /* abre o tracker de combate pra todo mundo quando o mestre abre um combate */
+    let aberto=false;const cmb=async m=>{const on=!!m?.[CK]?.on;if(on&&!aberto){aberto=true;try{await OBR.popover.open({id:'tdn.combate',url:new URL('combate.html',location.href).href,width:430,height:740,anchorReference:'POSITION',anchorPosition:{left:490,top:56},anchorOrigin:{horizontal:'LEFT',vertical:'TOP'},transformOrigin:{horizontal:'LEFT',vertical:'TOP'},disableClickAway:true})}catch(e){}}
+      if(!on&&aberto){aberto=false;try{await OBR.popover.close('tdn.combate')}catch(e){}}};
+    const cena=async()=>{try{if(await OBR.scene.isReady())cmb(await OBR.scene.getMetadata())}catch(e){}};
+    cena();OBR.scene.onReadyChange(cena);OBR.scene.onMetadataChange(cmb);
     return;
   }
 
