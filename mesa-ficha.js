@@ -63,7 +63,7 @@ OBR.onReady(async()=>{
     TDN.recarregar();pub();
     eventos(await OBR.room.getMetadata());OBR.room.onMetadataChange(eventos);
     /* abre o tracker de combate pra todo mundo quando o mestre abre um combate */
-    let aberto=false;const cmb=async m=>{const on=!!m?.[CK]?.on;if(on&&!aberto){aberto=true;try{await OBR.popover.open({id:'tdn.combate',url:new URL('combate.html',location.href).href,width:430,height:740,anchorReference:'POSITION',anchorPosition:{left:490,top:56},anchorOrigin:{horizontal:'LEFT',vertical:'TOP'},transformOrigin:{horizontal:'LEFT',vertical:'TOP'},disableClickAway:true})}catch(e){}}
+    let aberto=false;const cmb=async m=>{const on=!!m?.[CK]?.on;if(on&&!aberto){aberto=true;try{await (async()=>{let W=1600,H=900;try{W=await OBR.viewport.getWidth();H=await OBR.viewport.getHeight()}catch(e){}return OBR.popover.open({id:'tdn.combate',url:new URL('combate.html',location.href).href,width:420,height:Math.max(400,Math.min(760,H-120)),anchorReference:'POSITION',anchorPosition:{left:W-70,top:56},anchorOrigin:{horizontal:'RIGHT',vertical:'TOP'},transformOrigin:{horizontal:'RIGHT',vertical:'TOP'},disableClickAway:true})})()}catch(e){}}
       if(!on&&aberto){aberto=false;try{await OBR.popover.close('tdn.combate')}catch(e){}}};
     const cena=async()=>{try{if(await OBR.scene.isReady())cmb(await OBR.scene.getMetadata())}catch(e){}};
     cena();OBR.scene.onReadyChange(cena);OBR.scene.onMetadataChange(cmb);

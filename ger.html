@@ -75,7 +75,7 @@ details summary{cursor:pointer;color:var(--gold)}
 </style>
 </head>
 <body>
-<header><h1>Gerenciador <small id="versao" style="font:14px VT323,monospace;color:var(--dim);text-shadow:none">v11</small></h1><button class="mini" id="abrirCmb" title="Abre o tracker de combate">Combate</button><button id="abrirFicha" title="Abre a sua ficha por cima da mesa">Minha ficha</button></header>
+<header><h1>Gerenciador <small id="versao" style="font:14px VT323,monospace;color:var(--dim);text-shadow:none">v12</small></h1><button class="mini" id="abrirCmb" title="Abre o tracker de combate">Combate</button><button id="abrirFicha" title="Abre a sua ficha por cima da mesa">Minha ficha</button></header>
 <nav role="tablist">
   <button role="tab" data-tab="turnos" aria-selected="true">Dia</button>
   <button role="tab" data-tab="bau" aria-selected="false">Baú</button>
@@ -372,7 +372,7 @@ $('conq').addEventListener('click',async e=>{const b=e.target.closest('[data-cqd
 async function abreCombate(novo){
   if(novo&&GM){if(!(await OBR.scene.isReady())){toast('Abra uma cena no Owlbear primeiro');return}const m=await OBR.scene.getMetadata();
     if(!m[CK]?.on)await OBR.scene.setMetadata({[CK]:{on:1,r:0,vez:null,ord:[],c:{},fuga:null,fim:null,log:[['sis',G.d.am?'Ameaça da '+ALM[G.d.am]:'Combate aberto']],n:0}})}
-  OBR.popover.open({id:'tdn.combate',url:new URL('combate.html',location.href).href,width:430,height:740,anchorReference:'POSITION',anchorPosition:{left:490,top:56},anchorOrigin:{horizontal:'LEFT',vertical:'TOP'},transformOrigin:{horizontal:'LEFT',vertical:'TOP'},disableClickAway:true})}
+  (async()=>{let W=1600,H=900;try{W=await OBR.viewport.getWidth();H=await OBR.viewport.getHeight()}catch(e){}return OBR.popover.open({id:'tdn.combate',url:new URL('combate.html',location.href).href,width:420,height:Math.max(400,Math.min(760,H-120)),anchorReference:'POSITION',anchorPosition:{left:W-70,top:56},anchorOrigin:{horizontal:'RIGHT',vertical:'TOP'},transformOrigin:{horizontal:'RIGHT',vertical:'TOP'},disableClickAway:true})})()}
 $('abrirCmb').onclick=()=>abreCombate(false);
 function render(){document.body.classList.toggle('gm',GM);renderConq();renderDia();renderBau();renderLog();renderCards()}
 $('abrirFicha').onclick=()=>OBR.modal.open({id:'tdn.ficha',url:new URL('index.html?v='+Date.now(),location.href).href,width:1100,height:900});
