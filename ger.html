@@ -179,7 +179,7 @@ function renderDia(){
       :`<p class="muted" style="text-align:center">${pront}/${gp.length} prontos. Escolha a sua ação e aguarde o mestre confirmar o turno.</p>`;
   }else if(d.f==='ataque'){
     h=`<div class="caixa" style="margin-top:8px;text-align:center"><b style="color:#ff6b6b">${d.h>=18?'Ataque da noite':'Ataque do meio-dia'}${d.extra?' (de novo)':''}</b>
-      <div class="ameaca">${almaHTML(d.am)}</div><p class="muted" style="margin:0;font-size:16px">O mestre escolhe as criaturas dessa alma. O combate gasta 1 hora, 1 de Fome e 1 de Sede.</p>
+      <div class="ameaca">${almaHTML(d.am)}</div>${d.raro?'<p style="margin:4px 0;color:var(--gold)">⭐ Um inimigo raro vem junto, com ficha de personagem</p>':''}<p class="muted" style="margin:0;font-size:16px">O mestre escolhe as criaturas dessa alma. O combate gasta 1 hora, 1 de Fome e 1 de Sede.</p>
       ${GM?'<div class="row" style="justify-content:center"><button id="dCmb" title="Abre o tracker de combate pra todo mundo">Abrir combate</button><button class="ok" id="dFimC">Fim do combate</button></div>':'<p class="muted" style="text-align:center;margin:6px 0 0">Aguardando o mestre encerrar o combate.</p>'}</div>`;
   }else if(d.f==='fuga'){
     h=`<div class="caixa" style="margin-top:8px"><p style="margin:0 0 6px">Sem abrigo, o grupo precisa fugir e passar num teste.</p>
@@ -237,7 +237,8 @@ function linhaAcao(p,d){const k=p.id||p.n,x=d.ac[k]||{},A=acN(x.a),f=ficha(p),do
     else st=dono?`<button class="ok" data-rolar="${esc(k)}">Rolar ${PER[pr]}: ${val} + 1d6 contra CD ${x.cd}</button>`:`<span class="muted">Aguardando ${esc(p.n)} rolar.</span>`;
     s+=`<div class="row" style="flex-basis:100%;margin:2px 0">${st}</div>`}
   return s+'</div>'}
-const novoAtaque=(g,extra)=>{const d=g.d,tp=d.h>=18?'noite':'dia';d.am=sorteia(tp);d.f='ataque';d.extra=!!extra;log(g,'npc',`${hh(d.h)}: ataque! Ameaça da ${ALM[d.am]}`)};
+const RARO=40; /* % de chance de um inimigo raro vir junto em cada ataque */
+const novoAtaque=(g,extra)=>{const d=g.d,tp=d.h>=18?'noite':'dia';d.am=sorteia(tp);d.f='ataque';d.extra=!!extra;d.raro=d100()<=RARO;log(g,'npc',`${hh(d.h)}: ataque! Ameaça da ${ALM[d.am]}${d.raro?'. ⭐ Um inimigo raro vem junto!':''}`)};
 $('painel').onchange=e=>{const s=e.target.closest('[data-f]');if(!s)return;const k=s.dataset.k,f=s.dataset.f,v=s.value;
   if(!pode(k)||(!GM&&f==='cd')){toast('Só o mestre mexe nisso');render();return}
   if(G.d.ac[k]?.rol){toast('Esse teste já foi rolado');render();return}
@@ -263,7 +264,7 @@ $('painel').onclick=e=>{const b=e.target.closest('button');if(!b)return;
     if(d.h===12||d.h===18)novoAtaque(g)})}
   if(b.id==='dCmb'){abreCombate(true);return}
   if(b.id==='dFimC')mut(g=>{const d=g.d;for(const p of grupo(g))evento(g,p.id,'a',1);log(g,'turno',`${hh(d.h)}: fim do combate contra a ${ALM[d.am]}`);d.h++;
-    d.f=d.h>=19?'fuga':'acao';delete d.am;delete d.extra});
+    d.f=d.h>=19?'fuga':'acao';delete d.am;delete d.extra;delete d.raro});
   if(b.id==='fAbrigo')mut(g=>{log(g,'turno',`${hh(g.d.h)}: o grupo passou a noite no abrigo`);g.d.f='sono'});
   if(b.id==='fPass')mut(g=>{const cd=$('fCD').value;log(g,'turno',`${hh(g.d.h)}: o grupo fugiu${cd?' (CD '+cd+')':''} e não sofre mais ataques esta noite`);g.d.f='sono'});
   if(b.id==='fFalha')mut(g=>{const r=d100(),cd=$('fCD').value;g.d.cd=cd||undefined;

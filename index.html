@@ -2499,12 +2499,30 @@ const PASD={bando:['Em bando','Chega ao combate com 1d6 Lobos da matilha (H1, FA
 const besDrop=(p,fl)=>(typeof p==='string'&&p.startsWith('d6:')?(([a,b])=>b&&b!==a?`${a} a ${b} no d6`:`${a} no d6`)(p.slice(3).split('-')):(p||100)+'%')+(fl==='faca'?', precisa de adaga ou faca':'');
 function renderBes(){const el=$('besList');if(!el)return;const L=Object.values(S.bes||{}).sort((a,b)=>a.n.localeCompare(b.n,'pt-BR'));$('besCnt').textContent=L.length?`(${L.length})`:'';
   el.innerHTML=L.map(b=>{const at=b.at||[0,0,0,0,0],ini=(b.n.match(/[A-Za-zÀ-ú]/g)||['?']).slice(0,2).join('').toUpperCase();
-    return `<div class="bc"><div class="bi">${b.img?`<img src="${esc(b.img)}" alt="">`:`<b>${esc(ini)}</b>`}</div><div><h3>${esc(b.n)}</h3><div class="bv">Vencida ${b.v||1} ${(b.v||1)>1?'vezes':'vez'}</div>
+    return `<div class="bc"><div class="bi">${b.img?`<img src="${esc(b.img)}" alt="">`:`<b>${esc(ini)}</b>`}</div><div><h3>${esc(b.n)}</h3>${b.al?`<div class="bv"><img class="px" src="almas/${b.al}.png" alt="" style="width:16px;height:16px;vertical-align:middle"> ${({estranheza:'Alma da estranheza',luz:'Alma da luz',noite:'Alma da noite',poder:'Alma do poder',visao:'Alma da visão',voo:'Alma do voo'})[b.al]||''}</div>`:''}<div class="bv">Vencida ${b.v||1} ${(b.v||1)>1?'vezes':'vez'}</div>
       <div class="bat">${['Força','Habilidade','Resistência','Armadura','Poder de Fogo'].map((n,i)=>`<span title="${n}">${['F','H','R','A','PdF'][i]} ${at[i]}</span>`).join('')}<span>${b.pv} PV</span>${b.fa?`<span>FA +${b.fa}</span>`:''}</div></div>
       <div class="bx">${(b.pas||[]).length?'<h4>O que ela faz</h4>'+b.pas.map(k=>PASD[k]?`<p><b>${PASD[k][0]}:</b> ${PASD[k][1]}</p>`:`<p>${esc(k)}</p>`).join(''):''}
         <h4>Drops</h4>${(b.dr||[]).length?`<div class="bdr">${b.dr.map(([id,q,p,fl])=>`<span><img src="${icon(id)}" alt="">${q}× ${esc(ITEMS[id]?.n||id)} <small class="muted">(${besDrop(p,fl)})</small></span>`).join('')}</div>`:'<p class="muted">Nenhum</p>'}</div></div>`}).join('')||'<p class="muted">Nenhuma criatura ainda. Vença um combate pra desbloquear a ficha das criaturas.</p>'}
+/* ---------- inimigo raro: monta uma ficha inteira sorteada, com as mesmas regras de criação ---------- */
+function gerarInimigo(nv){const bak=S,pk=L=>L[Math.floor(Math.random()*L.length)];
+  try{S=fresh();S.mesa=bak.mesa||{};
+    const rs=Object.keys(RACAS0).filter(r=>!racaDef(r)?.fx?.dual&&Object.values(ALMAS).some(L=>L.includes(r)));
+    S.raca=pk(rs);S.alma=pk(Object.keys(ALMAS).filter(a=>ALMAS[a].includes(S.raca)));S.sexo=pk(['m','f']);
+    const r=racaDef(S.raca);if(r?.op?.o?.length)S.racaOp=pk(r.op.o).n;if(r?.fx?.esc)S.racaEsc=pk(['F','H','R','A','P']);
+    S.nicho=pk(['F','H','R','A','P']);S.xp=xpAte(Math.max(0,nv|0));
+    const mago=vantL().find(v=>v.id==='mago');
+    if(!temMago()&&mago&&Math.random()<.5&&reqOk(mago)&&ppLivre()>=(+mago.c||0))S.vant.push('mago');
+    if(temMago()){const ms=magL().filter(m=>m.nivel===0&&magOk(m)&&!S.mag.includes(m.id));for(let i=0;i<magFree()&&ms.length;i++){const m=ms.splice(Math.floor(Math.random()*ms.length),1)[0];S.mag.push(m.id)}}
+    for(let g=0;g<80&&ppLivre()>0;g++){const L=ppLivre(),at=['F','H','R','A','P'].filter(k=>S.attr[k]<cap(k)&&rg('custoAttr')<=L);
+      const vs=vantL().filter(v=>(+v.c||0)>0&&(+v.c||0)<=L&&!S.vant.includes(v.id)&&!vRaca().includes(v.id)&&reqOk(v)&&v.id!=='mago');
+      if(vs.length&&(Math.random()<.2||!at.length))S.vant.push(pk(vs).id);else if(at.length)S.attr[pk(at)]++;else break}
+    const arma=(nv>=6&&ITEMS.espada_prata)?'espada_prata':'espada_cobre';if(ITEMS[arma]){S.inv={[arma]:1};S.arma=arma;S.eq.maoD=arma}
+    S.pv=maxPV();S.pm=maxPM();S.nome=`${S.raca} ${S.sexo==='f'?'aventureira':'aventureiro'}`;
+    const o=JSON.parse(JSON.stringify(TDN.resumo()));
+    o.ficha={raca:S.raca+(S.racaOp?` (${S.racaOp})`:''),alma:S.alma,nv:nivel(),vants:vMine().map(v=>v.n),mags:mMine().map(m=>m.n),arma:S.arma};o.itens=Object.keys(S.inv);return o}
+  finally{S=bak}}
 const sprDe=(r,sx)=>{try{const q=SPR[r];return (q?.[sx]||q?.m||q?.f)?.src||''}catch(e){return''}};
-window.TDN={ITEMS,icon,SOVER,evento:mesaEvento,BG:new URLSearchParams(location.search).has('bg'),
+window.TDN={ITEMS,icon,SOVER,gerar:gerarInimigo,evento:mesaEvento,BG:new URLSearchParams(location.search).has('bg'),
   get S(){return S},salvar:()=>save(),
   recarregar:()=>{let o=null;try{o=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}if(!o)return;S={...fresh(),...o,cores:{...fresh().cores,...o.cores},attr:{...fresh().attr,...o.attr},per:{...fresh().per,...o.per},eq:{...fresh().eq,...o.eq},mesa:{...o.mesa}};semSalvar=true;try{renderAll()}catch(e){}semSalvar=false},
   substituir:o=>{const ft=S.foto;window.TDN.carregar(o);if(ft)S.foto=ft;renderAll();save()},

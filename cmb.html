@@ -173,13 +173,13 @@ async function mutC(fn,desfazivel=true){const m=await OBR.scene.getMetadata();co
   if(ev.length)await mandaEventos(ev)}
 async function mandaEventos(ev){const r=await OBR.room.getMetadata();const g=Object.assign(DEFG(),JSON.parse(JSON.stringify(r[K]||{})));
   for(const e of ev){if(e.ev&&e.pid){g.seq++;const L=g.ev[e.pid]=g.ev[e.pid]||[];L.push([g.seq,e.ev,e.v]);while(L.length>30)L.shift()}
-    if(e.besT){g.bes=g.bes||{};for(const b of e.besT){const o={...b};if(!o.img)delete o.img;if(!o.fa)delete o.fa;if(!o.pas.length)delete o.pas;g.bes[b.n]=o}}
+    if(e.besT){g.bes=g.bes||{};for(const b of e.besT){const o={...b};if(!o.img)delete o.img;if(!o.fa)delete o.fa;if(!o.pas.length)delete o.pas;if(!o.al)delete o.al;g.bes[b.n]=o}}
     if(e.dia)g.log.unshift([Date.now(),e.k||'nota',e.dia,EU]);if(e.bau)for(const [id,q] of e.bau)g.bau[id]=(g.bau[id]||0)+q
     if(e.fimCombate){const d=g.d=Object.assign({n:1,h:8,f:'acao',ac:{}},g.d||{}),ALM={poder:'Alma do poder',visao:'Alma da visão',luz:'Alma da luz',noite:'Alma da noite',voo:'Alma do voo',estranheza:'Alma da estranheza'};
       const custo=p=>{g.seq++;const L=g.ev[p]=g.ev[p]||[];L.push([g.seq,'a',1]);while(L.length>30)L.shift()};
       if(d.f==='ataque'){/* combate do meio-dia ou da noite: gasta 1h, 1 de Fome e 1 de Sede, e o Dia segue */
         e.pids.forEach(custo);g.log.unshift([Date.now(),'turno',`${String(d.h).padStart(2,'0')}:00: fim do combate${d.am?' contra a '+ALM[d.am]:''}. Cada um gastou 1 de Fome e 1 de Sede`,EU]);
-        d.h++;d.f=d.h>=19?'fuga':'acao';delete d.am;delete d.extra}
+        d.h++;d.f=d.h>=19?'fuga':'acao';delete d.am;delete d.extra;delete d.raro}
       else{/* combate fora do ataque do dia: quem escolheu a ação Combate neste turno já paga no Confirmar turno */
         const ja=new Set(Object.entries(d.ac||{}).filter(([k,v])=>v&&v.a==='combate').map(([k])=>k));const L=e.pids.filter(p=>!ja.has(p));L.forEach(custo);
         if(L.length)g.log.unshift([Date.now(),'turno','Fim do combate: cada um gastou 1 de Fome e 1 de Sede',EU])}}}
@@ -298,6 +298,17 @@ function matilha(c,y){const n=d6(),ja=Object.values(c.c).filter(z=>z.base==='Lob
   for(let i=0;i<n;i++){c.n++;const at={F:0,H:1,R:0,A:0,P:0},z={id:'c'+c.n,img:y.img||'',n:'Lobo da matilha '+(ja+i+1),base:'Lobo da matilha',t:'c',at,fa:1,fp:1,fd:1,pvm:3,pmm:0,mod:{FA:1},drops:JSON.parse(JSON.stringify(y.drops||[])),st:{},lider:y.id,pai:y.id};z.pv=3;z.pm=0;c.c[z.id]=z;
     if(pos>=0){z.ini=y.ini;c.ord.splice(++pos,0,z.id)}}
   clog(c,'sis',`Em bando: ${y.n} chegou com a matilha, 🎲${n} → ${n} ${n>1?'Lobos':'Lobo'} da matilha (H1, FA+1)`)}
+/* inimigo raro: a ficha é sorteada pela própria ficha do jogo (index.html), num quadro escondido */
+let GEN=null;
+function gerador(){return new Promise(res=>{const ok=()=>{try{return GEN?.contentWindow?.TDN?.gerar?GEN.contentWindow.TDN:null}catch(e){return null}};if(ok())return res(ok());
+  if(!GEN){GEN=document.createElement('iframe');GEN.style.cssText='position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0';GEN.setAttribute('aria-hidden','true');GEN.tabIndex=-1;GEN.src='index.html?bg=1&ver=1&gen=1&v='+Date.now();document.body.append(GEN)}
+  const t0=Date.now(),w=()=>{const T=ok();if(T)res(T);else if(Date.now()-t0<10000)setTimeout(w,200);else res(null)};w()})}
+const nivelGrupo=()=>Math.max(0,...jogadores().filter(p=>p.role!=='GM').map(p=>+(p.metadata?.[FK]?.nv)||0));
+async function poeRaro(){const T=await gerador();if(!T){toast('Não consegui montar o inimigo raro');return}const nv=nivelGrupo(),o=T.gerar(nv);if(!o){toast('Não consegui montar o inimigo raro');return}
+  await mutC((c,ev)=>{c.n++;const cb=o.cb,at={F:cb.F,H:cb.H,R:o.at.R,A:cb.A,P:cb.P,Fb:cb.Fb,Ab:cb.Ab},ja=Object.values(c.c).filter(y=>y.raro).length;
+    const y={id:'c'+c.n,img:o.img||'',n:'⭐ '+o.n+(ja?' '+(ja+1):''),base:'Inimigo raro',raro:1,t:'c',at,fa:cb.FA,fp:cb.FP,fd:cb.FD,pvm:o.pvm,pv:o.pvm,pmm:o.pmm||0,pm:o.pmm||0,pmTurno:cb.pmT,susL:o.sus||[],st:{},pas:[],mod:{},
+      drops:(o.itens||[]).map(id=>[id,1,100]),ficha:o.ficha};
+    if(c.r>0){y.ini=d6()+at.H;c.ord.push(y.id)}c.c[y.id]=y;clog(c,'sis',`⭐ Inimigo raro entrou: ${o.n}, ${o.ficha.raca}, ${o.ficha.alma}, Nível ${o.ficha.nv}`)},false)}
 function rolaDrops(c){const tot={},fac={};for(const x of Object.values(c.c)){if(x.t!=='c'||!x.drops)continue;for(const [id,q,p,fl] of x.drops){let ok;
     if(typeof p==='string'&&p.startsWith('d6:')){const [a,b]=p.slice(3).split('-').map(Number),r=d6();ok=r>=a&&r<=(b||a);clog(c,'sis',`${x.n}: 🎲${r} pro drop de ${nomeIt(id)} (precisa de ${b&&b!==a?a+' a '+b:a}) → ${ok?'caiu!':'não caiu'}`)}
     else ok=Math.random()*100<(+p||100);
@@ -368,6 +379,7 @@ function painelComb(){const f=ui.filtro||'todos',q=(ui.busca||'').toLowerCase();
     if(!ab){const p=x.pvm?Math.max(0,Math.min(100,x.pv/x.pvm*100)):0,ns=Object.keys(x.st||{});return `<div class="fl ${TG[x.t][1]}${C.vez===x.id?' vez':''}${x.morto?' morto':x.caiu?' caiu':''}" title="${esc(ns.join(', ')||'Sem status')}"><span class="nm">${esc(x.n)}</span>${ns.length?`<span class="stn">${ns.length} st</span>`:''}<small class="muted">FA ${x.fa+(x.mod?.FA||0)} FD ${x.fd+(x.mod?.FD||0)}</small><span class="mb"><i style="width:${p}%"></i></span><small>${x.pv}/${x.pvm}</small>${ed?`<button class="mini" data-edita="${esc(x.id)}" aria-expanded="false">Ajustar</button>`:''}</div>`}
     return `<div class="cb${C.vez===x.id?' vez':''}${x.morto?' morto':x.caiu?' caiu':''}"><span class="nm">${esc(x.n)} <span class="tg ${TG[x.t][1]}">${TG[x.t][0]}</span></span><small class="muted">FA ${x.fa}${x.mod?.FA?(x.mod.FA>0?'+':'')+x.mod.FA:''} · FD ${x.fd}${x.mod?.FD?(x.mod.FD>0?'+':'')+x.mod.FD:''}</small>${ed?`<button class="mini" data-edita="${esc(x.id)}" aria-expanded="${ab}">${ab?'Fechar':'Ajustar'}</button>`:''}${GM&&C.r===0?`<button class="mini mal" data-rm="${esc(x.id)}" aria-label="Tirar do combate">✕</button>`:''}
       ${barra(x.pv,x.pvm,'#c8303c','PV')}${x.pmm?barra(x.pm,x.pmm,'#2f6fd6','PM'):''}
+      ${GM&&x.ficha?`<p class="muted" style="flex-basis:100%;margin:2px 0;font-size:15px">${esc(x.ficha.raca)} · ${esc(x.ficha.alma)} · Nível ${x.ficha.nv}${x.ficha.vants.length?' · Vantagens: '+esc(x.ficha.vants.join(', ')):''}${x.ficha.mags.length?' · Magias: '+esc(x.ficha.mags.join(', ')):''}${x.ficha.arma?' · Arma: '+esc(nomeIt(x.ficha.arma)):''}</p>`:''}
       ${Object.keys(x.st||{}).length||x.sus?.length?`<div class="chips2">${Object.entries(x.st||{}).sort((a,b)=>abc(a[0],b[0])).map(([n,t])=>`<span class="stc" title="${esc(DESC[n]||'')}">${esc(n)}${t?` ${t}t`:''}${ed?`<button class="x" data-stx="${esc(x.id)}|${esc(n)}" aria-label="Tirar ${esc(n)}">×</button>`:''}</span>`).join('')}${(x.sus||[]).map((s,i)=>`<span class="stc sus" title="Magia sustentada">${esc(s.n)} ${s.pm} PM/t${ed?`<button class="x" data-susx="${esc(x.id)}|${i}" aria-label="Parar">×</button>`:''}</span>`).join('')}</div>`:''}
       ${ab?editor(x):''}</div>`}).join('')||'<p class="muted">Ninguém com esse filtro.</p>';
   return h}
@@ -390,7 +402,7 @@ function render(){
       if(fc.length&&!ui.facaOk)h+=`<div class="caixa" style="margin:6px 0;padding:6px"><p style="margin:0 0 4px">Precisa de uma adaga ou faca improvisada pra tirar: <b>${fc.map(([id,q])=>q+'× '+esc(nomeIt(id))).join(', ')}</b></p><div class="row" style="margin:0"><button class="ok mini" id="facaSim">Alguém tem: tirar</button><button class="mini" id="facaNao">Ninguém tem</button></div></div>`;
       h+=`<p style="margin:6px 0 2px">Drops que vão pro Baú:</p><div class="chips2">${dl.map(([id,q])=>`<span class="stc">${IT[id]?`<img class="px" src="${IT[id][1]}" alt="" style="width:18px;height:18px;vertical-align:middle">`:''} ${q}× ${esc(nomeIt(id))}<button class="x" data-dropx="${esc(id)}" aria-label="Tirar">×</button></span>`).join('')||'<span class="muted">Nenhum</span>'}</div>
         <div class="row"><select id="dropi" class="grow" aria-label="Item">${Object.entries(IT).sort((a,b)=>abc(a[1][0],b[1][0])).map(([k,v])=>`<option value="${k}">${esc(v[0])}</option>`).join('')}</select><input type="number" id="dropq" min="1" value="1" style="width:56px" aria-label="Quantidade"><button class="mini" id="dropadd">+</button></div>
-        <p style="margin:6px 0 2px">XP pra cada jogador:</p><div class="row"><input type="number" id="xpq" min="0" value="5" style="width:80px" aria-label="XP"><button class="ok" id="darxp">Dar XP, drops e encerrar</button></div>`}
+        <p style="margin:6px 0 2px">XP pra cada jogador:</p><div class="row"><input type="number" id="xpq" min="0" value="${5+5*Object.values(C.c).filter(x=>x.raro).length}" style="width:80px" aria-label="XP">${Object.values(C.c).some(x=>x.raro)?'<small class="muted">+5 por inimigo raro</small>':''}<button class="ok" id="darxp">Dar XP, drops e encerrar</button></div>`}
     if(GM)h+=`<div class="row"><button id="encerrar">${C.fim==='vitoria'?'Encerrar sem XP nem drops':'Encerrar combate'}</button></div>`;
     h+='</div>'}
   else if(C.fuga){const vivos=Object.values(C.c).filter(x=>x.t==='j'&&vivo(x)),rol=C.fuga.rol||{},soma=Object.values(rol).reduce((t,[a,b])=>t+a+b,0);
@@ -402,7 +414,7 @@ function render(){
   const topo=h;h='';
   let ctl='';
   if(GM&&!C.fim){
-    if(C.r===0)ctl=`<div class="row"><button id="puxar">Puxar jogadores</button><button class="mini" data-aba="bes" title="Pôr criaturas do bestiário">+ Criaturas</button></div><div class="row"><select id="sup" class="grow" aria-label="Surpresa"><option value="">Ninguém foi pego de surpresa</option><option value="j"${C.sup==='j'?' selected':''}>O grupo foi pego de surpresa</option><option value="c"${C.sup==='c'?' selected':''}>Os inimigos foram pegos de surpresa</option></select></div><div class="row"><button class="ok" id="ini"${Object.keys(C.c).length?'':' disabled'}>Rolar iniciativa e começar</button></div>`;
+    if(C.r===0)ctl=(RARO&&!Object.values(C.c).some(x=>x.raro)?`<div class="caixa" style="padding:6px;margin:6px 0;border-color:var(--gold)"><div class="row" style="margin:0"><span style="flex:1;color:var(--gold)">⭐ Um inimigo raro vem nesse ataque</span><button class="ok mini" id="raro">Pôr inimigo raro</button></div></div>`:'')+`<div class="row"><button id="puxar">Puxar jogadores</button><button class="mini" data-aba="bes" title="Pôr criaturas do bestiário">+ Criaturas</button></div><div class="row"><select id="sup" class="grow" aria-label="Surpresa"><option value="">Ninguém foi pego de surpresa</option><option value="j"${C.sup==='j'?' selected':''}>O grupo foi pego de surpresa</option><option value="c"${C.sup==='c'?' selected':''}>Os inimigos foram pegos de surpresa</option></select></div><div class="row"><button class="ok" id="ini"${Object.keys(C.c).length?'':' disabled'}>Rolar iniciativa e começar</button></div>`;
     else if(!C.fuga)ctl=`<div class="row"><button class="mini" id="fuga">Fuga do grupo</button><button class="mini" id="puxar">Puxar jogadores</button><button class="mini" data-aba="bes">+ Criaturas</button><button class="mini mal" id="encerrar">Encerrar</button></div>`}
   const abas=[['turno','Turno'],['comb',`Combatentes (${Object.keys(C.c).length})`],...(GM?[['bes','Bestiário']]:[])];
   if(!abas.some(a=>a[0]===ui.aba))ui.aba='turno';
@@ -418,27 +430,31 @@ function render(){
 const lerBes0=()=>{try{return JSON.parse(localStorage.getItem(BES)||'[]')}catch(e){return[]}};
 const APAG='tdn-bes-apag',lerApag=()=>{try{return JSON.parse(localStorage.getItem(APAG)||'[]')}catch(e){return[]}};
 /* as criaturas do livro sempre aparecem, a não ser que o mestre apague */
-const lerBes=()=>{const L=lerBes0(),ap=lerApag();for(const b of BES_PAD)if(!L.some(q=>q.n===b.n)&&!ap.includes(b.n))L.push(JSON.parse(JSON.stringify(b)));return L};
+const lerBes=()=>{const L=lerBes0(),ap=lerApag();for(const q of L)if(!('alma' in q)){const pd=BES_PAD.find(b=>b.n===q.n);if(pd)q.alma=pd.alma}for(const b of BES_PAD)if(!L.some(q=>q.n===b.n)&&!ap.includes(b.n))L.push(JSON.parse(JSON.stringify(b)));return L};
+const ALMN={estranheza:'Alma da estranheza',luz:'Alma da luz',noite:'Alma da noite',poder:'Alma do poder',visao:'Alma da visão',voo:'Alma do voo'};let AM='',RARO=false;
 const PASN={bando:'Em bando',bioharzard:'Bioharzard',estrutura:'Estrutura Desmontada',semDesarmado:'Luta desarmado'};
 /* criaturas do livro: entram uma vez no bestiário do mestre (se ele apagar, não voltam) */
 const BES_PAD=[
-  {n:'Esqueleto',at:{F:2,H:0,R:1,A:2,P:0},pvm:5,pmm:0,drops:[['osso',1,100],['flecha',1,100]],pas:['estrutura']},
-  {n:'Esqueleto Arqueiro',at:{F:0,H:1,R:1,A:0,P:1},pvm:5,pmm:0,drops:[['osso',1,100],['arco_imp',1,'d6:1-2']],pas:['estrutura'],dist:1},
-  {n:'Lobo',at:{F:0,H:2,R:1,A:0,P:0},pvm:5,pmm:0,drops:[['presa_lobo',1,100],['couro',1,100,'faca']],pas:['bando']},
-  {n:'Lobo da matilha',at:{F:0,H:1,R:0,A:0,P:0},pvm:3,pmm:0,mod:{FA:1},drops:[['presa_lobo',1,100],['couro',1,100,'faca']]},
-  {n:'Slime',at:{F:0,H:1,R:0,A:0,P:0},pvm:3,pmm:0,mod:{FA:1},drops:[['gel',1,100]]},
-  {n:'Zumbi',at:{F:2,H:0,R:1,A:0,P:0},pvm:5,pmm:0,drops:[['carne_putre',1,100]],pas:['bioharzard','semDesarmado']}];
+  {n:'Esqueleto',alma:'noite',at:{F:2,H:0,R:1,A:2,P:0},pvm:5,pmm:0,drops:[['osso',1,100],['flecha',1,100]],pas:['estrutura']},
+  {n:'Esqueleto Arqueiro',alma:'noite',at:{F:0,H:1,R:1,A:0,P:1},pvm:5,pmm:0,drops:[['osso',1,100],['arco_imp',1,'d6:1-2']],pas:['estrutura'],dist:1},
+  {n:'Lobo',alma:'poder',at:{F:0,H:2,R:1,A:0,P:0},pvm:5,pmm:0,drops:[['presa_lobo',1,100],['couro',1,100,'faca']],pas:['bando']},
+  {n:'Lobo da matilha',alma:'poder',at:{F:0,H:1,R:0,A:0,P:0},pvm:3,pmm:0,mod:{FA:1},drops:[['presa_lobo',1,100],['couro',1,100,'faca']]},
+  {n:'Slime',alma:'poder',at:{F:0,H:1,R:0,A:0,P:0},pvm:3,pmm:0,mod:{FA:1},drops:[['gel',1,100]]},
+  {n:'Zumbi',alma:'noite',at:{F:2,H:0,R:1,A:0,P:0},pvm:5,pmm:0,drops:[['carne_putre',1,100]],pas:['bioharzard','semDesarmado']}];
 (()=>{try{const ja=JSON.parse(localStorage.getItem('tdn-bes-pad')||'[]'),L=lerBes();let mud=0;for(const b of BES_PAD)if(!ja.includes(b.n)){if(!L.some(q=>q.n===b.n))L.push(b);ja.push(b.n);mud=1}const zb=L.find(q=>q.n==='Zumbi');if(zb&&!(zb.drops||[]).length&&!ja.includes('Zumbi:drop')){zb.drops=[['carne_putre',1,100]];ja.push('Zumbi:drop');mud=1}
   if(mud){localStorage.setItem(BES,JSON.stringify(L));localStorage.setItem('tdn-bes-pad',JSON.stringify(ja))}}catch(e){}})();
 const salvaBes=L=>localStorage.setItem(BES,JSON.stringify(L));
 let edit=null;const forte={};
-function bestiario(){const L=lerBes().sort((a,b)=>abc(a.n,b.n));
+function bestiario(){const L=lerBes().sort((a,b)=>abc(a.n,b.n)),fa=ui.besAlma??AM??'';
   let h=`<h2>Bestiário</h2><p class="muted" style="font-size:16px;margin:0 0 6px">Fica salvo no seu navegador. Cada clique em +Forte dá +1 em tudo e +5 PV só nesse combate.</p>`;
-  h+=L.map((b,i)=>`<div class="bes"><span class="nm">${esc(b.n)}${forte[i]?` <b class="gr">+${forte[i]}</b>`:''} <small class="muted">${AT.map(([k])=>k+b.at[k]).join(' ')} · ${b.pvm} PV${b.mod?.FA?' · FA+'+b.mod.FA:''}${b.drops?.length?' · '+b.drops.length+' drop'+(b.drops.length>1?'s':''):''}${b.pas?.length?' · '+b.pas.map(k=>PASN[k]||k).join(', '):''}</small></span><input type="number" min="1" max="20" value="${ui.qt?.[i]||1}" style="width:56px" data-qt="${i}" aria-label="Quantidade"><button class="mini" data-forte="${i}" title="+1 em todos os atributos e +5 PV só nesse combate">+Forte</button><button class="ok mini" data-poe="${i}">Pôr</button><button class="mini" data-ed="${i}" aria-label="Editar">✎</button></div>`).join('')||'<p class="muted">Vazio. Crie a primeira criatura aqui embaixo.</p>';
+  h+=`<div class="${RARO?'caixa ':''}row" style="${RARO?'padding:6px;border-color:var(--gold)':''}">${RARO?'<span style="flex:1;color:var(--gold)">⭐ Inimigo raro neste ataque</span>':'<span class="muted" style="flex:1">Inimigo raro, com ficha sorteada</span>'}<button class="${RARO?'ok ':''}mini" id="raro" title="Sorteia raça, alma, pontos, vantagens e magias no nível do jogador mais alto (${nivelGrupo()})">Pôr inimigo raro</button></div>`;
+  h+=`<div class="row"><label class="muted" for="besAlma">Mostrar</label><select id="besAlma" class="grow"><option value=""${fa===''?' selected':''}>Todas as almas</option>${Object.entries(ALMN).map(([k,n])=>`<option value="${k}"${fa===k?' selected':''}>${n}${k===AM?' (ataque agora)':''}</option>`).join('')}</select></div>`;
+  h+=L.map((b,i)=>fa&&b.alma!==fa?'':`<div class="bes"><span class="nm">${b.alma?`<img class="px" src="almas/${b.alma}.png" alt="${ALMN[b.alma]}" title="${ALMN[b.alma]}" style="width:18px;height:18px;vertical-align:middle"> `:''}${esc(b.n)}${forte[i]?` <b class="gr">+${forte[i]}</b>`:''} <small class="muted">${AT.map(([k])=>k+b.at[k]).join(' ')} · ${b.pvm} PV${b.mod?.FA?' · FA+'+b.mod.FA:''}${b.drops?.length?' · '+b.drops.length+' drop'+(b.drops.length>1?'s':''):''}${b.pas?.length?' · '+b.pas.map(k=>PASN[k]||k).join(', '):''}</small></span><input type="number" min="1" max="20" value="${ui.qt?.[i]||1}" style="width:56px" data-qt="${i}" aria-label="Quantidade"><button class="mini" data-forte="${i}" title="+1 em todos os atributos e +5 PV só nesse combate">+Forte</button><button class="ok mini" data-poe="${i}">Pôr</button><button class="mini" data-ed="${i}" aria-label="Editar">✎</button></div>`).join('')||'<p class="muted">Vazio. Crie a primeira criatura aqui embaixo.</p>';if(fa&&!L.some(b=>b.alma===fa))h+=`<p class="muted">Nenhuma criatura da ${ALMN[fa]} ainda.</p>`;
   const e=edit||{n:'',at:{F:0,H:0,R:0,A:0,P:0},pvm:5,pmm:0,drops:[]};e.drops=e.drops||[];
   h+=`<details${edit?' open':''}><summary>${edit?'Editar criatura':'Nova criatura'}</summary><div class="row"><input type="text" id="bn" placeholder="Nome" value="${esc(e.n)}" aria-label="Nome da criatura" style="flex:1"></div>
     <div class="atg">${AT.map(([k,n,c])=>`<label><span class="${c}" title="${n}">${k}</span><input type="number" min="0" id="b${k}" value="${e.at[k]}"></label>`).join('')}</div>
     <div class="row"><label class="muted" for="bimg">Ícone</label><select id="bimg" class="grow"><option value="">Letras do nome</option>${ICONES().map(([v,n])=>`<option value="${esc(v)}"${e.img===v?' selected':''}>${esc(n)}</option>`).join('')}</select>${e.img?`<img class="px" src="${esc(e.img)}" alt="" style="width:28px;height:28px;object-fit:contain">`:''}</div>
+    <div class="row"><label class="muted" for="balma">Alma</label><select id="balma" class="grow"><option value="">Nenhuma</option>${Object.entries(ALMN).map(([k,n])=>`<option value="${k}"${e.alma===k?' selected':''}>${n}</option>`).join('')}</select></div>
     <div class="row"><label class="muted" for="bpv">PV</label><input type="number" id="bpv" min="1" value="${e.pvm}" style="width:70px"><label class="muted" for="bpm">PM</label><input type="number" id="bpm" min="0" value="${e.pmm||0}" style="width:70px"></div>
     <p class="muted" style="margin:4px 0;font-size:16px">Drops: quantidade e chance de cair quando a criatura é derrotada.</p>
     <div class="chips2" id="bdl">${e.drops.map(([id,q,p,fl],i)=>`<span class="stc">${q}× ${esc(nomeIt(id))} ${dropTxt(p,fl)}<button class="x" data-bdx="${i}" aria-label="Tirar">×</button></span>`).join('')||'<span class="muted">Nenhum</span>'}</div>
@@ -446,11 +462,11 @@ function bestiario(){const L=lerBes().sort((a,b)=>abc(a.n,b.n));
     <div class="row"><button class="ok" id="bsalva">Salvar no bestiário</button>${edit?'<button class="mal mini" id="bapaga">Apagar</button><button class="mini" id="bcanc">Cancelar</button>':''}</div></details>`;
   return h}
 const ICONES=()=>[['minions/ghoul.png','Ghoul'],['minions/golem.png','Golem'],['minions/planta_selvagem.png','Planta Selvagem'],['minions/selvagem_carniceiro.png','Selvagem Carniceiro'],['minions/convocar_zumbi.png','Zumbi'],...Object.entries(IT).sort((a,b)=>abc(a[1][0],b[1][0])).map(([k,v])=>[v[1],'Item: '+v[0]])];
-const lerEd=()=>{const e=edit||{n:'',at:{F:0,H:0,R:0,A:0,P:0},pvm:5,pmm:0,drops:[]};if($('bn')){e.n=$('bn').value;AT.forEach(([k])=>e.at[k]=Math.max(0,+$('b'+k).value||0));e.pvm=Math.max(1,+$('bpv').value||1);e.pmm=Math.max(0,+$('bpm').value||0);e.img=$('bimg')?.value||''}e.drops=e.drops||[];return e};
+const lerEd=()=>{const e=edit||{n:'',at:{F:0,H:0,R:0,A:0,P:0},pvm:5,pmm:0,drops:[]};if($('bn')){e.n=$('bn').value;AT.forEach(([k])=>e.at[k]=Math.max(0,+$('b'+k).value||0));e.pvm=Math.max(1,+$('bpv').value||1);e.pmm=Math.max(0,+$('bpm').value||0);e.img=$('bimg')?.value||'';e.alma=$('balma')?.value||''}e.drops=e.drops||[];return e};
 
 /* ---------- cliques ---------- */
 document.addEventListener('input',e=>{if(e.target.id==='busca'){ui.busca=e.target.value;const p=e.target.selectionStart;render();const b=$('busca');if(b){b.focus();b.setSelectionRange(p,p)}}});
-document.addEventListener('change',e=>{const t=e.target;if(t.id==='filtro'){ui.filtro=t.value;render()}if(t.id==='bimg'&&edit!==undefined){edit=lerEd();render();document.querySelector('details')?.setAttribute('open','')}if(t.id==='passo')ui.passo=+t.value;if(t.id==='alvo')ui.alvo=t.value;if(t.id==='tipo'){ui.tipo=t.value;ui.dt='';render()}if(t.id==='dt')ui.dt=t.value;if(t.id==='pmq')ui.pm=Math.max(0,+t.value||0);if(t.id==='curq')ui.cura=Math.max(1,+t.value||1);
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='filtro'){ui.filtro=t.value;render()}if(t.id==='besAlma'){ui.besAlma=t.value;render()}if(t.id==='bimg'&&edit!==undefined){edit=lerEd();render();document.querySelector('details')?.setAttribute('open','')}if(t.id==='passo')ui.passo=+t.value;if(t.id==='alvo')ui.alvo=t.value;if(t.id==='tipo'){ui.tipo=t.value;ui.dt='';render()}if(t.id==='dt')ui.dt=t.value;if(t.id==='pmq')ui.pm=Math.max(0,+t.value||0);if(t.id==='curq')ui.cura=Math.max(1,+t.value||1);
   if(t.id==='modo'){ui.modo=t.value;render()}if(t.dataset.area){ui.area[t.dataset.area]=t.checked}if(t.dataset.qt!=null){ui.qt=ui.qt||{};ui.qt[t.dataset.qt]=Math.max(1,+t.value||1)}
   if(t.id==='sup'&&GM)mutC(c=>{c.sup=t.value},false)});
 const gastaPM=(c,ev,x,q)=>{if(!q)return true;if(x.pmm&&x.pm<q){toast('PM insuficiente');return false}const lim=x.pmTurno??(3+5*x.at.H);if((x.pmT||0)+q>lim){toast(`Passa do limite de PM por Turno (${lim})`);return false}
@@ -514,6 +530,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   if(id==='facaNao'){ui.facaOk=1;render();return}
   if(id==='dropadd'){const i=$('dropi').value,q=Math.max(1,+$('dropq').value||1);ui.drops=ui.drops||{};ui.drops[i]=(ui.drops[i]||0)+q;render();return}
   if(d.dropx){delete ui.drops[d.dropx];render();return}
+  if(id==='raro'){poeRaro();return}
   if(d.forte){forte[d.forte]=(forte[d.forte]||0)+1;render();return}
   if(d.poe){const L=lerBes().sort((a,b)=>abc(a.n,b.n)),bb=L[+d.poe],q=Math.max(1,+document.querySelector(`[data-qt="${d.poe}"]`).value||1),f=forte[d.poe]||0;delete forte[d.poe];if(ui.qt)delete ui.qt[d.poe];
     mutC((c,ev)=>{for(let i=0;i<q;i++){c.n++;const at=Object.fromEntries(AT.map(([k])=>[k,(+bb.at[k]||0)+f])),ja=Object.values(c.c).filter(y=>y.base===bb.n).length,nm=bb.n+(q>1||ja?' '+(ja+1):'')+(f?` (+${f})`:'');
@@ -525,7 +542,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   if(id==='bcanc'){edit=null;render();return}
   if(id==='bapaga'){if(!confirm('Apagar do bestiário?'))return;if(BES_PAD.some(q=>q.n===edit.idx)){const ap=lerApag();ap.push(edit.idx);localStorage.setItem(APAG,JSON.stringify(ap))}salvaBes(lerBes().filter(q=>q.n!==edit.idx));edit=null;render();return}
   if(id==='bsalva'){const e2=lerEd(),n=e2.n.trim();if(!n){toast('Escreva o nome');return}
-    const bb={n,at:e2.at,pvm:e2.pvm,pmm:e2.pmm,drops:e2.drops,img:e2.img||'',pas:e2.pas||[],mod:e2.mod||{},dist:e2.dist||0};const L=lerBes().filter(q=>q.n!==(edit?.idx??n)&&q.n!==n);L.push(bb);salvaBes(L);edit=null;toast('Salvo no bestiário');render();return}
+    const bb={n,at:e2.at,pvm:e2.pvm,pmm:e2.pmm,drops:e2.drops,img:e2.img||'',pas:e2.pas||[],mod:e2.mod||{},dist:e2.dist||0,alma:e2.alma||''};const L=lerBes().filter(q=>q.n!==(edit?.idx??n)&&q.n!==n);L.push(bb);salvaBes(L);edit=null;toast('Salvo no bestiário');render();return}
 });
 function fugaCheca(c){const vivos=Object.values(c.c).filter(x=>x.t==='j'&&vivo(x)),rol=c.fuga.rol||{};
   if(!vivos.length||!vivos.every(x=>rol[x.dono]))return;
@@ -538,8 +555,8 @@ function fecha(c,ev,xp,drops){const ini=Object.values(c.c).filter(x=>x.t==='c').
   if(xp>0)Object.values(c.c).filter(x=>x.t==='j'&&!x.morto).forEach(x=>ev.push({pid:x.dono,ev:'xp',v:xp}));
   const dl=Object.entries(drops||{}).filter(([k,q])=>q>0);
   /* tira os status de combate da ficha dos jogadores */
-  if(c.fim==='vitoria'){const B=lerBes(),vis={},L=[];for(const x of Object.values(c.c)){if(x.t!=='c')continue;const n=x.base||x.n;if(vis[n])continue;vis[n]=1;const b=B.find(q=>q.n===n)||x;
-      L.push({n,img:b.img||'',at:['F','H','R','A','P'].map(k=>+(b.at?.[k]||0)),pv:+(b.pvm||x.pvm||1),fa:+(b.mod?.FA||0),pas:b.pas||[],dr:(b.drops||[]).map(d=>d.slice(0,4))})}
+  if(c.fim==='vitoria'){const B=lerBes(),vis={},L=[];for(const x of Object.values(c.c)){if(x.t!=='c'||x.raro)continue;const n=x.base||x.n;if(vis[n])continue;vis[n]=1;const b=B.find(q=>q.n===n)||x;
+      L.push({n,img:b.img||'',at:['F','H','R','A','P'].map(k=>+(b.at?.[k]||0)),pv:+(b.pvm||x.pvm||1),fa:+(b.mod?.FA||0),pas:b.pas||[],al:b.alma||'',dr:(b.drops||[]).map(d=>d.slice(0,4))})}
     if(L.length){ev.push({besT:L});const nm=L.map(b=>b.n);[...new Set(Object.values(c.c).filter(x=>x.t==='j').map(x=>x.dono))].forEach(pid=>ev.push({pid,ev:'bes',v:nm}))}}
   const FICA=new Set(['Doente','Infectado','Cansado','Faminto','Desidratado','Sangrando','Envenenado','Ferido','Cauterizado','Intoxicação alimentar','Cheio','Satisfeito']); /* doença e status de sobrevivência continuam depois do combate */
   Object.values(c.c).filter(x=>x.t==='j').forEach(x=>Object.keys(x.st||{}).filter(n=>!FICA.has(n)).forEach(n=>tiraSt(c,ev,x,n)));
@@ -565,6 +582,7 @@ OBR.onReady(async()=>{
   const novo=m=>{const n=m[CK]||null;if(GM&&C&&n&&C.on&&JSON.stringify(n)!==JSON.stringify(C)&&n.ult){HIST.push(JSON.parse(JSON.stringify(C)));while(HIST.length>20)HIST.shift()}if(GM&&n&&!n.on)HIST=[];C=n;render()};
   const pega=async()=>{if(!(await OBR.scene.isReady())){C=null;$('m').innerHTML='<p class="muted">Abra uma cena no Owlbear pra usar o combate.</p>';return}novo(await OBR.scene.getMetadata())};
   await pega();OBR.scene.onReadyChange(pega);OBR.scene.onMetadataChange(novo);
+  const sala=m=>{const d=m[K]?.d,a=d&&d.f==='ataque'?d.am||'':'',r=!!(d&&d.f==='ataque'&&d.raro);if(a!==AM||r!==RARO){if(a!==AM)delete ui.besAlma;AM=a;RARO=r;render()}};sala(await OBR.room.getMetadata());OBR.room.onMetadataChange(sala);
 });
 
 </script>
