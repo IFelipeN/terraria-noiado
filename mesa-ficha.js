@@ -38,7 +38,7 @@ OBR.onReady(async()=>{
     const tam=JSON.stringify({...m,[BK+meuId]:v}).length;
     if(tam>12500){ /* guarda espaço pro Gerenciador e pro combate */if(!aviso){aviso=true;OBR.notification.show('A sala do Owlbear está sem espaço pro backup da sua ficha. Avise o mestre.','WARNING')}return}
     await OBR.room.setMetadata({[BK+meuId]:v})}catch(e){}};
-  const pub=()=>{clearTimeout(t);t=setTimeout(()=>{try{OBR.player.setMetadata({[FK]:TDN.resumo(),[SK]:TDN.copia()})}catch(e){}},500);clearTimeout(tb);tb=setTimeout(backup,4000)};
+  const pub=()=>{clearTimeout(t);t=setTimeout(async()=>{const r=TDN.resumo();try{await OBR.player.setMetadata({[FK]:r,[SK]:TDN.copia()})}catch(e){ /* passou de 16 kB: manda ao menos o resumo, que é o que o Gerenciador usa */try{await OBR.player.setMetadata({[FK]:r,[SK]:undefined})}catch(_){}}},500);clearTimeout(tb);tb=setTimeout(backup,4000)};
   window.TDNsalvou=pub;
   /* conquista feita pela primeira vez: o mestre decide o XP no Gerenciador */
   window.TDNconquista=async(tipo,txt)=>{try{const m=await OBR.room.getMetadata(),L=Array.isArray(m[CQ+meuId])?m[CQ+meuId]:[];L.push([Date.now(),tipo,txt,TDN.S.nome||eu]);while(L.length>10)L.shift();await OBR.room.setMetadata({[CQ+meuId]:L})}catch(e){}};

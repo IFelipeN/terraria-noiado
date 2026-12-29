@@ -75,7 +75,7 @@ details summary{cursor:pointer;color:var(--gold)}
 </style>
 </head>
 <body>
-<header><h1>Gerenciador <small id="versao" style="font:14px VT323,monospace;color:var(--dim);text-shadow:none">v14</small></h1><button class="mini" id="abrirCmb" title="Abre o tracker de combate">Combate</button><button id="abrirFicha" title="Abre a sua ficha por cima da mesa">Minha ficha</button></header>
+<header><h1>Gerenciador <small id="versao" style="font:14px VT323,monospace;color:var(--dim);text-shadow:none" title="Versão do Gerenciador · revisão da sala. Se o mestre e o jogador virem revisões diferentes, um dos dois está desatualizado">v15 · r<span id="rev">0</span></small></h1><button class="mini" id="abrirCmb" title="Abre o tracker de combate">Combate</button><button id="abrirFicha" title="Abre a sua ficha por cima da mesa">Minha ficha</button></header>
 <nav role="tablist">
   <button role="tab" data-tab="turnos" aria-selected="true">Dia</button>
   <button role="tab" data-tab="bau" aria-selected="false">Baú</button>
@@ -152,11 +152,14 @@ async function grava(m,g){const all={...m,[K]:g},up={[K]:g},sz=()=>JSON.stringif
   if(sz()>14500){while(g.log.length>5&&sz()>14500)g.log.pop();for(const p in g.ev)if(g.ev[p].length>10)g.ev[p]=g.ev[p].slice(-10)}
   if(sz()>15000){const bks=Object.keys(m).filter(k=>/^tdn\.(bk|env)\./.test(k)).sort((a,b)=>(m[a]?.[2]||0)-(m[b]?.[2]||0));for(const k of bks){if(sz()<=13500)break;up[k]=null;delete all[k]}}
   await OBR.room.setMetadata(up)}
-async function mut(fn){
-  const m=await OBR.room.getMetadata();const g=norm(m[K]);
-  fn(g);while(g.log.length>20&&JSON.stringify(g).length>9000)g.log.pop();
-  try{await grava(m,g);G=g;render()}catch(e){toast('Não deu pra salvar: a sala do Owlbear está cheia. Tente de novo.');try{RM=await OBR.room.getMetadata();G=norm(RM[K])}catch(_){}render()}
-}
+/* cada gravação ganha uma revisão. Depois de gravar, confere se chegou na sala; se outra gravação passou por cima, refaz uma vez */
+async function mut(fn,tent=0){
+  const m=await OBR.room.getMetadata();const g=norm(m[K]);const antes=JSON.stringify(g);
+  fn(g);if(JSON.stringify(g)===antes)return;while(g.log.length>20&&JSON.stringify(g).length>9000)g.log.pop();
+  g.rev=(+m[K]?.rev||0)+1;const marca=Math.random().toString(36).slice(2,8);g.rm=marca;
+  try{await grava(m,g);G=g;render()}catch(e){toast('Não deu pra salvar: a sala do Owlbear está cheia. Tente de novo.');try{RM=await OBR.room.getMetadata();G=norm(RM[K])}catch(_){}render();return}
+  setTimeout(async()=>{try{const r=(await OBR.room.getMetadata())[K]||{};if(r.rm===marca||(+r.rev||0)>g.rev)return; /* chegou, ou alguém já gravou depois */
+    if(tent<1){toast('Sua jogada não chegou na sala. Mandando de novo…');mut(fn,tent+1)}else{toast('A sala não está aceitando a sua jogada. Feche e abra o Gerenciador.');RM=await OBR.room.getMetadata();G=norm(RM[K]);render()}}catch(_){}},1500)}
 const log=(g,k,x)=>g.log.unshift([Date.now(),k,x,EU]);
 const evento=(g,pid,t,v)=>{if(!pid)return;g.seq++;const L=g.ev[pid]=g.ev[pid]||[];L.push([g.seq,t,v]);while(L.length>30)L.shift()};
 const ehGM=id=>[...(ME?[ME]:[]),...PL].some(p=>p.id===id&&p.role==='GM');
@@ -351,6 +354,12 @@ function renderCards(){
   $('pedidos').innerHTML=ped;
   if(GM){
     $('cards').innerHTML=outros.map(p=>card(p,meta(p,SK)?verBtn(p.id):'')).join('')||'<p class="muted">Nenhum jogador na sala.</p>';
+    {const L=Object.entries(RM||{}).map(([k,v])=>[k,JSON.stringify(v).length]).sort((a,b)=>b[1]-a[1]),nmK=k=>k===K?'Gerenciador (dia, baú, diário, eventos)':k.startsWith('tdn.bk.')?'Backup da ficha de '+((RM[k]||[])[1]||'?'):k.startsWith('tdn.env.')?'Backup enviado pra '+k.slice(8):k.startsWith('tdn.cq.')?'Conquistas a avaliar':k;
+     const pj=[...(ME?[ME]:[]),...PL].map(p=>[p.name,JSON.stringify(p.metadata||{}).length,!!p.metadata?.[FK]]);
+     $('cards').insertAdjacentHTML('beforeend',`<details style="margin-top:8px"><summary>Diagnóstico da sala</summary><p class="muted" style="font-size:15px;margin:4px 0">O Owlbear guarda 16 kB pra sala inteira e 16 kB pra cada jogador. Se passar disso, a gravação é recusada.</p>
+       <p style="margin:4px 0"><b>Sala</b></p>${L.map(([k,n])=>`<div class="linhaacao"><span class="nm">${esc(nmK(k))}</span><span>${(n/1024).toFixed(1)} kB</span></div>`).join('')}
+       <p style="margin:6px 0 4px"><b>Jogadores</b></p>${pj.map(([n,s,f])=>`<div class="linhaacao"><span class="nm">${esc(n)}</span><span style="${s>15000?'color:#ff6b6b':''}">${(s/1024).toFixed(1)} kB${f?'':' · sem ficha ligada'}</span></div>`).join('')}
+       <p class="muted" style="font-size:15px;margin:4px 0">Revisão da sala: r${G.rev||0}</p></details>`)}
     {const kb=JSON.stringify(RM||{}).length/1024;$('cards').insertAdjacentHTML('afterbegin',`<p class="muted" style="margin:0 0 6px;font-size:15px${kb>14?';color:#ff9a3c':''}">Espaço usado na sala: ${kb.toFixed(1)} de 16 kB${kb>14?'. Quase cheia: os backups mais velhos são apagados pra liberar espaço':''}</p>`)}
     const on=new Set(PL.map(p=>p.id));
     const bks=Object.entries(RM).filter(([k])=>k.startsWith(BK)).map(([k,v])=>[k.slice(BK.length),v]).sort((a,b)=>abc(a[1][0]||'',b[1][0]||''));
@@ -397,7 +406,7 @@ async function abreCombate(novo){
     if(!m[CK]?.on)await OBR.scene.setMetadata({[CK]:{on:1,r:0,vez:null,ord:[],c:{},fuga:null,fim:null,log:[['sis',G.d.am?'Ameaça da '+ALM[G.d.am]:'Combate aberto']],n:0}})}
   (async()=>{let W=1600,H=900;try{W=await OBR.viewport.getWidth();H=await OBR.viewport.getHeight()}catch(e){}return OBR.popover.open({id:'tdn.combate',url:new URL('combate.html',location.href).href,width:420,height:Math.max(400,Math.min(760,H-120)),anchorReference:'POSITION',anchorPosition:{left:W-70,top:56},anchorOrigin:{horizontal:'RIGHT',vertical:'TOP'},transformOrigin:{horizontal:'RIGHT',vertical:'TOP'},disableClickAway:true})})()}
 $('abrirCmb').onclick=()=>abreCombate(false);
-function render(){document.body.classList.toggle('gm',GM);renderConq();renderDia();renderBau();renderLog();renderCards()}
+function render(){document.body.classList.toggle('gm',GM);if($('rev'))$('rev').textContent=G.rev||0;renderConq();renderDia();renderBau();renderLog();renderCards()}
 $('abrirFicha').onclick=()=>OBR.modal.open({id:'tdn.ficha',url:new URL('index.html?v='+Date.now(),location.href).href,width:1100,height:900});
 fetch('itens.json').then(r=>r.json()).then(d=>{IT=d;$('dItem').innerHTML=Object.entries(IT).sort((a,b)=>abc(a[1][0],b[1][0])).map(([k,v])=>`<option value="${k}">${esc(v[0])}</option>`).join('');render()});
 
