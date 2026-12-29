@@ -236,7 +236,7 @@ function inicioTurno(c,ev,x){x.pmT=0;
     if(x.pmm){x.pm-=s.pm;x.pmT+=s.pm;if(x.t==='j')ev.push({pid:x.dono,ev:'pm',v:-s.pm})}clog(c,'sis',`${x.n} sustentou ${s.n}: −${s.pm} PM`)}}
   return true}
 function proximo(c,ev,primeiro){if(!c.ord.length)return;let i=primeiro?-1:c.ord.indexOf(c.vez);
-  for(let tent=0;tent<c.ord.length*3;tent++){i++;if(i>=c.ord.length){i=0;if(!primeiro||tent>0){c.r++;Object.values(c.c).forEach(x=>{x.esq=0;if(x.volta&&x.volta<=c.r&&x.t==='i'){clog(c,'sis',`${x.n} já pode ser invocado de novo`);delete x.volta}});clog(c,'sis',`Rodada ${c.r}`)}}
+  for(let tent=0;tent<c.ord.length*3;tent++){i++;if(i>=c.ord.length){i=0;if(!primeiro||tent>0){c.r++;Object.values(c.c).forEach(x=>{x.esq=0;if(x.volta&&x.volta<=c.r&&x.t==='i'){delete x.volta;x.caiu=0;x.morto=0;x.pv=x.pvm;x.pm=x.pmm||0;x.st={};delete x.doe;delete x.agarra;clog(c,'sis',`${x.n} voltou ao combate com ${x.pv}/${x.pvm} PV`)}});clog(c,'sis',`Rodada ${c.r}`)}}
     const x=c.c[c.ord[i]];if(!vivo(x))continue;c.vez=x.id;if(inicioTurno(c,ev,x)===false){if(c.fim)return;if(c.ord.every(id=>!vivo(c.c[id])))break;continue}
     if(ef(x).preso)clog(c,'sis',`Vez de ${x.n}: está Preso, só pode tentar se soltar`);else clog(c,'sis',`Vez de ${x.n}`);return}
   c.vez=null}
@@ -244,10 +244,10 @@ function danoEm(c,ev,d,dano,fonte){if(dano<=0)return;d.pv=Math.max(0,d.pv-dano);
   if(fonte)clog(c,'dano',`${d.n} tomou ${dano} de dano (${fonte}): ${d.pv}/${d.pvm} PV`);
   ['Atordoado','Paralisado','Congelado'].forEach(n=>tem(d,n)&&tiraSt(c,ev,d,n,'tomou dano'));
   if(d.pv<=0)cair(c,ev,d)}
-function cair(c,ev,x){x.pv=0;x.caiu=1;const d=d6();
-  if(d===6){x.morto=1;clog(c,'mor',`☠ ${x.n} chegou a 0 PV e rolou 6: morte instantânea`);ev.push({dia:`☠ ${x.n} morreu em combate`,k:'morte'})}
+function cair(c,ev,x){x.pv=0;x.caiu=1;const d=x.t==='i'?0:d6(); /* invocação não faz teste de morte: ela volta depois de 1d6 Turnos */
+  if(x.t==='i');else if(d===6){x.morto=1;clog(c,'mor',`☠ ${x.n} chegou a 0 PV e rolou 6: morte instantânea`);ev.push({dia:`☠ ${x.n} morreu em combate`,k:'morte'})}
   else clog(c,'mor',`${x.n} chegou a 0 PV e caiu (rolou ${d} no teste de morte)`);
-  if(x.t==='i'){const t=d6();x.volta=c.r+t;clog(c,'sis',`${x.n} poderá ser invocado de novo em ${t} ${t>1?'Turnos':'Turno'} (rodada ${x.volta})`)}
+  if(x.t==='i'){const t=d6();x.volta=c.r+t;clog(c,'sis',`${x.n} caiu e volta ao combate em ${t} ${t>1?'Turnos':'Turno'} (rodada ${x.volta})`)}
   Object.values(c.c).forEach(y=>{if(y.agarra===x.id){delete y.agarra;tiraSt(c,ev,y,'Agarrando')}});
   if(x.agarra){const v=c.c[x.agarra];if(v){tiraSt(c,ev,v,'Preso');tiraSt(c,ev,v,'Segurado')}delete x.agarra}
   verificaFim(c,ev)}
