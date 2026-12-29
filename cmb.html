@@ -114,6 +114,7 @@ details summary{cursor:pointer;color:var(--gold)}
 </head>
 <body>
 <header><h1>Combate <small id="rod" style="font:16px VT323,monospace;color:var(--dim);text-shadow:none"></small></h1><button class="mini" id="fechar" title="Esconde o tracker. Ele volta pelo Gerenciador">Esconder</button></header>
+<div id="velho" role="alert" hidden style="background:#a8323a;color:#fff;text-align:center;padding:6px 10px;border-bottom:3px solid #0d1338;font:18px VT323,monospace"></div>
 <main id="m"><p class="muted">Carregando…</p></main>
 <div id="toast" role="status"></div>
 <script>document.write('<script src="obr.js?v='+Date.now()+'"><\/script>')</script>
@@ -183,7 +184,7 @@ async function mandaEventos(ev){const r=await OBR.room.getMetadata();const g=Obj
       else{/* combate fora do ataque do dia: quem escolheu a ação Combate neste turno já paga no Confirmar turno */
         const ja=new Set(Object.entries(d.ac||{}).filter(([k,v])=>v&&v.a==='combate').map(([k])=>k));const L=e.pids.filter(p=>!ja.has(p));L.forEach(custo);
         if(L.length)g.log.unshift([Date.now(),'turno','Fim do combate: cada um gastou 1 de Fome e 1 de Sede',EU])}}}
-  while(g.log.length>20&&JSON.stringify(g).length>9000)g.log.pop();try{await grava(r,g)}catch(e){toast('Não deu pra mandar pra ficha: a sala do Owlbear está cheia')}}
+  g.vc=Math.max(+g.vc||0,CVER);while(g.log.length>20&&JSON.stringify(g).length>9000)g.log.pop();try{await grava(r,g)}catch(e){toast('Não deu pra mandar pra ficha: a sala do Owlbear está cheia')}}
 /* grava na sala sem passar do limite de 16 kB do Owlbear: primeiro encurta o Diário e a fila de eventos, depois apaga os backups mais velhos */
 async function grava(m,g){const all={...m,[K]:g},up={[K]:g},sz=()=>JSON.stringify(all).length;
   if(sz()>14500){while(g.log.length>5&&sz()>14500)g.log.pop();for(const p in g.ev)if(g.ev[p].length>10)g.ev[p]=g.ev[p].slice(-10)}
@@ -437,7 +438,7 @@ const lerBes0=()=>{try{return JSON.parse(localStorage.getItem(BES)||'[]')}catch(
 const APAG='tdn-bes-apag',lerApag=()=>{try{return JSON.parse(localStorage.getItem(APAG)||'[]')}catch(e){return[]}};
 /* as criaturas do livro sempre aparecem, a não ser que o mestre apague */
 const lerBes=()=>{const L=lerBes0(),ap=lerApag();for(const q of L)if(!('alma' in q)){const pd=BES_PAD.find(b=>b.n===q.n);if(pd)q.alma=pd.alma}for(const b of BES_PAD)if(!L.some(q=>q.n===b.n)&&!ap.includes(b.n))L.push(JSON.parse(JSON.stringify(b)));return L};
-const ALMN={estranheza:'Alma da estranheza',luz:'Alma da luz',noite:'Alma da noite',poder:'Alma do poder',visao:'Alma da visão',voo:'Alma do voo'};let AM='',RARO=false;
+const ALMN={estranheza:'Alma da estranheza',luz:'Alma da luz',noite:'Alma da noite',poder:'Alma do poder',visao:'Alma da visão',voo:'Alma do voo'};let AM='',RARO=false;const CVER=2; /* versão do tracker: suba a cada atualização do cmb.html */
 const PASN={bando:'Em bando',bioharzard:'Bioharzard',estrutura:'Estrutura Desmontada',semDesarmado:'Luta desarmado'};
 /* criaturas do livro: entram uma vez no bestiário do mestre (se ele apagar, não voltam) */
 const BES_PAD=[
@@ -588,7 +589,7 @@ OBR.onReady(async()=>{
   const novo=m=>{const n=m[CK]||null;if(GM&&C&&n&&C.on&&JSON.stringify(n)!==JSON.stringify(C)&&n.ult){HIST.push(JSON.parse(JSON.stringify(C)));while(HIST.length>20)HIST.shift()}if(GM&&n&&!n.on)HIST=[];C=n;render()};
   const pega=async()=>{if(!(await OBR.scene.isReady())){C=null;$('m').innerHTML='<p class="muted">Abra uma cena no Owlbear pra usar o combate.</p>';return}novo(await OBR.scene.getMetadata())};
   await pega();OBR.scene.onReadyChange(pega);OBR.scene.onMetadataChange(novo);
-  const sala=m=>{const d=m[K]?.d,a=d&&d.f==='ataque'?d.am||'':'',r=!!(d&&d.f==='ataque'&&d.raro);if(a!==AM||r!==RARO){if(a!==AM)delete ui.besAlma;AM=a;RARO=r;render()}};sala(await OBR.room.getMetadata());OBR.room.onMetadataChange(sala);
+  const sala=m=>{{const v=+m[K]?.vc||0,b=$('velho');if(b){b.hidden=!(v>CVER);b.textContent=`Seu tracker de combate está desatualizado. Feche e abra de novo. Se não mudar, aperte F5 na página do Owlbear.`}}const d=m[K]?.d,a=d&&d.f==='ataque'?d.am||'':'',r=!!(d&&d.f==='ataque'&&d.raro);if(a!==AM||r!==RARO){if(a!==AM)delete ui.besAlma;AM=a;RARO=r;render()}};sala(await OBR.room.getMetadata());OBR.room.onMetadataChange(sala);
 });
 
 </script>

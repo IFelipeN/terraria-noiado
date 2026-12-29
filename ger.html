@@ -75,7 +75,8 @@ details summary{cursor:pointer;color:var(--gold)}
 </style>
 </head>
 <body>
-<header><h1>Gerenciador <small id="versao" style="font:14px VT323,monospace;color:var(--dim);text-shadow:none" title="Versão do Gerenciador · revisão da sala. Se o mestre e o jogador virem revisões diferentes, um dos dois está desatualizado">v16 · r<span id="rev">0</span></small></h1><button class="mini" id="abrirCmb" title="Abre o tracker de combate">Combate</button><button id="abrirFicha" title="Abre a sua ficha por cima da mesa">Minha ficha</button></header>
+<header><h1>Gerenciador <small id="versao" style="font:14px VT323,monospace;color:var(--dim);text-shadow:none" title="Versão do Gerenciador · revisão da sala. Se o mestre e o jogador virem revisões diferentes, um dos dois está desatualizado">v17 · r<span id="rev">0</span></small></h1><button class="mini" id="abrirCmb" title="Abre o tracker de combate">Combate</button><button id="abrirFicha" title="Abre a sua ficha por cima da mesa">Minha ficha</button></header>
+<div id="velho" role="alert" hidden style="background:#a8323a;color:#fff;text-align:center;padding:6px 10px;border-bottom:3px solid #0d1338;font:18px VT323,monospace"></div>
 <nav role="tablist">
   <button role="tab" data-tab="turnos" aria-selected="true">Dia</button>
   <button role="tab" data-tab="bau" aria-selected="false">Baú</button>
@@ -140,6 +141,7 @@ const sorteiaComida=()=>{let r=Math.random()*100;for(const [k,p] of COMIDA){r-=p
 const acN=a=>ACOES.find(x=>x[0]===a);
 const ALM={poder:'Alma do poder',visao:'Alma da visão',luz:'Alma da luz',noite:'Alma da noite',voo:'Alma do voo',estranheza:'Alma da estranheza'};
 const PESO={dia:{luz:40,poder:40,visao:5,voo:5,noite:5,estranheza:5},noite:{noite:40,estranheza:40,poder:5,visao:5,luz:5,voo:5}};
+const VER=17; /* versão do Gerenciador: suba junto com o v do título */
 let ERRO='',G=DEF(),RM={},IT={},EU='',ME=null,PL=[],selB='',GM=false;
 const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)};
 const icon=id=>IT[id]?IT[id][1]:'';
@@ -156,10 +158,11 @@ async function grava(m,g){const all={...m,[K]:g},up={[K]:g},sz=()=>JSON.stringif
 async function mut(fn,tent=0){
   const m=await OBR.room.getMetadata();const g=norm(m[K]);const antes=JSON.stringify(g);
   fn(g);if(JSON.stringify(g)===antes)return;while(g.log.length>20&&JSON.stringify(g).length>9000)g.log.pop();
-  g.rev=(+m[K]?.rev||0)+1;const marca=Math.random().toString(36).slice(2,8);g.rm=marca;
-  let demorou=false;try{await grava(m,g);G=g;render()}catch(e){const msg=String(e?.error?.message||e?.message||e?.error||JSON.stringify(e)||e);ERRO=msg+' · '+new Date().toLocaleTimeString('pt-BR');console.error('tdn grava',e);
+  g.rev=(+m[K]?.rev||0)+1;g.vg=Math.max(+g.vg||0,VER);const marca=Math.random().toString(36).slice(2,8);g.rm=marca;
+  let demorou=false;try{await grava(m,g)}catch(e){const msg=String(e?.error?.message||e?.message||e?.error||JSON.stringify(e)||e);ERRO=msg+' · '+new Date().toLocaleTimeString('pt-BR');console.error('tdn grava',e);
     if(/took longer/.test(msg)){demorou=true;G=g;render();toast('O Owlbear está demorando pra responder. Conferindo se a jogada chegou…')}
     else{toast('Não deu pra salvar. O Owlbear respondeu: '+msg.slice(0,140));try{RM=await OBR.room.getMetadata();G=norm(RM[K])}catch(_){}render();return}}
+  if(!demorou){G=g;try{render()}catch(e){console.error('tdn render',e)}}
   setTimeout(async()=>{try{const r=(await OBR.room.getMetadata())[K]||{};if(r.rm===marca||(+r.rev||0)>g.rev)return; /* chegou, ou alguém já gravou depois */
     if(tent<1){toast('Sua jogada não chegou na sala. Mandando de novo…');mut(fn,tent+1)}else{toast('A sala não está aceitando a sua jogada. Feche e abra o Gerenciador.');RM=await OBR.room.getMetadata();G=norm(RM[K]);render()}}catch(_){}},demorou?6000:1500)}
 const log=(g,k,x)=>g.log.unshift([Date.now(),k,x,EU]);
@@ -356,7 +359,7 @@ function renderCards(){
   $('pedidos').innerHTML=ped;
   if(GM){
     $('cards').innerHTML=outros.map(p=>card(p,meta(p,SK)?verBtn(p.id):'')).join('')||'<p class="muted">Nenhum jogador na sala.</p>';
-    {const L=Object.entries(RM||{}).map(([k,v])=>[k,JSON.stringify(v).length]).sort((a,b)=>b[1]-a[1]),nmK=k=>k===K?'Gerenciador (dia, baú, diário, eventos)':k.startsWith('tdn.bk.')?'Backup da ficha de '+((RM[k]||[])[1]||'?'):k.startsWith('tdn.env.')?'Backup enviado pra '+k.slice(8):k.startsWith('tdn.cq.')?'Conquistas a avaliar':k;
+    {const L=Object.entries(RM||{}).filter(([k,v])=>v!==undefined).map(([k,v])=>[k,(JSON.stringify(v)||'').length]).sort((a,b)=>b[1]-a[1]),nmK=k=>k===K?'Gerenciador (dia, baú, diário, eventos)':k.startsWith('tdn.bk.')?'Backup da ficha de '+((RM[k]||[])[1]||'?'):k.startsWith('tdn.env.')?'Backup enviado pra '+k.slice(8):k.startsWith('tdn.cq.')?'Conquistas a avaliar':k;
      const pj=[...(ME?[ME]:[]),...PL].map(p=>[p.name,JSON.stringify(p.metadata||{}).length,!!p.metadata?.[FK]]);
      $('cards').insertAdjacentHTML('beforeend',`<details style="margin-top:8px"><summary>Diagnóstico da sala</summary><p class="muted" style="font-size:15px;margin:4px 0">O Owlbear guarda 16 kB pra sala inteira e 16 kB pra cada jogador. Se passar disso, a gravação é recusada.</p>
        <p style="margin:4px 0"><b>Sala</b></p>${L.map(([k,n])=>`<div class="linhaacao"><span class="nm">${esc(nmK(k))}</span><span>${(n/1024).toFixed(1)} kB</span></div>`).join('')}
@@ -408,7 +411,7 @@ async function abreCombate(novo){
     if(!m[CK]?.on)await OBR.scene.setMetadata({[CK]:{on:1,r:0,vez:null,ord:[],c:{},fuga:null,fim:null,log:[['sis',G.d.am?'Ameaça da '+ALM[G.d.am]:'Combate aberto']],n:0}})}
   (async()=>{let W=1600,H=900;try{W=await OBR.viewport.getWidth();H=await OBR.viewport.getHeight()}catch(e){}return OBR.popover.open({id:'tdn.combate',url:new URL('combate.html',location.href).href,width:420,height:Math.max(400,Math.min(760,H-120)),anchorReference:'POSITION',anchorPosition:{left:W-70,top:56},anchorOrigin:{horizontal:'RIGHT',vertical:'TOP'},transformOrigin:{horizontal:'RIGHT',vertical:'TOP'},disableClickAway:true})})()}
 $('abrirCmb').onclick=()=>abreCombate(false);
-function render(){document.body.classList.toggle('gm',GM);if($('rev'))$('rev').textContent=G.rev||0;renderConq();renderDia();renderBau();renderLog();renderCards()}
+function render(){document.body.classList.toggle('gm',GM);{const v=+G.vg||0,b=$('velho');if(b){b.hidden=!(v>VER);b.textContent=`Seu Gerenciador está desatualizado (v${VER}, a sala já usa a v${v}). Feche e abra de novo. Se não mudar, aperte F5 na página do Owlbear.`}}if($('rev'))$('rev').textContent=G.rev||0;renderConq();renderDia();renderBau();renderLog();renderCards()}
 $('abrirFicha').onclick=()=>OBR.modal.open({id:'tdn.ficha',url:new URL('index.html?v='+Date.now(),location.href).href,width:1100,height:900});
 fetch('itens.json').then(r=>r.json()).then(d=>{IT=d;$('dItem').innerHTML=Object.entries(IT).sort((a,b)=>abc(a[1][0],b[1][0])).map(([k,v])=>`<option value="${k}">${esc(v[0])}</option>`).join('');render()});
 
