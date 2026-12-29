@@ -54,7 +54,7 @@ OBR.onReady(async()=>{
     TDN.recarregar();
     let s=TDN.S.obrSeq?.[sala];
     if(s==null){const velho=localStorage.getItem('tdn-seq-'+sala);s=velho!=null?+velho:0}
-    for(const [q,tp,v] of L)if(q>s){TDN.evento(tp,v);s=q;TDN.S.obrSeq={...(TDN.S.obrSeq||{}),[sala]:s};TDN.salvar()}
+    for(const [q,tp,v] of L)if(q>s){TDN.evento(tp,tp==='bes'?(v||[]).map(n=>m[K]?.bes?.[n]).filter(Boolean):v);s=q;TDN.S.obrSeq={...(TDN.S.obrSeq||{}),[sala]:s};TDN.salvar()}
   }finally{ocupado=false}};
 
   if(TDN.BG){

@@ -75,7 +75,7 @@ details summary{cursor:pointer;color:var(--gold)}
 </style>
 </head>
 <body>
-<header><h1>Gerenciador <small id="versao" style="font:14px VT323,monospace;color:var(--dim);text-shadow:none">v12</small></h1><button class="mini" id="abrirCmb" title="Abre o tracker de combate">Combate</button><button id="abrirFicha" title="Abre a sua ficha por cima da mesa">Minha ficha</button></header>
+<header><h1>Gerenciador <small id="versao" style="font:14px VT323,monospace;color:var(--dim);text-shadow:none">v13</small></h1><button class="mini" id="abrirCmb" title="Abre o tracker de combate">Combate</button><button id="abrirFicha" title="Abre a sua ficha por cima da mesa">Minha ficha</button></header>
 <nav role="tablist">
   <button role="tab" data-tab="turnos" aria-selected="true">Dia</button>
   <button role="tab" data-tab="bau" aria-selected="false">Baú</button>
@@ -189,13 +189,20 @@ function renderDia(){
   }else if(d.f==='sono'){
     h=`<div class="caixa" style="margin-top:8px"><p style="margin:0 0 6px">Quantas horas cada um dormiu? Cada hora recupera 1 PV e 1 PM. Quem dormir menos de 10h fica Cansado até descansar o que faltou.</p>`
       +(GM?(gp.map(p=>`<div class="linhaacao"><span class="nm">${esc(p.n)}</span><input type="number" min="0" max="24" value="10" style="width:70px" data-sono="${esc(p.id||p.n)}" aria-label="Horas que ${esc(p.n)} dormiu">h</div>`).join('')||'<p class="muted">Ninguém no grupo.</p>')
-      +`<div class="row" style="justify-content:center"><button class="ok" id="sFim">Começar o Dia ${d.n+1}</button></div>`:'<p class="muted" style="margin:0">Aguardando o mestre informar as horas de sono.</p>')+'</div>';
+      +doencaHTML(gp)+`<div class="row" style="justify-content:center"><button class="ok" id="sFim">Começar o Dia ${d.n+1}</button></div>`:doencaHTML(gp)+'<p class="muted" style="margin:0">Aguardando o mestre informar as horas de sono.</p>')+'</div>';
   }
   $('painel').innerHTML=h;
   $('grupo').innerHTML=gp.map(p=>`<li><span class="nm">${esc(p.n)}${p.id?'':' <small style="color:#ff9a3c" title="Esse nome não está ligado a nenhuma ficha, então Fome, Sede e itens não mudam. Clique em Puxar jogadores com a ficha dele aberta.">(sem ficha ligada)</small>'}</span><button class="mini mal so-gm" data-morte="${esc(p.n)}" title="Morreu: registra no Diário e tira do grupo">☠</button><button class="mini so-gm" data-tira="${esc(p.n)}" title="Tira do grupo sem registrar">✕</button></li>`).join('')||'<li class="muted">Vazio</li>';
   const np=G.o.filter(p=>p.k==='n');
   $('npcs').innerHTML=np.map(p=>`<li><span class="nm">${esc(p.n)}</span>${p.pvm!=null?`<span class="pvn"><button class="mini so-gm" data-pv="${esc(p.n)}" data-d="-1" aria-label="Tirar 1 PV">−</button>${p.pv}/${p.pvm} PV<button class="mini so-gm" data-pv="${esc(p.n)}" data-d="1" aria-label="Dar 1 PV">+</button></span>`:''}<button class="mini mal so-gm" data-morte="${esc(p.n)}" title="Morreu: registra no Diário e tira da cena">☠</button><button class="mini so-gm" data-tira="${esc(p.n)}" title="Tira da cena sem registrar">✕</button></li>`).join('')||'<li class="muted">Nenhum</li>';
 }
+/* doença e infecção de zumbi: teste de Resistência no fim do dia */
+const stDe=p=>ficha(p)?.st||[];
+const doentes=gp=>gp.filter(p=>{const s=stDe(p);return s.includes('Infectado')||s.includes('Doente')});
+function doencaHTML(gp){const L=doentes(gp);if(!L.length)return '';
+  return `<div class="caixa" style="margin:8px 0;padding:6px"><b>Doença</b><p class="muted" style="margin:2px 0 6px;font-size:16px">No fim do dia, quem está Doente testa Resistência − 1 + 1d6 contra a CD. Doente passa: se cura. Infectado falha: conta uma falha, e falhando tantas vezes quanto a Resistência, morre e vira um Zumbi da Noite.</p>`
+    +L.map(p=>{const s=stDe(p),R=ficha(p)?.at?.R??0,inf=s.includes('Infectado');return `<div class="linhaacao"><span class="nm">${esc(p.n)}</span><span>${inf?`Infectado · ${(G.inf||{})[p.id]||0} de ${Math.max(1,R)} falhas`:'Doente'}</span></div>`}).join('')
+    +(GM?`<div class="row"><label class="muted" for="sCD">CD do teste</label><input type="number" id="sCD" min="1" value="${G.d.cdD??5}" style="width:70px"></div>`:'')+'</div>'}
 const BKC={};
 async function descomprime(s){const u=Uint8Array.from(atob(s),c=>c.charCodeAt(0));return JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text())}
 const doBackup=id=>{const bk=RM[BK+id];if(!bk)return null;const c=BKC[id];if(c&&c.ts===bk[2])return c.f;
@@ -262,9 +269,18 @@ $('painel').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.id==='fFalha')mut(g=>{const r=d100(),cd=$('fCD').value;g.d.cd=cd||undefined;
     if(r<=35){log(g,'turno',`${hh(g.d.h)}: falharam na fuga${cd?' (CD '+cd+')':''}, mas tiveram sorte (${r} nos 35%). Sem mais ataques esta noite`);g.d.f='sono'}
     else{log(g,'turno',`${hh(g.d.h)}: falharam na fuga${cd?' (CD '+cd+')':''} e o azar veio (${r}, precisava de até 35)`);novoAtaque(g,1)}});
-  if(b.id==='sFim'){const H={};document.querySelectorAll('[data-sono]').forEach(i=>H[i.dataset.sono]=Math.max(0,Math.min(24,Math.floor(+i.value||0))));
+  if(b.id==='sFim'){const H={},cdD=Math.max(0,+($('sCD')?.value||0));document.querySelectorAll('[data-sono]').forEach(i=>H[i.dataset.sono]=Math.max(0,Math.min(24,Math.floor(+i.value||0))));
     mut(g=>{const d=g.d,txt=[];for(const p of grupo(g)){const h=H[p.id||p.n]??10;txt.push(`${p.n} ${h}h${h<10?' (Cansado)':''}`);evento(g,p.id,'s',h)}
       log(g,'turno',`Noite do Dia ${d.n}: dormiram `+(txt.join(', ')||'ninguém'));
+      g.inf=g.inf||{};const gp=grupo(g);
+      if(cdD){d.cdD=cdD;for(const p of doentes(gp)){const s=stDe(p),R=ficha(p)?.at?.R??0,Rt=Math.max(0,R-1),r=d6(),tot=Rt+r,ok=tot>=cdD,tx=`Resistência ${Rt}+🎲${r} = ${tot} contra CD ${cdD}`;
+        if(s.includes('Infectado')){if(ok){log(g,'turno',`${p.n} segurou a infecção esta noite (${tx}), mas continua Infectado`);continue}
+          const f=g.inf[p.id]=(g.inf[p.id]||0)+1,lim=Math.max(1,R);
+          if(f>=lim){log(g,'morte',`☠ ${p.n} não resistiu à infecção (${tx}, ${f} de ${lim} falhas) e virou um Zumbi da Noite`);delete g.inf[p.id]}
+          else log(g,'turno',`${p.n} falhou contra a infecção (${tx}): ${f} de ${lim} falhas`)}
+        else if(ok){evento(g,p.id,'st',['Doente',0]);log(g,'turno',`${p.n} se curou da doença (${tx})`)}
+        else log(g,'turno',`${p.n} continua Doente (${tx})`)}}
+      for(const k of Object.keys(g.inf)){const p=gp.find(q=>q.id===k);if(!p||!stDe(p).includes('Infectado'))delete g.inf[k]}
       d.n++;d.h=8;d.f='acao';d.ac={};delete d.cd;
       const r=d100();if(r<=5){const q=d6();log(g,'npc',`Dia ${d.n}: ${q} ${q>1?'NPCs aparecem':'NPC aparece'} hoje (${r} nos 5%)`)}else log(g,'turno',`Dia ${d.n} começou às 08:00`)})}
 };

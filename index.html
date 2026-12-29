@@ -68,6 +68,7 @@ nav a img{width:24px;height:24px}
   <a href="#regras" data-t="regras">Regras</a>
   <a href="#status" data-t="status">Status</a>
   <a href="#recursos" data-t="recursos">Recursos</a>
+  <a href="#bestiario" data-t="bestiario">Bestiário</a>
   <a href="#creditos" data-t="creditos">Créditos</a>
   <button type="button" id="mestreBtn" aria-pressed="false">✎ Modo mestre</button>
 </div></nav>
@@ -642,6 +643,21 @@ textarea{width:100%;min-height:110px;resize:vertical;font-size:18px}
 </div>
 
 </section>
+<section class="view" id="v-bestiario">
+<style>
+.bes{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px}
+.bc{background:var(--ui2);border:3px solid var(--edge);border-radius:4px;padding:10px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 12px;align-items:start}
+.bc .bi{width:64px;height:64px;background:#10183f;border:3px solid var(--edge);border-radius:4px;display:grid;place-items:center;overflow:hidden}
+.bc .bi img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}.bc .bi b{font-family:"Pixelify Sans";font-size:22px;color:var(--dim)}
+.bc h3{margin:0;font-family:"Pixelify Sans";font-weight:400;font-size:22px;color:var(--gold)}.bc .bv{color:var(--dim);font-size:16px}
+.bc .bat{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}.bc .bat span{background:#10183f;border:2px solid var(--edge);border-radius:3px;padding:0 6px;font-size:17px}
+.bc .bx{grid-column:1/-1}.bc .bx h4{margin:6px 0 2px;font-family:"Pixelify Sans";font-weight:400;font-size:17px;color:var(--gold)}
+.bc .bx p{margin:2px 0;font-size:18px}.bc .bdr{display:grid;gap:2px}.bc .bdr span{display:flex;align-items:center;gap:6px;font-size:17px}.bc .bdr small{font-size:16px}.bc .bdr img{width:20px;height:20px;image-rendering:pixelated}
+</style>
+<div class="panel"><h2>Bestiário <span class="cnt" id="besCnt"></span></h2>
+  <p class="muted" style="margin:0 0 10px">Toda criatura que o seu grupo vence num combate entra aqui, com a ficha dela e o que ela faz. Nos próximos combates você já sabe o que esperar.</p>
+  <div class="bes" id="besList"></div></div>
+</section>
 <section class="view" id="v-aliado">
 <div class="aliwrap">
     <div class="panel" id="aliPanel">
@@ -827,6 +843,9 @@ molotov:["....ff....","...fhf....","....so....","...oso....","...ohmo...","..ohm
 key:["..........",".oooo.....","ohhmmo....","om..mooooo","om..mmmmmo","ommmmooooo",".oooo.om..",".......oo.","..........",".........."],
 honey:["..........","....oo....","...ohmo...","..ohmmmo..",".ohmmmmmo.",".ommmmmmo.",".ommmmmso.","..ommsso..","...oooo...",".........."],
 web:["o...o...o.",".o..o..o..","..oooooo..",".oo.o.o.oo","o.oooooo.o",".oo.o.o.oo","..oooooo..",".o..o..o..","o...o...o.",".........."],
+bone:[".oo.......","ohho......","ohhmo.....",".ommmo....","..ommmo...","...ommmo..","....ommmo.",".....omsso","......osso",".......oo."],
+arrow:["......oooo",".......oho","......ohso",".....omo.o","....omo...","...omo....","o.omo.....","ohmo......","ohho......","oooo......"],
+bow:["..oo......",".omho.....",".omoho....","omo..ho...","omo...h...","omo...h...","omo..ho...",".omoho....",".omho.....","..oo......"],
 fang:["..........","..ooooo...",".ohhhmmo..","..ohmmo...","..ohmo....","...omo....","...oo.....","..........","..........",".........."],
 vine:["...o......","...mo.....","..mh.m....","..m...m...","...m.mh...","....m.....","...hm.m...","..m....m..","..m...mh..","...m......"],
 gel:["..........","..........","...oooo...","..ohhmmo..",".ohhmmmmo.",".ommmmmmo.",".ommmmmmo.",".ommmmmso.","..oooooo..",".........."],
@@ -945,7 +964,7 @@ const ITEMS={
  chave_ouro:{n:'Chave de ouro',m:'key',p:{o:'#6a4a08',m:'#e8b828',h:'#fff08a'}},
  mel:{n:'Mel',m:'honey',p:{o:'#6a3a08',m:'#f0a020',h:'#ffe08a',s:'#c07010'}},
  teia:{n:'Teia',m:'web',p:{o:'#d8d8e0'}},
- presa_aranha:{n:'Presa de aranha',m:'fang',p:{o:'#3a3a3a',m:'#e8e4d8',h:'#ffffff'}},
+ presa_aranha:{n:'Presa de aranha',m:'fang',p:{o:'#3a3a3a',m:'#e8e4d8',h:'#ffffff'}},  presa_lobo:{n:'Presa de lobo',m:'fang',p:{o:'#3a3020',m:'#f0e2bc',h:'#ffffff'}},  carne_putre:{n:'Carne putrefada',m:'meat',p:{o:'#2a3a14',m:'#7a8a3a',h:'#b8c46a',s:'#5a3a2a'}},  osso:{n:'Osso',m:'bone',p:{o:'#3a3228',m:'#d8ceb4',h:'#faf6e8',s:'#aaa082'}},
  vinha:{n:'Vinha',m:'vine',p:{o:'#1a4a10',m:'#3a9a2a',h:'#8ae06a'}},
  gel:{n:'Gel',m:'gel',p:{o:'#0a2a6a',m:'#3a8af0',h:'#b0d8ff',s:'#2a60c0'}},
  palha:{n:'Palha',m:'straw',p:{o:'#5a4a10',m:'#d8b84a',h:'#f8e8a0',s:'#8a6a20'}},
@@ -967,7 +986,7 @@ const ITEMS={
  argila:{n:'Argila',m:'lump',p:{o:'#5a2a10',m:'#b8643a',h:'#e09a6a',s:'#8a4a28'}},
  sal:{n:'Sal',m:'powder',p:{o:'#8a8a9a',m:'#f4f4f8',h:'#ffffff',s:'#c8c8d8'}},
  corante:{n:'Corante',m:'honey',p:{o:'#3a0a4a',m:'#c03ad8',h:'#f0b0ff',s:'#8a1aa8'}},
- cartucho:{n:'Cartucho calibre 12',m:'casing',p:{o:'#4a0a0a',m:'#c8282a',h:'#f08a8a',s:'#d8a040'}},
+ flecha:{n:'Flecha',m:'arrow',p:{o:'#2a1a0c',m:'#8a5a32',h:'#dcdce4',s:'#96969f'}},  arco_imp:{n:'Arco improvisado',m:'bow',p:{o:'#2a1a0c',m:'#8a5a32',h:'#ece8dc',s:'#5a3c1e'},d:'Arma de longo alcance: ataca à distância com o Poder de Fogo.'},  cartucho:{n:'Cartucho calibre 12',m:'casing',p:{o:'#4a0a0a',m:'#c8282a',h:'#f08a8a',s:'#d8a040'}},
  martelo_bat:{n:'Martelo de batalha improvisado',m:'hammer',p:{o:'#2a1808',m:'#7a7a80',h:'#b8b8c0',s:'#8a5a32'},nivel:0,arma:{fa:1,vida:4,rep:{madeira:4}}},
  espada_cobre:{n:'Espada de cobre',m:'sword',p:{o:'#3a1a08',m:'#d06a2c',h:'#f6c09a',s:'#6e4523'},arma:{fa:1,vida:7,rep:{bar_cobre:2,madeira:1,tiras:1}}},
  maca:{n:'Maçã',m:'fruit',p:{o:'#5a0a10',m:'#d8283a',h:'#ff8a8a',s:'#6a4a1a'},food:[1,0,'1 semana']},
@@ -1008,6 +1027,7 @@ const STATUS=[
 ['Envenenado','Toma 1 de dano por Turno até chegar a 0 PV ou somar 10 de dano. Depois perde o status.'],
 ['Intoxicado','Toma 2 de dano no início do próximo Turno e perde o status.'],
 ['Doente','Fora de combate, −1 em Resistência para testes. Em combate, −1 em um atributo aleatório. No fim do dia, teste de Resistência para curar.'],
+['Infectado','Mordida de zumbi. No fim de cada dia, teste de Resistência contra a CD do mestre. Falhando tantas vezes quanto a sua Resistência, morre e vira um Zumbi da Noite. Cura, poção ou cogumelo tira a infecção, mas continua Doente até passar no teste.'],
 ['Flanqueado','Não pode usar Habilidade na FD.'],
 ['Atordoado','Não usa Habilidade para defender o próximo golpe. Perde o status ao tomar dano ou no seu Turno.'],
 ['Fugindo','Dobra Habilidade para deslocamento. Se receber dano, cai. Só para ao sair da área de combate. Gera ataque de oportunidade.'],
@@ -1443,7 +1463,7 @@ function renderInv(){
   $('inv').innerHTML=slots.join('');
   $('invItem').innerHTML=Object.entries(ITEMS).map(([id,it])=>`<option value="${id}">${esc(it.n)}</option>`).join('');
   $('invItem').value=sel;
-  $('invEat').disabled=!ITEMS[sel]?.food||!(S.inv[sel]>0)||proibido(sel);$('invEat').title=proibido(sel)?'Sua raça não come carne':'';
+  $('invEat').disabled=!(ITEMS[sel]?.food||(sel==='cogumelo'&&S.status.includes('Infectado')))||!(S.inv[sel]>0)||proibido(sel);$('invEat').title=proibido(sel)?'Sua raça não come carne':'';
   $('consTxt').hidden=!rfx().semCarne;$('consTxt').textContent='Sua raça não come carne.';
   renderRecipes();renderArma();
 }
@@ -1477,8 +1497,8 @@ let rcSel='';
 const RCATS=['Minerais','Plantas','Partes de criaturas','Munição e explosivos','Moedas','Comida','Outros'];
 const RCAT0={pedra:0,min_cobre:0,min_ferro:0,min_prata:0,min_ouro:0,areia:0,argila:0,carvao:0,sal:0,
   madeira:1,fibra:1,folhas:1,palha:1,vinha:1,girassol:1,flor_fogo:1,flor_gelo:1,cogumelo:1,esporo:1,sem_maca:1,sem_banana:1,sem_melancia:1,
-  couro:2,la:2,pena:2,pena_harpia:2,presa_aranha:2,teia:2,mel:2,gel:2,lente:2,
-  cap_cobre:3,cap_prata:3,polvora:3,moeda_cobre:4,moeda_prata:4,moeda_ouro:4};
+  couro:2,la:2,pena:2,pena_harpia:2,presa_aranha:2,presa_lobo:2,osso:2,carne_putre:2,teia:2,mel:2,gel:2,lente:2,
+  cap_cobre:3,cap_prata:3,polvora:3,flecha:3,moeda_cobre:4,moeda_prata:4,moeda_ouro:4};
 const rcat=id=>ITEMS[id]?.food?'Comida':ITEMS[id]?.cat||RCATS[RCAT0[id]]||'Outros';
 function renderRecursos(){
   const ids=Object.keys(ITEMS).filter(isRaw);
@@ -1509,7 +1529,7 @@ function paintWords(root,short){const tw=document.createTreeWalker(root,NodeFilt
     while(m=WRE.exec(v)){const w=m[1],one={F:'kF',H:'kH',A:'kA',R:'kR'}[w.toUpperCase()],hit=w.length===1?one&&[0,one]:WORD.find(([re])=>new RegExp('^(?:'+re.source+')$','iu').test(w)),cls=hit;if(!cls)continue;if(['kAc','kMov','kMg','kTu','kAL'].includes(cls[1])&&w[0]!==w[0].toUpperCase())continue;if((cls[1]==='kMg'||cls[1]==='kTu')&&t.parentElement.closest('b,strong,.rt-n,.kt-n'))continue;if(['kF','kH','kA','kR'].includes(cls[1])&&w.length>1&&w[0]!==w[0].toUpperCase())continue;
       f.append(v.slice(i,m.index));const sp=document.createElement('span');sp.className=cls[1];sp.textContent=w;f.append(sp);i=m.index+w.length}
     if(i){f.append(v.slice(i));t.replaceWith(f)}}}
-function renderAll(){applyRecursos();if(S.pv==null)S.pv=maxPV();if(S.pm==null)S.pm=maxPM();clampAll();if(typeof renderRef==='function')renderRef();applyTextos();renderRules();if(typeof drawSt==='function')drawSt($('stSearch').value);autoStatus();renderBasics();renderRaca();renderChar();renderMeters();renderAttrs();renderChips();renderInv();renderEquip();renderProg();renderVM();renderFafd();renderPets();renderAli();renderLog();
+function renderAll(){applyRecursos();try{renderBes()}catch(e){}if(S.pv==null)S.pv=maxPV();if(S.pm==null)S.pm=maxPM();clampAll();if(typeof renderRef==='function')renderRef();applyTextos();renderRules();if(typeof drawSt==='function')drawSt($('stSearch').value);autoStatus();renderBasics();renderRaca();renderChar();renderMeters();renderAttrs();renderChips();renderInv();renderEquip();renderProg();renderVM();renderFafd();renderPets();renderAli();renderLog();
   save()}
 const EQN={cabeca:'Elmo',corpo:'Armadura/Calça',pes:'Bota',maoD:'Mão direita',maoE:'Mão esquerda'};
 const slotTipo=k=>k.startsWith('mao')?'mao':k.startsWith('ac')?'acess':k;
@@ -1697,7 +1717,8 @@ $('rcItem').onchange=e=>{rcSel=e.target.value};
 $('rcGet').onclick=()=>{const id=$('rcItem').value;if(!ITEMS[id])return;const q=Math.max(1,parseInt($('rcQty').value,10)||1);const bon=id==='madeira'&&(S.inv.machado||0)>0?1:0;S.inv[id]=(S.inv[id]||0)+q+bon;rcSel=id;if(bon)toast('+1 Madeira pelo Machado');refresh()};
 $('invAdd').onclick=()=>{const q=Math.max(1,parseInt($('invQty').value,10)||1);S.inv[sel]=(S.inv[sel]||0)+q;if(ITEMS[sel].arma&&S.durab[sel]==null)S.durab[sel]=ITEMS[sel].arma.vida;refresh()};
 $('invDel').onclick=()=>{const q=Math.max(1,parseInt($('invQty').value,10)||1);S.inv[sel]=Math.max(0,(S.inv[sel]||0)-q);refresh()};
-$('invEat').onclick=()=>{const f=ITEMS[sel].food;if(proibido(sel)){toast('Sua raça não come carne');return}if(!f||!(S.inv[sel]>0))return;S.inv[sel]--;S.fome=Math.min(fMax(),S.fome+f[0]);S.sede=Math.min(sMax(),S.sede+f[1]);toast(`${ITEMS[sel].n}: +${f[0]} fome${f[1]?`, +${f[1]} sede`:''}`);refresh()};
+$('invEat').onclick=()=>{const f=ITEMS[sel].food;if(proibido(sel)){toast('Sua raça não come carne');return}
+  if(!f&&sel==='cogumelo'&&S.status.includes('Infectado')&&S.inv[sel]>0){S.inv[sel]--;S.status.splice(S.status.indexOf('Infectado'),1);if(!S.status.includes('Doente'))S.status.push('Doente');toast('O cogumelo tirou a infecção. Você continua Doente até passar no teste de Resistência');refresh();return}if(!f||!(S.inv[sel]>0))return;S.inv[sel]--;S.fome=Math.min(fMax(),S.fome+f[0]);S.sede=Math.min(sMax(),S.sede+f[1]);toast(`${ITEMS[sel].n}: +${f[0]} fome${f[1]?`, +${f[1]} sede`:''}`);refresh()};
 if($('newTurn'))$('newTurn').onclick=()=>{S.esq=0;log('<span class="muted">— novo turno —</span>');refresh()};
 $('exp').onclick=async()=>{const code=btoa(unescape(encodeURIComponent(JSON.stringify({...S,log:[]}))));$('code').value=code;try{await navigator.clipboard.writeText(code);toast('Código copiado')}catch(err){$('code').select();toast('Selecione e copie o código abaixo')}};
 $('imp').onclick=()=>{try{const v=$('code').value.trim();const o=JSON.parse(v.startsWith('{')?v:decodeURIComponent(escape(atob(v))));if(o.tipo==='mesa'){S.mesa=o.mesa||{};renderAll();save();toast('Regras da mesa carregadas');return}S={...fresh(),...o,cores:{...fresh().cores,...o.cores},attr:{...fresh().attr,...o.attr},per:{...fresh().per,...o.per},eq:{...fresh().eq,...o.eq}};renderAll();toast('Ficha carregada')}catch(err){toast('Código inválido')}};
@@ -1746,7 +1767,7 @@ $('cropDlg').addEventListener('close',()=>{if($('cropDlg').returnValue!=='ok'||!
 
 
 /* ---------- abas ---------- */
-function route(){let t=['ficha','aliado','inventario','regras','status','recursos','creditos'].includes(location.hash.slice(1))?location.hash.slice(1):'ficha';if(t==='aliado'&&!aliN())t='ficha';
+function route(){let t=['ficha','aliado','inventario','regras','status','recursos','bestiario','creditos'].includes(location.hash.slice(1))?location.hash.slice(1):'ficha';if(t==='aliado'&&!aliN())t='ficha';
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t));
   document.querySelectorAll('#tabs a').forEach(a=>a.setAttribute('aria-current',a.dataset.t===t));if(invSujo&&(t==='inventario'||t==='recursos')&&typeof renderInv==='function'){renderInv();renderEquip();invSujo=false}}
 addEventListener('hashchange',route);
@@ -2463,12 +2484,25 @@ function mesaEvento(t,v){const f=rfx(),st=n=>{const i=S.status.indexOf(n);return
   if(t==='st'){const [n,on]=v,i=S.status.indexOf(n);if(on&&i<0)S.status.push(n);if(!on&&i>=0)S.status.splice(i,1);msg=on?`Status: ${n}`:`Saiu do status ${n}`}
   if(t==='xp'){const bon=vfx('xpBonus');S.xp=Math.max(0,(S.xp||0)+v+bon);msg=`+${v} XP`+(bon?` e +${bon} do Prodígio`:'')}
   if(t==='k'){S.conhece={...(S.conhece||{}),[v]:1};msg=`Agora você sabe o que fazer com ${ITEMS[v]?.n||v}`}
+  if(t==='bes'){S.bes=S.bes||{};const nv=[];for(const b of v||[]){const o=S.bes[b.n];if(!o)nv.push(b.n);S.bes[b.n]={...b,v:(o?.v||0)+1}}msg=nv.length?`Bestiário: desbloqueou ${nv.join(', ')}`:''}
   if(t==='kf'){S.inspF={...(S.inspF||{}),[v[0]]:v[1]};msg=`Não entendeu ${ITEMS[v[0]]?.n||v[0]}. Só tenta de novo amanhã`}
   if(t==='r'||t==='s'){S.pv=Math.min(maxPV(),(S.pv??maxPV())+v);if(!f.semPM)S.pm=Math.min(maxPM(),(S.pm??maxPM())+v);
     if(t==='r')S.sonoFalta=Math.max(0,(S.sonoFalta||0)-v);else{S.sonoFalta=(S.sonoFalta||0)+Math.max(0,10-v)}
     const i=st('Cansado');if(S.sonoFalta>0&&i<0)S.status.push('Cansado');if(!(S.sonoFalta>0)&&i>=0)S.status.splice(i,1);
     msg=(t==='s'?`Dormiu ${v}h`:`Descansou ${v}h`)+`: +${v} PV`+(f.semPM?'':` e +${v} PM`)+(S.sonoFalta>0?` · Cansado, faltam ${S.sonoFalta}h de descanso`:'')}
   renderAll();save();if(msg)toast(msg)}
+/* ---------- bestiário: criaturas vencidas em combate ---------- */
+const PASD={bando:['Em bando','Chega ao combate com 1d6 Lobos da matilha (H1, FA+1), que agem logo depois dele.'],
+  bioharzard:['Bioharzard','Quando a FA dele passa a sua FD, você testa Resistência contra a mordida. Se falhar, fica Doente e Infectado.'],
+  estrutura:['Estrutura Desmontada','+2 de Armadura contra corte, perfuração, tiro e flecha. Contusão (soco, martelo, porrete) funciona melhor.'],
+  semDesarmado:['Luta desarmado','Ataca desarmado e não sofre as penalidades de Desarmado.']};
+const besDrop=(p,fl)=>(typeof p==='string'&&p.startsWith('d6:')?(([a,b])=>b&&b!==a?`${a} a ${b} no d6`:`${a} no d6`)(p.slice(3).split('-')):(p||100)+'%')+(fl==='faca'?', precisa de adaga ou faca':'');
+function renderBes(){const el=$('besList');if(!el)return;const L=Object.values(S.bes||{}).sort((a,b)=>a.n.localeCompare(b.n,'pt-BR'));$('besCnt').textContent=L.length?`(${L.length})`:'';
+  el.innerHTML=L.map(b=>{const at=b.at||[0,0,0,0,0],ini=(b.n.match(/[A-Za-zÀ-ú]/g)||['?']).slice(0,2).join('').toUpperCase();
+    return `<div class="bc"><div class="bi">${b.img?`<img src="${esc(b.img)}" alt="">`:`<b>${esc(ini)}</b>`}</div><div><h3>${esc(b.n)}</h3><div class="bv">Vencida ${b.v||1} ${(b.v||1)>1?'vezes':'vez'}</div>
+      <div class="bat">${['Força','Habilidade','Resistência','Armadura','Poder de Fogo'].map((n,i)=>`<span title="${n}">${['F','H','R','A','PdF'][i]} ${at[i]}</span>`).join('')}<span>${b.pv} PV</span>${b.fa?`<span>FA +${b.fa}</span>`:''}</div></div>
+      <div class="bx">${(b.pas||[]).length?'<h4>O que ela faz</h4>'+b.pas.map(k=>PASD[k]?`<p><b>${PASD[k][0]}:</b> ${PASD[k][1]}</p>`:`<p>${esc(k)}</p>`).join(''):''}
+        <h4>Drops</h4>${(b.dr||[]).length?`<div class="bdr">${b.dr.map(([id,q,p,fl])=>`<span><img src="${icon(id)}" alt="">${q}× ${esc(ITEMS[id]?.n||id)} <small class="muted">(${besDrop(p,fl)})</small></span>`).join('')}</div>`:'<p class="muted">Nenhum</p>'}</div></div>`}).join('')||'<p class="muted">Nenhuma criatura ainda. Vença um combate pra desbloquear a ficha das criaturas.</p>'}
 const sprDe=(r,sx)=>{try{const q=SPR[r];return (q?.[sx]||q?.m||q?.f)?.src||''}catch(e){return''}};
 window.TDN={ITEMS,icon,SOVER,evento:mesaEvento,BG:new URLSearchParams(location.search).has('bg'),
   get S(){return S},salvar:()=>save(),
