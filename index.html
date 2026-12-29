@@ -2495,11 +2495,25 @@ function mesaEvento(t,v){const f=rfx(),st=n=>{const i=S.status.indexOf(n);return
 const PASD={bando:['Em bando','Chega ao combate com 1d6 Lobos da matilha (H1, FA+1), que agem logo depois dele.'],
   bioharzard:['Bioharzard','Quando a FA dele passa a sua FD, você testa Resistência contra a mordida. Se falhar, fica Doente e Infectado.'],
   estrutura:['Estrutura Desmontada','+2 de Armadura contra corte, perfuração, tiro e flecha. Contusão (soco, martelo, porrete) funciona melhor.'],
-  semDesarmado:['Luta desarmado','Ataca desarmado e não sofre as penalidades de Desarmado.']};
+  semDesarmado:['Luta desarmado','Ataca desarmado e não sofre as penalidades de Desarmado.'],
+  cacada:['Hora da caçada','Movimento e 3 PM: dobra a Habilidade pra atacar e defender até o fim do próximo Turno dele.'],
+  chifrar:['Chifrar','Na Disparada (sacrifica a Ação pra correr), ataca com +1 na FA. Se passar a sua FD, você testa Armadura contra a Força dele. Se falhar, fica Sangrando e Caído.'],
+  denticao:['Dentição canina','Quando a FA dele passa a sua FD, você testa Resistência contra a Habilidade dele. Se falhar, fica Ferido ou Sangrando.'],
+  emboscada:['Pegar desprevenido','O mestre define a CD e você testa Habilidade. Se falhar, fica Desprevenido até levar o primeiro ataque dele.'],
+  formas:['Duas formas','Na primeira forma ataca com Poder de Fogo. Ao chegar a 0 PV, volta com o PV cheio na segunda forma, com Força 2, e solta 1d6 Olhinhos de Cthulhu (H1, FA+1).'],
+  furia:['Fúria da mãe natureza','Toda vez que derrota um jogador, ganha um membro extra.'],
+  igneo:['Ataque ígneo','Ataca com Poder de Fogo sem equipamento. Se te acertar, você testa Resistência contra a Habilidade dele. Se falhar, fica Em chamas.'],
+  manip:['Manipulação aquática','Soma a Habilidade nas magias ofensivas.'],
+  membros:['Membros extras','Cada membro extra usado num ataque soma +1d6 na FA, por 3 PM cada.'],
+  mergulho:['Mergulhe nas sombras','Ação e 3 PM: se passar a sua FD, você testa Resistência contra a Força dele. Se falhar, fica com −1 em Habilidade por alguns Turnos.'],
+  prata:['Fraco contra prata','Tem −2 na FD contra armas de prata.'],
+  sintonia:['Sintonia com as sombras','Movimento e 3 PM: some nas sombras. Quem está perto testa Habilidade contra a Habilidade dele. Quem falha não o enxerga e fica Desprevenido até levar o primeiro ataque.'],
+  sopro:['Sopro do bater das asas','Ação: cone de 3 quadrados. Cada um testa Habilidade ou Força contra a Força dele. Quem falha é empurrado e cai.'],
+  voo:['Voo','Voa. Quem ataca com Força só alcança quando ele desce pra atacar.']};
 const besDrop=(p,fl)=>(typeof p==='string'&&p.startsWith('d6:')?(([a,b])=>b&&b!==a?`${a} a ${b} no d6`:`${a} no d6`)(p.slice(3).split('-')):(p||100)+'%')+(fl==='faca'?', precisa de adaga ou faca':'');
 function renderBes(){const el=$('besList');if(!el)return;const L=Object.values(S.bes||{}).sort((a,b)=>a.n.localeCompare(b.n,'pt-BR'));$('besCnt').textContent=L.length?`(${L.length})`:'';
   el.innerHTML=L.map(b=>{const at=b.at||[0,0,0,0,0],ini=(b.n.match(/[A-Za-zÀ-ú]/g)||['?']).slice(0,2).join('').toUpperCase();
-    return `<div class="bc"><div class="bi">${b.img?`<img src="${esc(b.img)}" alt="">`:`<b>${esc(ini)}</b>`}</div><div><h3>${esc(b.n)}</h3>${b.al?`<div class="bv"><img class="px" src="almas/${b.al}.png" alt="" style="width:16px;height:16px;vertical-align:middle"> ${({estranheza:'Alma da estranheza',luz:'Alma da luz',noite:'Alma da noite',poder:'Alma do poder',visao:'Alma da visão',voo:'Alma do voo'})[b.al]||''}</div>`:''}<div class="bv">Vencida ${b.v||1} ${(b.v||1)>1?'vezes':'vez'}</div>
+    return `<div class="bc"><div class="bi">${b.img?`<img src="${esc(b.img)}" alt="">`:`<b>${esc(ini)}</b>`}</div><div><h3>${esc(b.n)}${b.ch?' <small style="color:var(--gold);font-size:16px">Chefe</small>':''}</h3>${b.al?`<div class="bv"><img class="px" src="almas/${b.al}.png" alt="" style="width:16px;height:16px;vertical-align:middle"> ${({estranheza:'Alma da estranheza',luz:'Alma da luz',noite:'Alma da noite',poder:'Alma do poder',visao:'Alma da visão',voo:'Alma do voo'})[b.al]||''}</div>`:''}<div class="bv">Vencida ${b.v||1} ${(b.v||1)>1?'vezes':'vez'}</div>
       <div class="bat">${['Força','Habilidade','Resistência','Armadura','Poder de Fogo'].map((n,i)=>`<span title="${n}">${['F','H','R','A','PdF'][i]} ${at[i]}</span>`).join('')}<span>${b.pv} PV</span>${b.fa?`<span>FA +${b.fa}</span>`:''}</div></div>
       <div class="bx">${(b.pas||[]).length?'<h4>O que ela faz</h4>'+b.pas.map(k=>PASD[k]?`<p><b>${PASD[k][0]}:</b> ${PASD[k][1]}</p>`:`<p>${esc(k)}</p>`).join(''):''}
         <h4>Drops</h4>${(b.dr||[]).length?`<div class="bdr">${b.dr.map(([id,q,p,fl])=>`<span><img src="${icon(id)}" alt="">${q}× ${esc(ITEMS[id]?.n||id)} <small class="muted">(${besDrop(p,fl)})</small></span>`).join('')}</div>`:'<p class="muted">Nenhum</p>'}</div></div>`}).join('')||'<p class="muted">Nenhuma criatura ainda. Vença um combate pra desbloquear a ficha das criaturas.</p>'}
@@ -2528,7 +2542,7 @@ window.TDN={ITEMS,icon,SOVER,gerar:gerarInimigo,evento:mesaEvento,BG:new URLSear
   substituir:o=>{const ft=S.foto;window.TDN.carregar(o);if(ft)S.foto=ft;renderAll();save()},
   copia:()=>{const o=JSON.parse(JSON.stringify(S,(k,v)=>typeof v==='string'&&v.startsWith('data:')?undefined:v));o.log=[];if(o.mesa)delete o.mesa.textos;if(JSON.stringify(o).length>15000)o.notas='';return o},
   carregar:o=>{S={...fresh(),...o,cores:{...fresh().cores,...o.cores},attr:{...fresh().attr,...o.attr},per:{...fresh().per,...o.per},eq:{...fresh().eq,...o.eq},mesa:{...o.mesa}};renderAll()},
-  resumo:()=>{const f=rfx();return{img:sprDe(S.raca,S.sexo),n:S.nome||'',j:S.jogador||'',r:S.raca||'',a:S.alma||'',sx:S.sexo||'m',nv:nivel(),pv:S.pv,pvm:maxPV(),pm:f.semPM?null:S.pm,pmm:maxPM(),
+  resumo:()=>{const f=rfx();return{arma:S.arma||'',img:sprDe(S.raca,S.sexo),n:S.nome||'',j:S.jogador||'',r:S.raca||'',a:S.alma||'',sx:S.sexo||'m',nv:nivel(),pv:S.pv,pvm:maxPV(),pm:f.semPM?null:S.pm,pmm:maxPM(),
   fo:f.semFS||f.semF||f.energia||f.sangue?null:S.fome,fom:fMax(),se:f.semFS||f.energia||f.sangue?null:S.sede,sem:sMax(),sg:f.sangue?[S.sangue||0,sgMax()]:null,en:f.energia?[S.energia||0,enMax()]:null,
   at:Object.fromEntries(['F','H','R','A','P'].map(k=>[k,aT(k)])),st:S.status.slice(0,12),per:{...S.per},cb:(()=>{const f=fafdParts();return{FA:f.FA,FD:f.FD,FP:f.FP,F:aT('F'),H:aT('H'),A:aT('A'),P:aT('P'),Fb:S.attr.F,Ab:S.attr.A,pmT:rg('pmTurnoBase')+rg('pmTurnoPorH')*aT('H')}})(),
   sus:magL().filter(m=>S.mag.includes(m.id)&&m.tipo==='Sustentada').map(m=>{const q=/(\d+)\s*PM por Turno/i.exec(m.pm||'');return{n:m.n,pm:q?+q[1]:0,ini:q?0:(+(/(\d+)\s*PM/.exec(m.pm||'')||[])[1]||0)}}),
