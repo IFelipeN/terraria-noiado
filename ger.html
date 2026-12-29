@@ -75,7 +75,7 @@ details summary{cursor:pointer;color:var(--gold)}
 </style>
 </head>
 <body>
-<header><h1>Gerenciador <small id="versao" style="font:14px VT323,monospace;color:var(--dim);text-shadow:none">v13</small></h1><button class="mini" id="abrirCmb" title="Abre o tracker de combate">Combate</button><button id="abrirFicha" title="Abre a sua ficha por cima da mesa">Minha ficha</button></header>
+<header><h1>Gerenciador <small id="versao" style="font:14px VT323,monospace;color:var(--dim);text-shadow:none">v14</small></h1><button class="mini" id="abrirCmb" title="Abre o tracker de combate">Combate</button><button id="abrirFicha" title="Abre a sua ficha por cima da mesa">Minha ficha</button></header>
 <nav role="tablist">
   <button role="tab" data-tab="turnos" aria-selected="true">Dia</button>
   <button role="tab" data-tab="bau" aria-selected="false">Baú</button>
@@ -147,10 +147,15 @@ const nome=id=>IT[id]?IT[id][0]:id;
 const d100=()=>1+Math.floor(Math.random()*100),d6=()=>1+Math.floor(Math.random()*6);
 const hh=h=>String(h%24).padStart(2,'0')+':00';
 const norm=m=>{const g=Object.assign(DEF(),JSON.parse(JSON.stringify(m||{})));if(!Array.isArray(g.cq))g.cq=[];g.d=Object.assign(DEF().d,g.d||{});g.o=(g.o||[]).filter(p=>p.k!=='n'||p.n);for(const k in g.d.ac){const v=g.d.ac[k];if(typeof v==='string')g.d.ac[k]={a:{reparar:'criar',encontrar:'explorar'}[v]||v}}return g};
+/* grava na sala sem passar do limite de 16 kB do Owlbear: primeiro encurta o Diário e a fila de eventos, depois apaga os backups mais velhos */
+async function grava(m,g){const all={...m,[K]:g},up={[K]:g},sz=()=>JSON.stringify(all).length;
+  if(sz()>14500){while(g.log.length>5&&sz()>14500)g.log.pop();for(const p in g.ev)if(g.ev[p].length>10)g.ev[p]=g.ev[p].slice(-10)}
+  if(sz()>15000){const bks=Object.keys(m).filter(k=>/^tdn\.(bk|env)\./.test(k)).sort((a,b)=>(m[a]?.[2]||0)-(m[b]?.[2]||0));for(const k of bks){if(sz()<=13500)break;up[k]=null;delete all[k]}}
+  await OBR.room.setMetadata(up)}
 async function mut(fn){
   const m=await OBR.room.getMetadata();const g=norm(m[K]);
   fn(g);while(g.log.length>20&&JSON.stringify(g).length>9000)g.log.pop();
-  await OBR.room.setMetadata({[K]:g});G=g;render();
+  try{await grava(m,g);G=g;render()}catch(e){toast('Não deu pra salvar: a sala do Owlbear está cheia. Tente de novo.');try{RM=await OBR.room.getMetadata();G=norm(RM[K])}catch(_){}render()}
 }
 const log=(g,k,x)=>g.log.unshift([Date.now(),k,x,EU]);
 const evento=(g,pid,t,v)=>{if(!pid)return;g.seq++;const L=g.ev[pid]=g.ev[pid]||[];L.push([g.seq,t,v]);while(L.length>30)L.shift()};
@@ -346,6 +351,7 @@ function renderCards(){
   $('pedidos').innerHTML=ped;
   if(GM){
     $('cards').innerHTML=outros.map(p=>card(p,meta(p,SK)?verBtn(p.id):'')).join('')||'<p class="muted">Nenhum jogador na sala.</p>';
+    {const kb=JSON.stringify(RM||{}).length/1024;$('cards').insertAdjacentHTML('afterbegin',`<p class="muted" style="margin:0 0 6px;font-size:15px${kb>14?';color:#ff9a3c':''}">Espaço usado na sala: ${kb.toFixed(1)} de 16 kB${kb>14?'. Quase cheia: os backups mais velhos são apagados pra liberar espaço':''}</p>`)}
     const on=new Set(PL.map(p=>p.id));
     const bks=Object.entries(RM).filter(([k])=>k.startsWith(BK)).map(([k,v])=>[k.slice(BK.length),v]).sort((a,b)=>abc(a[1][0]||'',b[1][0]||''));
     if(bks.length){const sel=`<option value="">Mandar pra…</option>`+outros.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');

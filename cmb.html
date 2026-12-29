@@ -183,7 +183,13 @@ async function mandaEventos(ev){const r=await OBR.room.getMetadata();const g=Obj
       else{/* combate fora do ataque do dia: quem escolheu a ação Combate neste turno já paga no Confirmar turno */
         const ja=new Set(Object.entries(d.ac||{}).filter(([k,v])=>v&&v.a==='combate').map(([k])=>k));const L=e.pids.filter(p=>!ja.has(p));L.forEach(custo);
         if(L.length)g.log.unshift([Date.now(),'turno','Fim do combate: cada um gastou 1 de Fome e 1 de Sede',EU])}}}
-  while(g.log.length>20&&JSON.stringify(g).length>9000)g.log.pop();await OBR.room.setMetadata({[K]:g})}
+  while(g.log.length>20&&JSON.stringify(g).length>9000)g.log.pop();try{await grava(r,g)}catch(e){toast('Não deu pra mandar pra ficha: a sala do Owlbear está cheia')}}
+/* grava na sala sem passar do limite de 16 kB do Owlbear: primeiro encurta o Diário e a fila de eventos, depois apaga os backups mais velhos */
+async function grava(m,g){const all={...m,[K]:g},up={[K]:g},sz=()=>JSON.stringify(all).length;
+  if(sz()>14500){while(g.log.length>5&&sz()>14500)g.log.pop();for(const p in g.ev)if(g.ev[p].length>10)g.ev[p]=g.ev[p].slice(-10)}
+  if(sz()>15000){const bks=Object.keys(m).filter(k=>/^tdn\.(bk|env)\./.test(k)).sort((a,b)=>(m[a]?.[2]||0)-(m[b]?.[2]||0));for(const k of bks){if(sz()<=13500)break;up[k]=null;delete all[k]}}
+  await OBR.room.setMetadata(up)}
+
 const clog=(c,k,x)=>c.log.unshift([k,x]);
 
 /* ---------- efeitos dos status ---------- */

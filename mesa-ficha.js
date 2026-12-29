@@ -36,7 +36,7 @@ OBR.onReady(async()=>{
   let t=0,tb=0,aviso=false;
   const backup=async()=>{try{const o=TDN.copia(),z=await comprime(o),m=await OBR.room.getMetadata(),v=[o.nome||'',eu,Date.now(),z];
     const tam=JSON.stringify({...m,[BK+meuId]:v}).length;
-    if(tam>15500){if(!aviso){aviso=true;OBR.notification.show('A sala do Owlbear está sem espaço pro backup da sua ficha. Avise o mestre.','WARNING')}return}
+    if(tam>12500){ /* guarda espaço pro Gerenciador e pro combate */if(!aviso){aviso=true;OBR.notification.show('A sala do Owlbear está sem espaço pro backup da sua ficha. Avise o mestre.','WARNING')}return}
     await OBR.room.setMetadata({[BK+meuId]:v})}catch(e){}};
   const pub=()=>{clearTimeout(t);t=setTimeout(()=>{try{OBR.player.setMetadata({[FK]:TDN.resumo(),[SK]:TDN.copia()})}catch(e){}},500);clearTimeout(tb);tb=setTimeout(backup,4000)};
   window.TDNsalvou=pub;
