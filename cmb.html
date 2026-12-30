@@ -244,7 +244,7 @@ function inicioTurno(c,ev,x){x.pmT=0;
     if(x.pmm){x.pm-=s.pm;x.pmT+=s.pm;if(x.t==='j')ev.push({pid:x.dono,ev:'pm',v:-s.pm})}clog(c,'sis',`${x.n} sustentou ${s.n}: −${s.pm} PM`)}}
   return true}
 function proximo(c,ev,primeiro){if(!c.ord.length)return;let i=primeiro?-1:c.ord.indexOf(c.vez);
-  for(let tent=0;tent<c.ord.length*3;tent++){i++;if(i>=c.ord.length){i=0;if(!primeiro||tent>0){c.r++;Object.values(c.c).forEach(x=>{x.esq=0;if(x.volta&&x.volta<=c.r&&x.t==='i'){delete x.volta;x.caiu=0;x.morto=0;x.pv=x.pvm;x.pm=x.pmm||0;x.st={};delete x.doe;delete x.agarra;clog(c,'sis',`${x.n} voltou ao combate com ${x.pv}/${x.pvm} PV`)}});clog(c,'sis',`Rodada ${c.r}`)}}
+  for(let tent=0;tent<c.ord.length*3;tent++){i++;if(i>=c.ord.length){i=0;if(!primeiro||tent>0){c.r++;Object.values(c.c).forEach(x=>{x.esq=0;if(x.volta&&x.volta<=c.r&&x.t==='i'){delete x.volta;if(x.at0){x.at=x.at0;delete x.at0;x.forma2=0;x.fa=x.at.F+x.at.H;x.fp=x.at.P+x.at.H;x.fd=x.at.H+x.at.A}x.caiu=0;x.morto=0;x.pv=x.pvm;x.pm=x.pmm||0;x.st={};delete x.doe;delete x.agarra;clog(c,'sis',`${x.n} voltou ao combate com ${x.pv}/${x.pvm} PV`)}});clog(c,'sis',`Rodada ${c.r}`)}}
     const x=c.c[c.ord[i]];if(!vivo(x))continue;c.vez=x.id;if(inicioTurno(c,ev,x)===false){if(c.fim)return;if(c.ord.every(id=>!vivo(c.c[id])))break;continue}
     if(ef(x).preso)clog(c,'sis',`Vez de ${x.n}: está Preso, só pode tentar se soltar`);else clog(c,'sis',`Vez de ${x.n}`);return}
   c.vez=null}
@@ -253,6 +253,8 @@ function danoEm(c,ev,d,dano,fonte){if(dano<=0)return;d.pv=Math.max(0,d.pv-dano);
   ['Atordoado','Paralisado','Congelado'].forEach(n=>tem(d,n)&&tiraSt(c,ev,d,n,'tomou dano'));
   if(d.pv<=0)cair(c,ev,d)}
 function cair(c,ev,x){
+  if(x.t==='i'&&x.pas?.includes('formas')&&!x.forma2){x.forma2=1;x.at0=x.at;x.at={...x.at,...(x.f2||{})};x.fa=x.at.F+x.at.H;x.fp=x.at.P+x.at.H;x.fd=x.at.H+x.at.A;x.pv=x.pvm;x.st={};x.caiu=0;
+    clog(c,'mor',`👁 ${x.n} chegou a 0 PV e mudou pra segunda forma: Força ${x.at.F}, PV cheio (${x.pv}/${x.pvm})`);return}
   if(x.pas?.includes('formas')&&!x.forma2){x.forma2=1;if(/olho\.png$/.test(x.img||''))x.img='chefes/olho2.png';x.at={F:2,H:1,R:2,A:0,P:0};x.fa=3;x.fp=1;x.fd=1;x.dist=0;x.pv=x.pvm;x.st={};x.caiu=0;
     clog(c,'mor',`👁 ${x.n} chegou a 0 PV e mudou pra segunda forma: Força 2, PV cheio (${x.pv}/${x.pvm})`);
     const n=d6();let pos=c.ord.indexOf(x.id);for(let i=0;i<n;i++){c.n++;const z={id:'c'+c.n,img:'chefes/olhinho.png',n:'Olhinho de Cthulhu '+(i+1),base:'Olhinho de Cthulhu',t:'c',at:{F:0,H:1,R:0,A:0,P:0},fa:1,fp:1,fd:1,pvm:3,pv:3,pmm:0,pm:0,mod:{FA:1},drops:[],st:{},pas:['voo'],lider:x.id,pai:x.id,ini:x.ini};c.c[z.id]=z;if(pos>=0)c.ord.splice(++pos,0,z.id)}
@@ -624,7 +626,7 @@ function fecha(c,ev,xp,drops){const ini=Object.values(c.c).filter(x=>x.t==='c').
   ev.push({fimCombate:1,pids:[...new Set(Object.values(c.c).filter(x=>x.t==='j'&&!x.morto).map(x=>x.dono))]});
   if(dl.length)ev.push({dia:`Drop do combate: ${dl.map(([k,q])=>`${q}× ${nomeIt(k)}`).join(', ')}`,k:'drop',bau:dl});
   Object.assign(c,novoC(),{on:0})}
-const PASS={'Golem':{fx:{at:'A',h:0,nome:'Armadura Plasmática',pad:1}},'Selvagem Carniceiro':{mod:{FA:1}}};
+const PASS={'Olhinho de Cthulhu':{mod:{FA:1},pas:['voo','formas'],f2:{F:2}},'Golem':{fx:{at:'A',h:0,nome:'Armadura Plasmática',pad:1}},'Selvagem Carniceiro':{mod:{FA:1}}};
 function puxar(c){let n=0;
   for(const p of jogadores()){const f=p.metadata?.[FK];if(p.role==='GM'||!f||!f.cb)continue;const cb=f.cb;
     if(!c.c[p.id]){c.c[p.id]={id:p.id,img:f.img||'',n:f.n||p.name,t:'j',dono:p.id,at:{F:cb.F,H:cb.H,R:f.at?.R||0,A:cb.A,P:cb.P,Fb:cb.Fb,Ab:cb.Ab},fa:cb.FA,fp:cb.FP,fd:cb.FD,pv:f.pv??f.pvm,pvm:f.pvm,pm:f.pm??0,pmm:f.pmm||0,pmTurno:cb.pmT,susL:f.sus||[],st:{},arma:f.arma||''};

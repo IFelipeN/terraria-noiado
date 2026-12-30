@@ -422,7 +422,7 @@ textarea{width:100%;min-height:110px;resize:vertical;font-size:18px}
     <div class="row">
       <select id="invItem" aria-label="Item" style="flex:1 1 180px"></select>
       <input id="invQty" type="number" value="1" min="1" style="width:80px" aria-label="Quantidade">
-      <button id="invAdd">Adicionar</button><button id="invDel">Remover</button><button id="invEat">Consumir</button><select id="chefeSel" hidden aria-label="Chefe na cena"></select><button id="invSend" hidden title="Manda o item pro Baú da mesa, no Gerenciador">Enviar pro baú</button>
+      <button id="invAdd">Adicionar</button><button id="invDel">Remover</button><button id="invEat">Consumir</button><select id="chefeSel" hidden aria-label="Chefe na cena"></select><span id="cetroRes" hidden></span><button id="invSend" hidden title="Manda o item pro Baú da mesa, no Gerenciador">Enviar pro baú</button>
     </div>
     <p class="muted" id="consTxt" style="margin:8px 0 0" hidden></p>
     <h3 class="sub" style="margin-top:14px">Vida útil das armas e ferramentas</h3>
@@ -964,7 +964,7 @@ const ITEMS={
  chave_ouro:{n:'Chave de ouro',m:'key',p:{o:'#6a4a08',m:'#e8b828',h:'#fff08a'}},
  mel:{n:'Mel',m:'honey',p:{o:'#6a3a08',m:'#f0a020',h:'#ffe08a',s:'#c07010'}},
  teia:{n:'Teia',m:'web',p:{o:'#d8d8e0'}},
- presa_aranha:{n:'Presa de aranha',m:'fang',p:{o:'#3a3a3a',m:'#e8e4d8',h:'#ffffff'}},  presa_lobo:{n:'Presa de lobo',m:'fang',p:{o:'#3a3020',m:'#f0e2bc',h:'#ffffff'}},  carne_putre:{n:'Carne putrefada',m:'meat',p:{o:'#2a3a14',m:'#7a8a3a',h:'#b8c46a',s:'#5a3a2a'}},  cetro_olho:{n:'Cetro do Olho',d:'Invoca o Olho de Cthulhu pra lutar. Regra ainda a definir pelo mestre.'},
+ presa_aranha:{n:'Presa de aranha',m:'fang',p:{o:'#3a3a3a',m:'#e8e4d8',h:'#ffffff'}},  presa_lobo:{n:'Presa de lobo',m:'fang',p:{o:'#3a3020',m:'#f0e2bc',h:'#ffffff'}},  carne_putre:{n:'Carne putrefada',m:'meat',p:{o:'#2a3a14',m:'#7a8a3a',h:'#b8c46a',s:'#5a3a2a'}},  cetro_olho:{n:'Cetro do Olho',d:'Invoca Olhinhos de Cthulhu que lutam do seu lado. Cada Olhinho reserva 3 PM. Olhinho: Força 0, Habilidade 1, Resistência 0, FA +1, voa. Quando chega a 0 PV, muda pra segunda forma com PV cheio e Força 2; se cair de novo, volta depois de 1d6 Turnos na primeira forma.'},
   cetro_teste:{n:'Cetro de teste dos chefes',d:'Item de teste: cada vez que você usa, aparece o próximo chefe ao seu lado na cena, parado e respirando. Use até voltar a ninguém.'},
   osso:{n:'Osso',m:'bone',p:{o:'#3a3228',m:'#d8ceb4',h:'#faf6e8',s:'#aaa082'}},
  vinha:{n:'Vinha',m:'vine',p:{o:'#1a4a10',m:'#3a9a2a',h:'#8ae06a'}},
@@ -1326,8 +1326,11 @@ const magFree=()=>vMine().reduce((t,v)=>t+((v.fx||{}).magGratis||0),0);
 const magCusto=(m,i)=>i<magFree()?0:(m.nivel===0?0.5:(+m.c||0));
 const magCustoTot=()=>{let n0=0,t=0;mMine().forEach((m,i)=>{if(i<magFree())return;if(m.nivel===0)n0++;else t+=+m.c||0});return t+Math.ceil(n0/2)};
 const magProx=m=>{const M=mMine();if(M.length<magFree())return 0;if(m.nivel!==0)return +m.c||0;const n0=M.filter((x,i)=>i>=magFree()&&x.nivel===0).length;return n0%2?0:1};
-const resPM=()=>Object.entries(S.reserva||{}).reduce((t,[id,n])=>{const m=magL().find(x=>x.id===id);return t+(m&&S.mag.includes(id)?(m.res||0)*n:0)},0);
-const resQtd=()=>Object.entries(S.reserva||{}).reduce((t,[id,n])=>t+(S.mag.includes(id)?n:0),0);
+/* invocações que vêm de itens (o item tem que estar no inventário) */
+const INV_ITEM={cetro_olho:{id:'cetro_olho',n:'Cetro do Olho',res:3,resMulti:1,inv:{n:'Olhinho de Cthulhu',img:'chefes/olhinho.png',face:'r',voa:1,at:{F:0,H:1,R:0}}}};
+const resDef=id=>INV_ITEM[id]||magL().find(x=>x.id===id),temRes=id=>INV_ITEM[id]?S.inv?.[id]>0:S.mag.includes(id);
+const resPM=()=>Object.entries(S.reserva||{}).reduce((t,[id,n])=>{const m=resDef(id);return t+(m&&temRes(id)?(m.res||0)*n:0)},0);
+const resQtd=()=>Object.entries(S.reserva||{}).reduce((t,[id,n])=>t+(temRes(id)?n:0),0);
 const vfx=k=>vMine().reduce((t,v)=>t+((v.fx||{})[k]||0),0);
 const almaAtual=()=>S.mesa?.almaUnica||S.alma;
 const magOk=m=>!m.almas||!m.almas.length||m.almas.includes(almaAtual());
@@ -1466,7 +1469,8 @@ function renderInv(){
   $('invItem').innerHTML=Object.entries(ITEMS).map(([id,it])=>`<option value="${id}">${esc(it.n)}</option>`).join('');
   $('invItem').value=sel;
   {const cs=$('chefeSel');if(cs){cs.hidden=sel!=='cetro_teste';if(sel==='cetro_teste'){cs.innerHTML='<option value="0">Nenhum chefe na cena</option>'+CHEFES_T.map((q,i)=>`<option value="${i+1}">${q[0]}</option>`).join('');cs.value=String(S.chefeT||0)}}}
-  $('invEat').hidden=sel==='cetro_teste';$('invEat').disabled=!(ITEMS[sel]?.food||sel==='cetro_teste'||(sel==='cogumelo'&&S.status.includes('Infectado')))||!(S.inv[sel]>0)||proibido(sel);$('invEat').title=proibido(sel)?'Sua raça não come carne':'';
+  {const cr=$('cetroRes');if(cr){const v=INV_ITEM[sel];cr.hidden=!(v&&S.inv[sel]>0);if(!cr.hidden)cr.innerHTML=resCtl(v)}}
+  $('invEat').hidden=sel==='cetro_teste'||!!INV_ITEM[sel];$('invEat').disabled=!(ITEMS[sel]?.food||sel==='cetro_teste'||(sel==='cogumelo'&&S.status.includes('Infectado')))||!(S.inv[sel]>0)||proibido(sel);$('invEat').title=proibido(sel)?'Sua raça não come carne':'';
   $('consTxt').hidden=!rfx().semCarne;$('consTxt').textContent='Sua raça não come carne.';
   renderRecipes();renderArma();
 }
@@ -2056,7 +2060,7 @@ function miniSpr(src,glow){let m=MINI[src];if(m)return m.ok?m:null;m=MINI[src]={
   Object.assign(m,{ok:true,W,H,gc,L,f:G.map(gi=>[mk(gi,0),mk(gi,1)])})};im.src=src;return null}
 const CHEFES_T=[['Behemoth','chefes/behemoth.png'],['Ceifeiro Sanguinário','chefes/ceifeiro.png'],['Elemental Mestiço','chefes/elemental.png'],['Lobo Carmesim','chefes/lobo_carmesim.png'],['Morcego Gigante','chefes/morcego.png'],['Olho de Cthulhu','chefes/olho.png',1],['Olho de Cthulhu, segunda forma','chefes/olho2.png',1],['Olhinho de Cthulhu','chefes/olhinho.png',1]];
 document.addEventListener('change',e=>{if(e.target.id==='chefeSel'){S.chefeT=+e.target.value;save()}});
-function ativos(){const out=[];if(S.inv?.cetro_teste>0&&S.chefeT>0){const q=CHEFES_T[S.chefeT-1];if(q)out.push({img:q[1],face:'r',voa:q[2],k:0})}for(const [id,n] of Object.entries(S.reserva||{})){if(!(n>0))continue;const v=magL().find(x=>x.id===id),img=v?.inv?.img;if(!img)continue;for(let i=0;i<Math.min(n,3);i++)out.push({img,glow:v.inv.glow,face:v.inv.face,k:out.length})}return out}
+function ativos(){const out=[];if(S.inv?.cetro_teste>0&&S.chefeT>0){const q=CHEFES_T[S.chefeT-1];if(q)out.push({img:q[1],face:'r',voa:q[2],k:0})}for(const [id,n] of Object.entries(S.reserva||{})){if(!(n>0)||!temRes(id))continue;const v=resDef(id),img=v?.inv?.img;if(!img)continue;for(let i=0;i<Math.min(n,3);i++)out.push({img,glow:v.inv.glow,face:v.inv.face,voa:v.inv.voa,k:out.length})}return out}
 /* organiza por estatura: os maiores ficam colados no jogador e atrás; os menores vão pra fora e na frente.
    Todos olham pra fora (o lado em que estão). face:'r' = sprite desenhado olhando pra direita. */
 function drawMinions(g,t,cx,gy){const L=ativos().map(m=>({...m,sp:miniSpr(m.img,m.glow)})).filter(m=>m.sp);
@@ -2219,7 +2223,7 @@ document.addEventListener('click',e=>{let b;
   else if(b=e.target.closest('[data-conv]')){const x=rg('xpPorPP');if(+b.dataset.conv>0){if(S.xp<x)return;S.xp-=x;S.ppConv++;toast(`${x} XP viraram 1 ponto`)}else{if(S.ppConv<1||ppLivre()<1)return;S.ppConv--;S.xp+=x}refresh()}
   else if(b=e.target.closest('[data-cria]')){S.criado=b.dataset.cria==='1';refresh();toast(S.criado?'Criação concluída':'Criação reaberta')}
   else if(b=e.target.closest('[data-pick]'))openPk(b.dataset.pick);
-  else if(b=e.target.closest('[data-res]')){const [id,d]=b.dataset.res.split(':'),m=magL().find(x=>x.id===id);S.reserva=S.reserva||{};const n=S.reserva[id]||0;
+  else if(b=e.target.closest('[data-res]')){const [id,d]=b.dataset.res.split(':'),m=resDef(id);S.reserva=S.reserva||{};const n=S.reserva[id]||0;
     if(+d>0){if(resQtd()>=aT('H')){toast(`Máximo de ${aT('H')} reservas ao mesmo tempo (sua Habilidade)`);return}if((rfx().semPM?maxPV()-1:maxPM())<m.res){toast(rfx().semPM?'PV máximo insuficiente para reservar':'PM máximo insuficiente para reservar');return}}
     S.reserva[id]=Math.max(0,n+ +d);if(!S.reserva[id])delete S.reserva[id];clampAll();refresh()}
   else if(b=e.target.closest('[data-pkadd]')){const v=pkList().find(x=>x.id===b.dataset.pkadd);if(!v||ppLivre()<(pkT==='mag'?magProx(v):(+v.c||0))||(pkT==='vant'&&!reqOk(v))||(pkT==='mag'&&!temMago()))return;(pkT==='vant'?S.vant:S.mag).push(v.id);clampAll();refresh();renderPk();$('pkInfo').textContent=`Você tem ${ppLivre()} ponto${ppLivre()===1?'':'s'} de personagem livre${ppLivre()===1?'':'s'}.`;toast(v.n+' adquirida')}
@@ -2553,7 +2557,7 @@ window.TDN={ITEMS,icon,SOVER,gerar:gerarInimigo,evento:mesaEvento,BG:new URLSear
   fo:f.semFS||f.semF||f.energia||f.sangue?null:S.fome,fom:fMax(),se:f.semFS||f.energia||f.sangue?null:S.sede,sem:sMax(),sg:f.sangue?[S.sangue||0,sgMax()]:null,en:f.energia?[S.energia||0,enMax()]:null,
   at:Object.fromEntries(['F','H','R','A','P'].map(k=>[k,aT(k)])),st:S.status.slice(0,12),per:{...S.per},cb:(()=>{const f=fafdParts();return{FA:f.FA,FD:f.FD,FP:f.FP,F:aT('F'),H:aT('H'),A:aT('A'),P:aT('P'),Fb:S.attr.F,Ab:S.attr.A,pmT:rg('pmTurnoBase')+rg('pmTurnoPorH')*aT('H')}})(),
   sus:magL().filter(m=>S.mag.includes(m.id)&&m.tipo==='Sustentada').map(m=>{const q=/(\d+)\s*PM por Turno/i.exec(m.pm||'');return{n:m.n,pm:q?+q[1]:0,ini:q?0:(+(/(\d+)\s*PM/.exec(m.pm||'')||[])[1]||0)}}),
-  invs:Object.entries(S.reserva||{}).filter(([id,n])=>n>0&&S.mag.includes(id)).flatMap(([id,n])=>{const m=magL().find(x=>x.id===id);if(!m?.inv)return[];const at={F:0,H:0,R:0,A:0,P:0,...m.inv.at},pvm=at.R>0?at.R*rg('pvPorR'):rg('pvR0');return Array.from({length:Math.min(n,5)},(_,i)=>({id:id+'_'+i,n:m.inv.n,img:m.inv.img,at,pvm}))}),
+  invs:Object.entries(S.reserva||{}).filter(([id,n])=>n>0&&temRes(id)).flatMap(([id,n])=>{const m=resDef(id);if(!m?.inv)return[];const at={F:0,H:0,R:0,A:0,P:0,...m.inv.at},pvm=at.R>0?at.R*rg('pvPorR'):rg('pvR0');return Array.from({length:Math.min(n,5)},(_,i)=>({id:id+'_'+i,n:m.inv.n,img:m.inv.img,at,pvm}))}),
   alis:(S.aliados||[]).slice(0,aliN()).filter(a=>a.nome||a.raca).map((a,i)=>({img:sprDe(a.raca,a.sexo),n:a.nome||('Aliado '+(i+1)),at:Object.fromEntries(['F','H','R','A','P'].map(k=>[k,aliAT(a,k)])),pv:a.pv,pvm:aliPV(a)})),con:Object.keys(S.conhece||{}),kf:S.inspF||{},arma:ITEMS[S.arma]?.n||'',inv:Object.fromEntries(Object.entries(S.inv).filter(([k,v])=>v>0&&ITEMS[k]))}}};
 
 /* ---------- início ---------- */
