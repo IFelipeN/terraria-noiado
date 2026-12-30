@@ -253,9 +253,9 @@ function danoEm(c,ev,d,dano,fonte){if(dano<=0)return;d.pv=Math.max(0,d.pv-dano);
   ['Atordoado','Paralisado','Congelado'].forEach(n=>tem(d,n)&&tiraSt(c,ev,d,n,'tomou dano'));
   if(d.pv<=0)cair(c,ev,d)}
 function cair(c,ev,x){
-  if(x.pas?.includes('formas')&&!x.forma2){x.forma2=1;x.at={F:2,H:1,R:2,A:0,P:0};x.fa=3;x.fp=1;x.fd=1;x.dist=0;x.pv=x.pvm;x.st={};x.caiu=0;
+  if(x.pas?.includes('formas')&&!x.forma2){x.forma2=1;if(/olho\.png$/.test(x.img||''))x.img='chefes/olho2.png';x.at={F:2,H:1,R:2,A:0,P:0};x.fa=3;x.fp=1;x.fd=1;x.dist=0;x.pv=x.pvm;x.st={};x.caiu=0;
     clog(c,'mor',`👁 ${x.n} chegou a 0 PV e mudou pra segunda forma: Força 2, PV cheio (${x.pv}/${x.pvm})`);
-    const n=d6();let pos=c.ord.indexOf(x.id);for(let i=0;i<n;i++){c.n++;const z={id:'c'+c.n,img:'',n:'Olhinho de Cthulhu '+(i+1),base:'Olhinho de Cthulhu',t:'c',at:{F:0,H:1,R:0,A:0,P:0},fa:1,fp:1,fd:1,pvm:3,pv:3,pmm:0,pm:0,mod:{FA:1},drops:[],st:{},pas:['voo'],lider:x.id,pai:x.id,ini:x.ini};c.c[z.id]=z;if(pos>=0)c.ord.splice(++pos,0,z.id)}
+    const n=d6();let pos=c.ord.indexOf(x.id);for(let i=0;i<n;i++){c.n++;const z={id:'c'+c.n,img:'chefes/olhinho.png',n:'Olhinho de Cthulhu '+(i+1),base:'Olhinho de Cthulhu',t:'c',at:{F:0,H:1,R:0,A:0,P:0},fa:1,fp:1,fd:1,pvm:3,pv:3,pmm:0,pm:0,mod:{FA:1},drops:[],st:{},pas:['voo'],lider:x.id,pai:x.id,ini:x.ini};c.c[z.id]=z;if(pos>=0)c.ord.splice(++pos,0,z.id)}
     clog(c,'sis',`Saíram ${n} ${n>1?'Olhinhos':'Olhinho'} de Cthulhu da boca dele (H1, FA+1)`);return}
   if(x.t==='j'&&ATQ?.pas?.includes('furia')){ATQ.membros=(ATQ.membros||0)+1;clog(c,'sis',`🌿 Fúria da mãe natureza: ${ATQ.n} derrotou ${x.n} e ganhou um membro extra (agora tem ${ATQ.membros})`)}
   x.pv=0;x.caiu=1;const d=x.t==='i'?0:d6(); /* invocação não faz teste de morte: ela volta depois de 1d6 Turnos */
@@ -407,10 +407,10 @@ function painelVez(){const x=C.c[C.vez];const e=ef(x);
     <div class="row"><input type="text" id="susnome" placeholder="Nome (se for outra)" style="flex:1" aria-label="Nome da magia"><input type="number" id="suspm" min="0" value="2" style="width:56px" aria-label="PM por Turno"><span class="muted">PM/t</span></div><div class="row"><button class="ok" id="faz">Começar a sustentar</button>`}
   h+=`<span style="flex:1"></span>${tem(x,'Caído')?'<button id="levanta" title="Gasta um Movimento. Gera ataque de oportunidade">Levantar</button>':''}${tem(x,'Agarrando')?'<button id="solta" title="Ação Livre">Soltar</button>':''}${x.vinhaDe&&tem(x,'Impossibilitado')?'<button id="vinha" title="Força contra a Habilidade da planta, uma vez por Turno">Soltar das vinhas</button>':''}<button id="prox">Passar a vez</button></div></div>`;
   return h}
-const rosto=s=>/^(sprites|minions)\//.test(s||'')?'rostos/'+s.split('/').pop():s;
+const rosto=s=>/^(sprites|minions|chefes)\//.test(s||'')?'rostos/'+s.split('/').pop():s;
 function placa(x,rot){const p=x.pvm?Math.max(0,Math.min(100,x.pv/x.pvm*100)):0,ini=(x.n.match(/[A-Za-zÀ-ú0-9]/g)||['?']).slice(0,2).join('').toUpperCase();
   return `<div class="pl ${TG[x.t][1]}${rot==='agora'?' agora':''}${x.morto?' morto':x.caiu?' caiu':''}" title="${esc(x.n)} · ${x.pv}/${x.pvm} PV${Object.keys(x.st||{}).length?' · '+esc(Object.keys(x.st).join(', ')):''}">
-    ${rot?`<span class="rot">${rot==='agora'?'AGORA':'PRÓXIMO'}</span>`:''}<div class="ic">${x.img?`<img class="px${/^(sprites|minions)\//.test(x.img)?' rosto':''}" src="${esc(rosto(x.img))}" alt="">`:`<b>${esc(ini)}</b>`}</div><span class="pn">${esc(x.t==='i'&&x.base?x.base:x.n)}</span><span class="pb"><i style="width:${p}%"></i></span></div>`}
+    ${rot?`<span class="rot">${rot==='agora'?'AGORA':'PRÓXIMO'}</span>`:''}<div class="ic">${x.img?`<img class="px${/^(sprites|minions|chefes)\//.test(x.img)?' rosto':''}" src="${esc(rosto(x.img))}" alt="">`:`<b>${esc(ini)}</b>`}</div><span class="pn">${esc(x.t==='i'&&x.base?x.base:x.n)}</span><span class="pb"><i style="width:${p}%"></i></span></div>`}
 function barraIni(){if(!C.ord.length){const L=Object.values(C.c);return L.length?`<div class="ib">${L.map(x=>placa(x)).join('')}</div>`:''}
   const k=Math.max(0,C.ord.indexOf(C.vez)),vivos=id=>{const x=C.c[id];return x&&!x.morto};
   let out=[],r=C.r,i=k,n=0;const max=14;
@@ -478,8 +478,8 @@ function render(){
 const lerBes0=()=>{try{return JSON.parse(localStorage.getItem(BES)||'[]')}catch(e){return[]}};
 const APAG='tdn-bes-apag',lerApag=()=>{try{return JSON.parse(localStorage.getItem(APAG)||'[]')}catch(e){return[]}};
 /* as criaturas do livro sempre aparecem, a não ser que o mestre apague */
-const lerBes=()=>{const L=lerBes0(),ap=lerApag();for(const q of L)if(!('alma' in q)){const pd=BES_PAD.find(b=>b.n===q.n);if(pd)q.alma=pd.alma}for(const b of BES_PAD)if(!L.some(q=>q.n===b.n)&&!ap.includes(b.n))L.push(JSON.parse(JSON.stringify(b)));return L};
-const ALMN={estranheza:'Alma da estranheza',luz:'Alma da luz',noite:'Alma da noite',poder:'Alma do poder',visao:'Alma da visão',voo:'Alma do voo'};let AM='',RARO=false;const CVER=3; /* versão do tracker: suba a cada atualização do cmb.html */
+const lerBes=()=>{const L=lerBes0(),ap=lerApag();for(const q of L){const pd=BES_PAD.find(b=>b.n===q.n);if(!pd)continue;if(!('alma' in q))q.alma=pd.alma;if(!q.img&&pd.img)q.img=pd.img}for(const b of BES_PAD)if(!L.some(q=>q.n===b.n)&&!ap.includes(b.n))L.push(JSON.parse(JSON.stringify(b)));return L};
+const ALMN={estranheza:'Alma da estranheza',luz:'Alma da luz',noite:'Alma da noite',poder:'Alma do poder',visao:'Alma da visão',voo:'Alma do voo'};let AM='',RARO=false;const CVER=4; /* versão do tracker: suba a cada atualização do cmb.html */
 const PASN={bando:'Em bando',bioharzard:'Bioharzard',denticao:'Dentição canina',estrutura:'Estrutura Desmontada',formas:'Duas formas',furia:'Fúria da mãe natureza',igneo:'Ataque ígneo',manip:'Manipulação aquática',prata:'Fraco contra prata',semDesarmado:'Luta desarmado',voo:'Voo'};
 /* criaturas do livro: entram uma vez no bestiário do mestre (se ele apagar, não voltam) */
 const BES_PAD=[
@@ -488,12 +488,12 @@ const BES_PAD=[
   {n:'Lobo',alma:'poder',at:{F:0,H:2,R:1,A:0,P:0},pvm:5,pmm:0,drops:[['presa_lobo',1,100],['couro',1,100,'faca']],pas:['bando']},
   {n:'Lobo da matilha',alma:'poder',at:{F:0,H:1,R:0,A:0,P:0},pvm:3,pmm:0,mod:{FA:1},drops:[['presa_lobo',1,100],['couro',1,100,'faca']]},
   {n:'Slime',alma:'poder',at:{F:0,H:1,R:0,A:0,P:0},pvm:3,pmm:0,mod:{FA:1},drops:[['gel',1,100]]},
-  {n:'Behemoth',alma:'estranheza',chefe:1,at:{F:2,H:1,R:2,A:0,P:0},pvm:10,pmm:0,drops:[],pas:[],hab:['chifrar']},
-  {n:'Ceifeiro Sanguinário',alma:'noite',chefe:1,noite:1,at:{F:2,H:1,R:2,A:0,P:0},pvm:10,pmm:20,drops:[],pas:[],hab:['mergulho','sintonia']},
-  {n:'Elemental Mestiço',alma:'luz',chefe:1,at:{F:0,H:2,R:2,A:0,P:1},pvm:10,pmm:10,drops:[],pas:['igneo','manip','furia'],hab:['membros'],dist:1},
-  {n:'Lobo Carmesim',alma:'poder',chefe:1,at:{F:0,H:2,R:2,A:0,P:0},pvm:10,pmm:20,drops:[],pas:['denticao'],hab:['cacada']},
-  {n:'Morcego Gigante',alma:'voo',chefe:1,at:{F:1,H:1,R:2,A:0,P:0},pvm:10,pmm:0,mod:{FA:1},drops:[],pas:['semDesarmado','prata','voo'],hab:['emboscada','sopro']},
-  {n:'Olho de Cthulhu',alma:'estranheza',chefe:1,at:{F:0,H:1,R:2,A:0,P:2},pvm:10,pmm:0,drops:[],pas:['voo','formas'],dist:1},
+  {n:'Behemoth',img:'chefes/behemoth.png',alma:'estranheza',chefe:1,at:{F:2,H:1,R:2,A:0,P:0},pvm:10,pmm:0,drops:[],pas:[],hab:['chifrar']},
+  {n:'Ceifeiro Sanguinário',img:'chefes/ceifeiro.png',alma:'noite',chefe:1,noite:1,at:{F:2,H:1,R:2,A:0,P:0},pvm:10,pmm:20,drops:[],pas:[],hab:['mergulho','sintonia']},
+  {n:'Elemental Mestiço',img:'chefes/elemental.png',alma:'luz',chefe:1,at:{F:0,H:2,R:2,A:0,P:1},pvm:10,pmm:10,drops:[],pas:['igneo','manip','furia'],hab:['membros'],dist:1},
+  {n:'Lobo Carmesim',img:'chefes/lobo_carmesim.png',alma:'poder',chefe:1,at:{F:0,H:2,R:2,A:0,P:0},pvm:10,pmm:20,drops:[],pas:['denticao'],hab:['cacada']},
+  {n:'Morcego Gigante',img:'chefes/morcego.png',alma:'voo',chefe:1,at:{F:1,H:1,R:2,A:0,P:0},pvm:10,pmm:0,mod:{FA:1},drops:[],pas:['semDesarmado','prata','voo'],hab:['emboscada','sopro']},
+  {n:'Olho de Cthulhu',img:'chefes/olho.png',alma:'estranheza',chefe:1,at:{F:0,H:1,R:2,A:0,P:2},pvm:10,pmm:0,drops:[],pas:['voo','formas'],dist:1},
   {n:'Zumbi',alma:'noite',at:{F:2,H:0,R:1,A:0,P:0},pvm:5,pmm:0,drops:[['carne_putre',1,100]],pas:['bioharzard','semDesarmado']}];
 (()=>{try{const ja=JSON.parse(localStorage.getItem('tdn-bes-pad')||'[]'),L=lerBes();let mud=0;for(const b of BES_PAD)if(!ja.includes(b.n)){if(!L.some(q=>q.n===b.n))L.push(b);ja.push(b.n);mud=1}const zb=L.find(q=>q.n==='Zumbi');if(zb&&!(zb.drops||[]).length&&!ja.includes('Zumbi:drop')){zb.drops=[['carne_putre',1,100]];ja.push('Zumbi:drop');mud=1}
   if(mud){localStorage.setItem(BES,JSON.stringify(L));localStorage.setItem('tdn-bes-pad',JSON.stringify(ja))}}catch(e){}})();

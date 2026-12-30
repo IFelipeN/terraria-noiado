@@ -422,7 +422,7 @@ textarea{width:100%;min-height:110px;resize:vertical;font-size:18px}
     <div class="row">
       <select id="invItem" aria-label="Item" style="flex:1 1 180px"></select>
       <input id="invQty" type="number" value="1" min="1" style="width:80px" aria-label="Quantidade">
-      <button id="invAdd">Adicionar</button><button id="invDel">Remover</button><button id="invEat">Consumir</button><button id="invSend" hidden title="Manda o item pro Baú da mesa, no Gerenciador">Enviar pro baú</button>
+      <button id="invAdd">Adicionar</button><button id="invDel">Remover</button><button id="invEat">Consumir</button><select id="chefeSel" hidden aria-label="Chefe na cena"></select><button id="invSend" hidden title="Manda o item pro Baú da mesa, no Gerenciador">Enviar pro baú</button>
     </div>
     <p class="muted" id="consTxt" style="margin:8px 0 0" hidden></p>
     <h3 class="sub" style="margin-top:14px">Vida útil das armas e ferramentas</h3>
@@ -964,7 +964,9 @@ const ITEMS={
  chave_ouro:{n:'Chave de ouro',m:'key',p:{o:'#6a4a08',m:'#e8b828',h:'#fff08a'}},
  mel:{n:'Mel',m:'honey',p:{o:'#6a3a08',m:'#f0a020',h:'#ffe08a',s:'#c07010'}},
  teia:{n:'Teia',m:'web',p:{o:'#d8d8e0'}},
- presa_aranha:{n:'Presa de aranha',m:'fang',p:{o:'#3a3a3a',m:'#e8e4d8',h:'#ffffff'}},  presa_lobo:{n:'Presa de lobo',m:'fang',p:{o:'#3a3020',m:'#f0e2bc',h:'#ffffff'}},  carne_putre:{n:'Carne putrefada',m:'meat',p:{o:'#2a3a14',m:'#7a8a3a',h:'#b8c46a',s:'#5a3a2a'}},  osso:{n:'Osso',m:'bone',p:{o:'#3a3228',m:'#d8ceb4',h:'#faf6e8',s:'#aaa082'}},
+ presa_aranha:{n:'Presa de aranha',m:'fang',p:{o:'#3a3a3a',m:'#e8e4d8',h:'#ffffff'}},  presa_lobo:{n:'Presa de lobo',m:'fang',p:{o:'#3a3020',m:'#f0e2bc',h:'#ffffff'}},  carne_putre:{n:'Carne putrefada',m:'meat',p:{o:'#2a3a14',m:'#7a8a3a',h:'#b8c46a',s:'#5a3a2a'}},  cetro_olho:{n:'Cetro do Olho',d:'Invoca o Olho de Cthulhu pra lutar. Regra ainda a definir pelo mestre.'},
+  cetro_teste:{n:'Cetro de teste dos chefes',d:'Item de teste: cada vez que você usa, aparece o próximo chefe ao seu lado na cena, parado e respirando. Use até voltar a ninguém.'},
+  osso:{n:'Osso',m:'bone',p:{o:'#3a3228',m:'#d8ceb4',h:'#faf6e8',s:'#aaa082'}},
  vinha:{n:'Vinha',m:'vine',p:{o:'#1a4a10',m:'#3a9a2a',h:'#8ae06a'}},
  gel:{n:'Gel',m:'gel',p:{o:'#0a2a6a',m:'#3a8af0',h:'#b0d8ff',s:'#2a60c0'}},
  palha:{n:'Palha',m:'straw',p:{o:'#5a4a10',m:'#d8b84a',h:'#f8e8a0',s:'#8a6a20'}},
@@ -1011,7 +1013,7 @@ const ALMAIMG={'Alma do poder':'poder','Alma da visão':'visao','Alma da luz':'l
 const almaIc=a=>{if(ALMAIMG[a])return 'almas/'+ALMAIMG[a]+'.png';const c=ALMACOR[a];if(!c)return '';const k='soul:'+a;return IC[k]||(IC[k]=sprite(MASK.soul,{o:c[2],m:c[0],h:c[1],s:c[2]}))};
 const almaTag=a=>`<span class="almaT" style="color:${almaCor(a)}">${almaIc(a)?`<img class="px" src="${almaIc(a)}" alt="">`:''}${esc(a)}</span>`;
 /* ícones desenhados (pasta itens/); os que não tiverem arquivo usam o desenho gerado por código */
-const ICF=new Set('afiacao,alicate,alquimia,areia,argila,banana,bar_cobre,bar_ferro,bar_ouro,bar_prata,bau_ferro,bau_item,bau_ouro,bigorna,bomba,c_coelho,c_crust,c_molusco,c_pato,c_peixeg,c_peixem,c_peixep,c_tart,c_touro,c_veado,cadeira,caldeirao,cama,cantil,cap_cobre,cap_prata,cartucho,carvao,carvao_veg,chave,chave_inglesa,chave_ouro,chave_prata,cogumelo,copos,corante,corda,costura,couro,couro_comum,dinamite,escopeta,espada_cobre,esporo,estante,extrator,fibra,filatorio,flor_fogo,flor_gelo,fogos,fogueira,folhas,forja,forja_arm,fruteira,gel,girassol,granada,la,lapide,lente,linha,maca,machado,madeira,manequim,martelo,martelo_bat,mel,melancia,mesa,mesa_dec,mesa_ref,min_cobre,min_ferro,min_ouro,min_prata,mochila,mochila_g,mochila_gref,mochila_ref,moeda_cobre,moeda_ouro,moeda_prata,moedor,molotov,palha,pedra,pedregulho,pena,pena_harpia,picareta,pincel,polvora,pratos,presa_aranha,sal,sem_banana,sem_maca,sem_melancia,serraria,silex,solidificador,tabua,talheres,tapetes,teia,tingidor,tiras,tocha,vidro,vinha'.split(','));
+const ICF=new Set('cetro_olho,cetro_teste,afiacao,alicate,alquimia,areia,argila,banana,bar_cobre,bar_ferro,bar_ouro,bar_prata,bau_ferro,bau_item,bau_ouro,bigorna,bomba,c_coelho,c_crust,c_molusco,c_pato,c_peixeg,c_peixem,c_peixep,c_tart,c_touro,c_veado,cadeira,caldeirao,cama,cantil,cap_cobre,cap_prata,cartucho,carvao,carvao_veg,chave,chave_inglesa,chave_ouro,chave_prata,cogumelo,copos,corante,corda,costura,couro,couro_comum,dinamite,escopeta,espada_cobre,esporo,estante,extrator,fibra,filatorio,flor_fogo,flor_gelo,fogos,fogueira,folhas,forja,forja_arm,fruteira,gel,girassol,granada,la,lapide,lente,linha,maca,machado,madeira,manequim,martelo,martelo_bat,mel,melancia,mesa,mesa_dec,mesa_ref,min_cobre,min_ferro,min_ouro,min_prata,mochila,mochila_g,mochila_gref,mochila_ref,moeda_cobre,moeda_ouro,moeda_prata,moedor,molotov,palha,pedra,pedregulho,pena,pena_harpia,picareta,pincel,polvora,pratos,presa_aranha,sal,sem_banana,sem_maca,sem_melancia,serraria,silex,solidificador,tabua,talheres,tapetes,teia,tingidor,tiras,tocha,vidro,vinha'.split(','));
 const icon=id=>IC[id]||(IC[id]=ICF.has(id)?'itens/'+id+'.png':ITEMS[id]?sprite(MASK[ITEMS[id].m]||MASK.lump,ITEMS[id].p):EXTRA[id]?sprite(MASK[EXTRA[id][0]],EXTRA[id][1]):'');
 
 /* ---------- regras como dados ---------- */
@@ -1463,7 +1465,8 @@ function renderInv(){
   $('inv').innerHTML=slots.join('');
   $('invItem').innerHTML=Object.entries(ITEMS).map(([id,it])=>`<option value="${id}">${esc(it.n)}</option>`).join('');
   $('invItem').value=sel;
-  $('invEat').disabled=!(ITEMS[sel]?.food||(sel==='cogumelo'&&S.status.includes('Infectado')))||!(S.inv[sel]>0)||proibido(sel);$('invEat').title=proibido(sel)?'Sua raça não come carne':'';
+  {const cs=$('chefeSel');if(cs){cs.hidden=sel!=='cetro_teste';if(sel==='cetro_teste'){cs.innerHTML='<option value="0">Nenhum chefe na cena</option>'+CHEFES_T.map((q,i)=>`<option value="${i+1}">${q[0]}</option>`).join('');cs.value=String(S.chefeT||0)}}}
+  $('invEat').hidden=sel==='cetro_teste';$('invEat').disabled=!(ITEMS[sel]?.food||sel==='cetro_teste'||(sel==='cogumelo'&&S.status.includes('Infectado')))||!(S.inv[sel]>0)||proibido(sel);$('invEat').title=proibido(sel)?'Sua raça não come carne':'';
   $('consTxt').hidden=!rfx().semCarne;$('consTxt').textContent='Sua raça não come carne.';
   renderRecipes();renderArma();
 }
@@ -1529,7 +1532,8 @@ function paintWords(root,short){const tw=document.createTreeWalker(root,NodeFilt
     while(m=WRE.exec(v)){const w=m[1],one={F:'kF',H:'kH',A:'kA',R:'kR'}[w.toUpperCase()],hit=w.length===1?one&&[0,one]:WORD.find(([re])=>new RegExp('^(?:'+re.source+')$','iu').test(w)),cls=hit;if(!cls)continue;if(['kAc','kMov','kMg','kTu','kAL'].includes(cls[1])&&w[0]!==w[0].toUpperCase())continue;if((cls[1]==='kMg'||cls[1]==='kTu')&&t.parentElement.closest('b,strong,.rt-n,.kt-n'))continue;if(['kF','kH','kA','kR'].includes(cls[1])&&w.length>1&&w[0]!==w[0].toUpperCase())continue;
       f.append(v.slice(i,m.index));const sp=document.createElement('span');sp.className=cls[1];sp.textContent=w;f.append(sp);i=m.index+w.length}
     if(i){f.append(v.slice(i));t.replaceWith(f)}}}
-function renderAll(){applyRecursos();try{renderBes()}catch(e){}if(S.pv==null)S.pv=maxPV();if(S.pm==null)S.pm=maxPM();clampAll();if(typeof renderRef==='function')renderRef();applyTextos();renderRules();if(typeof drawSt==='function')drawSt($('stSearch').value);autoStatus();renderBasics();renderRaca();renderChar();renderMeters();renderAttrs();renderChips();renderInv();renderEquip();renderProg();renderVM();renderFafd();renderPets();renderAli();renderLog();
+function renderAll(){S.inv=S.inv||{};if(!(S.inv.cetro_teste>0))S.inv.cetro_teste=1; /* provisório: todo mundo tem o cetro de teste dos chefes */
+  applyRecursos();try{renderBes()}catch(e){}if(S.pv==null)S.pv=maxPV();if(S.pm==null)S.pm=maxPM();clampAll();if(typeof renderRef==='function')renderRef();applyTextos();renderRules();if(typeof drawSt==='function')drawSt($('stSearch').value);autoStatus();renderBasics();renderRaca();renderChar();renderMeters();renderAttrs();renderChips();renderInv();renderEquip();renderProg();renderVM();renderFafd();renderPets();renderAli();renderLog();
   save()}
 const EQN={cabeca:'Elmo',corpo:'Armadura/Calça',pes:'Bota',maoD:'Mão direita',maoE:'Mão esquerda'};
 const slotTipo=k=>k.startsWith('mao')?'mao':k.startsWith('ac')?'acess':k;
@@ -1718,6 +1722,7 @@ $('rcGet').onclick=()=>{const id=$('rcItem').value;if(!ITEMS[id])return;const q=
 $('invAdd').onclick=()=>{const q=Math.max(1,parseInt($('invQty').value,10)||1);S.inv[sel]=(S.inv[sel]||0)+q;if(ITEMS[sel].arma&&S.durab[sel]==null)S.durab[sel]=ITEMS[sel].arma.vida;refresh()};
 $('invDel').onclick=()=>{const q=Math.max(1,parseInt($('invQty').value,10)||1);S.inv[sel]=Math.max(0,(S.inv[sel]||0)-q);refresh()};
 $('invEat').onclick=()=>{const f=ITEMS[sel].food;if(proibido(sel)){toast('Sua raça não come carne');return}
+  if(sel==='cetro_teste'&&S.inv[sel]>0){S.chefeT=((S.chefeT||0)+1)%(CHEFES_T.length+1);toast(S.chefeT?'Na cena: '+CHEFES_T[S.chefeT-1][0]:'Nenhum chefe na cena');save();return}
   if(!f&&sel==='cogumelo'&&S.status.includes('Infectado')&&S.inv[sel]>0){S.inv[sel]--;S.status.splice(S.status.indexOf('Infectado'),1);if(!S.status.includes('Doente'))S.status.push('Doente');toast('O cogumelo tirou a infecção. Você continua Doente até passar no teste de Resistência');refresh();return}if(!f||!(S.inv[sel]>0))return;S.inv[sel]--;S.fome=Math.min(fMax(),S.fome+f[0]);S.sede=Math.min(sMax(),S.sede+f[1]);toast(`${ITEMS[sel].n}: +${f[0]} fome${f[1]?`, +${f[1]} sede`:''}`);refresh()};
 if($('newTurn'))$('newTurn').onclick=()=>{S.esq=0;log('<span class="muted">— novo turno —</span>');refresh()};
 $('exp').onclick=async()=>{const code=btoa(unescape(encodeURIComponent(JSON.stringify({...S,log:[]}))));$('code').value=code;try{await navigator.clipboard.writeText(code);toast('Código copiado')}catch(err){$('code').select();toast('Selecione e copie o código abaixo')}};
@@ -2049,17 +2054,19 @@ function miniSpr(src,glow){let m=MINI[src];if(m)return m.ok?m:null;m=MINI[src]={
       const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').putImageData(d,0,0);return c})}
   const mk=(src,dy)=>{const c=document.createElement('canvas');c.width=W;c.height=H+1;const g=c.getContext('2d');g.drawImage(src,0,L,W,H-L,0,L,W,H-L);g.drawImage(src,0,0,W,L,0,dy,W,L);return c};
   Object.assign(m,{ok:true,W,H,gc,L,f:G.map(gi=>[mk(gi,0),mk(gi,1)])})};im.src=src;return null}
-function ativos(){const out=[];for(const [id,n] of Object.entries(S.reserva||{})){if(!(n>0))continue;const v=magL().find(x=>x.id===id),img=v?.inv?.img;if(!img)continue;for(let i=0;i<Math.min(n,3);i++)out.push({img,glow:v.inv.glow,face:v.inv.face,k:out.length})}return out}
+const CHEFES_T=[['Behemoth','chefes/behemoth.png'],['Ceifeiro Sanguinário','chefes/ceifeiro.png'],['Elemental Mestiço','chefes/elemental.png'],['Lobo Carmesim','chefes/lobo_carmesim.png'],['Morcego Gigante','chefes/morcego.png'],['Olho de Cthulhu','chefes/olho.png',1],['Olho de Cthulhu, segunda forma','chefes/olho2.png',1],['Olhinho de Cthulhu','chefes/olhinho.png',1]];
+document.addEventListener('change',e=>{if(e.target.id==='chefeSel'){S.chefeT=+e.target.value;save()}});
+function ativos(){const out=[];if(S.inv?.cetro_teste>0&&S.chefeT>0){const q=CHEFES_T[S.chefeT-1];if(q)out.push({img:q[1],face:'r',voa:q[2],k:0})}for(const [id,n] of Object.entries(S.reserva||{})){if(!(n>0))continue;const v=magL().find(x=>x.id===id),img=v?.inv?.img;if(!img)continue;for(let i=0;i<Math.min(n,3);i++)out.push({img,glow:v.inv.glow,face:v.inv.face,k:out.length})}return out}
 /* organiza por estatura: os maiores ficam colados no jogador e atrás; os menores vão pra fora e na frente.
    Todos olham pra fora (o lado em que estão). face:'r' = sprite desenhado olhando pra direita. */
 function drawMinions(g,t,cx,gy){const L=ativos().map(m=>({...m,sp:miniSpr(m.img,m.glow)})).filter(m=>m.sp);
   L.sort((a,b)=>b.sp.H-a.sp.H||a.k-b.k);
   const cw=CH?CH.W/(CH.d.res||1):33,cur={'-1':cw*.18,'1':cw*.18},pos=L.map((m,i)=>{const side=i%2?1:-1,sp=m.sp,c=cur[side]+sp.W*.36;cur[side]+=sp.W*.62;return {m,side,x:Math.round(cx+side*c-sp.W/2),i}});
   pos.forEach(({m,side,x,i})=>{const sp=m.sp,gy2=gy+chao(x+sp.W/2,cx),y=gy2-sp.H+1,flip=(side>0)!==(m.face==='r');
-  const dy=still?0:(Math.sin(t*2.6+i*1.7)>.1?1:0);
+  const dy=still||m.voa?0:(Math.sin(t*2.6+i*1.7)>.1?1:0),hv=m.voa?Math.round(-8+(still?0:Math.sin(t*1.8+i)*2)):0;
   g.globalAlpha=.22;g.fillStyle='#000';g.fillRect(Math.round(x+sp.W*.18),gy2,Math.round(sp.W*.64),1);g.globalAlpha=1;
   const pu=still?0:Math.pow(Math.max(0,Math.sin(t*1.7+i*1.3)),3),lv=sp.f.length>1?Math.round(pu*3):0,fr=sp.f[lv][dy];
-  if(flip){g.save();g.translate(x+sp.W,0);g.scale(-1,1);g.drawImage(fr,0,y);g.restore()}else g.drawImage(fr,x,y);
+  if(flip){g.save();g.translate(x+sp.W,0);g.scale(-1,1);g.drawImage(fr,0,y+hv);g.restore()}else g.drawImage(fr,x,y+hv);
   if(sp.gc&&pu>.05){const gx=flip?x+sp.W-sp.gc[0]:x+sp.gc[0],gyc=y+sp.gc[1]+(sp.gc[1]<sp.L?dy:0);g.globalCompositeOperation='lighter';glow(g,Math.round(gx),Math.round(gyc),Math.round(sp.W*.22),'170,225,255',pu*.45);g.globalCompositeOperation='source-over'}})}
 function drawChar(_,t){gC.setTransform(1,0,0,1,0,0);gC.clearRect(0,0,cvC.width,cvC.height);if(!CH)return;gC.setTransform(CHR,0,0,CHR,0,0);gC.imageSmoothingEnabled=false;const g=gC,[sx,sy]=CHAR_POS[amb]||[CHX,GROUND],cx=sx*CHS,gy=sy*CHS;
   drawAllies(g,t,cx,gy);drawMinions(g,t,cx,gy);drawPerson(g,CH,t,cx,gy,'eu',false,0)}
