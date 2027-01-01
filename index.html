@@ -2059,8 +2059,8 @@ function mqCompor(a,sx){const gob=S.raca==='Goblin',V=i=>gob&&i?mqVerde(i):i,CC=
   if(a.rosto&&MQ[a.rosto]){const ro=a.corO?mqOlho(MQ[a.rosto],a.corO):MQ[a.rosto];g.drawImage(gob?mqVerde(ro,1):ro,0,0)}
   /* orelha do goblin: por baixo da barba e do cabelo */
   if(gob&&MQ.orelha_goblin)g.drawImage(MQ.orelha_goblin,0,0);
-  if(a.barba&&MQ[a.barba]){const bb=mqTinge(MQ[a.barba],a.corB||a.corC),yb=MQ_BOCA[a.rosto];
-    /* rosto de boca grande: a barba abre em volta da boca, sem cobrir os dentes */
+  if(a.barba&&MQ[a.barba]){const bb=mqTinge(MQ[a.barba],a.corB||a.corC),yb=a.barba==='barba_rala'&&MQ_BOCA[a.rosto];
+    /* rosto de boca grande: só a barba rala abre em volta da boca, sem cobrir os dentes */
     if(yb&&MQ[a.rosto]){const bg=bb.getContext('2d'),t=document.createElement('canvas');t.width=82;t.height=130;const tg=t.getContext('2d');tg.drawImage(MQ[a.rosto],0,yb,82,130-yb,0,yb,82,130-yb);bg.globalCompositeOperation='destination-out';bg.drawImage(t,0,0);bg.globalCompositeOperation='source-over'}
     g.drawImage(bb,0,0)}
   if(a.cab&&MQ[a.cab])g.drawImage(mqTinge(MQ[a.cab],a.corC),0,0);return c}
