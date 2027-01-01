@@ -2057,8 +2057,10 @@ function mqCompor(a,sx){const gob=S.raca==='Goblin',V=i=>gob&&i?mqVerde(i):i,CC=
   /* a roupa traz o corpo inteiro do pescoço pra baixo (braços inclusive): o manequim só aparece acima dela */
   if(rp){const yc=mqTopo(rp);g.drawImage(V(MQ[CC[tc]]),0,0,82,yc,0,0,82,yc);g.drawImage(mqTinge(rp,a.corR),0,0)}else g.drawImage(V(MQ[CC[tc]]),0,0);
   if(a.rosto&&MQ[a.rosto]){const ro=a.corO?mqOlho(MQ[a.rosto],a.corO):MQ[a.rosto];g.drawImage(gob?mqVerde(ro,1):ro,0,0)}
+  /* orelha do goblin: por baixo da barba e do cabelo */
+  if(gob&&MQ.orelha_goblin)g.drawImage(MQ.orelha_goblin,0,0);
   if(a.barba&&MQ[a.barba])g.drawImage(mqTinge(MQ[a.barba],a.corB||a.corC),0,0);
-  if(a.cab&&MQ[a.cab])g.drawImage(mqTinge(MQ[a.cab],a.corC),0,0);if(gob&&MQ.orelha_goblin)g.drawImage(MQ.orelha_goblin,0,0);return c}
+  if(a.cab&&MQ[a.cab])g.drawImage(mqTinge(MQ[a.cab],a.corC),0,0);return c}
 function mqMonta(){const sx=S.sexo||'m',a=apNorm(S.ap,sx),fil=anaoFil(a,sx),key=[S.raca,sx,a.corpo,a.rosto,a.cab,a.corC,a.roupa,a.corR,a.barba,a.corO,a.corB].join('|');if(APD&&APK===key)return APD;
   const c0=mqCompor(a,sx),c=fil?mqAnao(c0,fil):c0;
   /* corta do mesmo jeito do sprite da raça (33×57, em resolução dupla) */
