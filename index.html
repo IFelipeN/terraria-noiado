@@ -2059,7 +2059,7 @@ function charObj(raca,sx){const d=SPR[raca]?.[sx];if(!d)return null;const k=raca
     Object.assign(o,{ok:true,d,W:c.width,H:c.height,D,skin:!e?null:e.skin?at(...e.skin):at(e.xs[0],e.rows[1]+1),lash:!e?null:e.lash?at(...e.lash):at(e.xs[0]+1,e.rows[0]-1),cache:new Map()});
     if(k===chKey)CH=o;drawChar(null,performance.now()/1000)};im.src=d.src;return null}
 /* ---------- manequim: personagem montado por peças (teste com a Humana) ---------- */
-const MQV='34';/* troque este número sempre que mudar algum arquivo da pasta manequim */
+const MQV='35';/* troque este número sempre que mudar algum arquivo da pasta manequim */
 const MQ={},MQP=['corpo_f','corpo_f_magro','corpo_f_forte','corpo_m','corpo_m_magro','corpo_m_forte','rosto_f1','rosto_m1','cabelo_curto','cabelo_rabo','cabelo_coque','cabelo_longo','cabelo_tras','cabelo_trancas','rosto_m2','rosto_f2','barba_longa','cabelo_volumoso','bigode_ralo_m3','bigode_ralo_f3','cabelo_longo_liso','cabelo_coroa','rosto_m4','rosto_f4','rosto_m5','rosto_f5','cabelo_repicado','cabelo_chanel','cabelo_liso_trancas','rosto_m3','rosto_f3','orelha','barba_cheia','barba_rala','bigode_escovinha','roupa_aventureiro_magro','roupa_aventureiro_medio','roupa_aventureiro_forte','roupa_aventureiro_m_magro','roupa_aventureiro_m_medio','roupa_aventureiro_m_forte'];
 const MQC={magro:'corpo_f_magro',medio:'corpo_f',forte:'corpo_f_forte'},MQCm={magro:'corpo_m_magro',medio:'corpo_m',forte:'corpo_m_forte'};let MQok=false,APD=null,APK='',mqUlt='';
 function mqCarrega(){if(MQok||MQ._ld)return;MQ._ld=1;let n=0;MQP.forEach(p=>{const i=new Image();i.onload=()=>{MQ[p]=i;if(++n===MQP.length){MQok=true;setPersonagem(true);try{apMostra()}catch(e){}}};i.src='manequim/'+p+'.png?v='+MQV})}
@@ -2095,8 +2095,9 @@ const MQPL=new Map();function mqPelos(img,hex,nk,ref,hexL){if(!hex)return img;he
   MQPL.set(k,c);return c}
 function mqAnao(c,fil){const o=document.createElement('canvas');o.width=82;o.height=130;const g=o.getContext('2d'),fs=new Set(fil);for(let y=0,k=0;y<130;y++){if(fs.has(y))continue;g.drawImage(c,0,y,82,1,0,fil.length+k,82,1);k++}return o}
 function mqTinge(img,hex){const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const g=c.getContext('2d');g.drawImage(img,0,0);const D=g.getImageData(0,0,c.width,c.height),p=D.data;
-  const col=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
-  for(let i=0;i<p.length;i+=4){if(!p[i+3]||Math.max(p[i],p[i+1],p[i+2])-Math.min(p[i],p[i+1],p[i+2])>26)continue; /* só pinta o cinza: pele e contorno ficam */const v=(p[i]+p[i+1]+p[i+2])/765,f=v<.3?v*1.1:v*1.35;for(let k=0;k<3;k++)p[i+k]=Math.min(255,col[k]*f)}g.putImageData(D,0,0);return c}
+  const col=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)),Lc=(col[0]*.3+col[1]*.59+col[2]*.11)/255,esc=Math.max(0,Math.min(1,(.24-Lc)/.24));
+  /* cor muito escura (preto): multiplicar apagaria as mechas, então soma um brilho puxado pra própria cor */
+  for(let i=0;i<p.length;i+=4){if(!p[i+3]||Math.max(p[i],p[i+1],p[i+2])-Math.min(p[i],p[i+1],p[i+2])>26)continue; /* só pinta o cinza: pele e contorno ficam */const v=(p[i]+p[i+1]+p[i+2])/765,f=v<.3?v*1.1:v*1.35,br=esc*Math.max(0,v-.2)*95;for(let k=0;k<3;k++)p[i+k]=Math.min(255,col[k]*f+br*(.75+col[k]/255))}g.putImageData(D,0,0);return c}
 const MQT=new Map();function mqTopo(img){if(MQT.has(img))return MQT.get(img);const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const g=c.getContext('2d');g.drawImage(img,0,0);const D=g.getImageData(0,0,c.width,c.height).data;let y=0;
   for(;y<c.height;y++){let a=0;for(let x=0;x<c.width;x++)if(D[(y*c.width+x)*4+3])a=1;if(a)break}MQT.set(img,y);return y}
 const MQO=new Map();
