@@ -2071,7 +2071,7 @@ function mqOlho(img,hex,nk,ref){const k=(nk||img.src)+hex;if(MQO.has(k))return M
   MQO.set(k,c);return c}
 const AP_SO={rosto_m3:'Goblin',rosto_f3:'Goblin'};const MQ_BOCA={rosto_m3:34,rosto_f3:35};/* linha onde começa a boca *//* peças só de uma raça */
 function apNorm(a,sx){a=Object.assign({},a||{});const CC=sx==='f'?MQC:MQCm;if(!CC[a.corpo])a.corpo='medio';if(a.rosto!==undefined&&AP_SO[a.rosto]&&AP_SO[a.rosto]!==S.raca)a.rosto=undefined;if(a.cab!==undefined&&AP_SO[a.cab]&&AP_SO[a.cab]!==S.raca)a.cab=undefined;
-  if(a.rosto===undefined)a.rosto=S.raca==='Goblin'?(sx==='f'?'rosto_f3':'rosto_m3'):S.raca==='Anão'?(sx==='f'?'rosto_f2':'rosto_m2'):sx==='f'?'rosto_f1':'rosto_m1';if(a.cab===undefined)a.cab='cabelo_curto';if(a.roupa===undefined)a.roupa='roupa_aventureiro';if(a.barba===undefined)a.barba='';a.corC=a.corC||(S.raca==='Elfo'?'#efe0b0':'#d8302c');a.corR=a.corR||'#4a78c8';return a}
+  if(a.rosto===undefined)a.rosto=S.raca==='Goblin'?(sx==='f'?'rosto_f3':'rosto_m3'):S.raca==='Anão'?(sx==='f'?'rosto_f2':'rosto_m2'):sx==='f'?'rosto_f1':'rosto_m1';if(a.cab===undefined)a.cab='cabelo_curto';if(a.roupa===undefined)a.roupa='roupa_aventureiro';if(a.barba===undefined)a.barba='';a.corC=a.corC||(S.raca==='Elfo'?'#efe0b0':'#d8302c');if(a.corO===undefined&&S.raca==='Goblin')a.corO='#c02828';if(a.corO===undefined&&S.raca==='Elfo')a.corO='#2f8a4a';a.corR=a.corR||'#4a78c8';return a}
 /* monta as camadas: corpo, roupa, rosto, pelos faciais e cabelo */
 function mqCompor(a,sx){const gob=S.raca==='Goblin',pt=gob?'g':S.raca==='Elfo'?'e':'',V=i=>pt&&i?mqVerde(i,0,pt):i,CC=sx==='f'?MQC:MQCm,tc=a.corpo,c=document.createElement('canvas');c.width=82;c.height=130;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
   const rp=V(a.roupa&&(MQ[a.roupa+(sx==='f'?'_':'_m_')+tc]||MQ[a.roupa]));
@@ -2085,7 +2085,7 @@ function mqCompor(a,sx){const gob=S.raca==='Goblin',pt=gob?'g':S.raca==='Elfo'?'
     if(yb&&MQ[a.rosto]){const bg=bb.getContext('2d'),t=document.createElement('canvas');t.width=82;t.height=130;const tg=t.getContext('2d');tg.drawImage(MQ[a.rosto],0,yb,82,130-yb,0,yb,82,130-yb);bg.globalCompositeOperation='destination-out';bg.drawImage(t,0,0);bg.globalCompositeOperation='source-over'}
     g.drawImage(bb,0,0);const bz=yb&&MQ['bigode_ralo_'+a.rosto.slice(-2)];if(bz)g.drawImage(mqTinge(bz,a.corB||a.corC),0,0)}
   if(a.cab&&MQ[a.cab])g.drawImage(mqTinge(MQ[a.cab],a.corC),0,0);return c}
-function mqMonta(){const sx=S.sexo||'m',a=apNorm(S.ap,sx),fil=anaoFil(a,sx),key=[S.raca,sx,a.corpo,a.rosto,a.cab,a.corC,a.roupa,a.corR,a.barba,a.corO,a.corB].join('|');if(APD&&APK===key)return APD;
+function mqMonta(){const sx=S.sexo||'m',a=apNorm(S.ap,sx),fil=anaoFil(a,sx),key=[S.raca,sx,a.corpo,a.rosto,a.cab,a.corC,a.roupa,a.corR,a.barba,a.corO,a.corB,a.corS].join('|');if(APD&&APK===key)return APD;
   const c0=mqCompor(a,sx),c=fil?mqAnao(c0,fil):c0;
   /* corta do mesmo jeito do sprite da raça (33×57, em resolução dupla) */
   const o=document.createElement('canvas');o.width=66;o.height=114;o.getContext('2d').drawImage(c,8,8,66,114,0,0,66,114);
@@ -2112,7 +2112,8 @@ function setPersonagem(forca){const sx=S.sexo||'m';
 const AP_TAB=[
   {k:'cab',t:'Cabelo',op:[['','Careca'],['cabelo_coque','Coque'],['cabelo_curto','Curto'],['cabelo_liso_trancas','Liso com tranças'],['cabelo_longo','Longo ondulado'],['cabelo_tras','Penteado pra trás'],['cabelo_rabo','Rabo de cavalo'],['cabelo_trancas','Tranças'],['cabelo_volumoso','Volumoso com franja']],cor:'corC',pal:['#1b1310','#3b2618','#6b4226','#a0652e','#d8a25a','#efe0b0','#d8302c','#e07820','#e0407a','#7a2f8a','#2f5fb8','#3c8a3c','#9a9a9a','#f4f4f4']},
   {k:'corpo',t:'Corpo',op:[['magro','Magro'],['medio','Médio'],['forte','Musculoso']]},
-  {k:'barba',t:'Pelos faciais',op:[['barba_cheia','Barba cheia'],['barba_longa','Barba longa'],['barba_rala','Barba rala'],['bigode_escovinha','Bigode escovinha'],['','Nenhum']],cor:'corB',orig:'Igual ao cabelo',pal:['#1b1310','#3b2618','#6b4226','#a0652e','#d8a25a','#efe0b0','#d8302c','#e07820','#7a2f8a','#2f5fb8','#3c8a3c','#9a9a9a','#f4f4f4']},
+  {k:'barba',t:'Pelos faciais',op:[['barba_cheia','Barba cheia'],['barba_longa','Barba longa'],['barba_rala','Barba rala'],['bigode_escovinha','Bigode escovinha'],['','Nenhum']],cor:'corB',corT:'Barba',orig:'Igual ao cabelo',pal:['#1b1310','#3b2618','#6b4226','#a0652e','#d8a25a','#efe0b0','#d8302c','#e07820','#7a2f8a','#2f5fb8','#3c8a3c','#9a9a9a','#f4f4f4'],
+    cor2:{k:'corS',t:'Sobrancelha',orig:'Igual ao cabelo',pal:['#1b1310','#3b2618','#6b4226','#a0652e','#d8a25a','#efe0b0','#d8302c','#e07820','#7a2f8a','#2f5fb8','#3c8a3c','#9a9a9a','#f4f4f4']}},
   {k:'rosto',t:'Rosto',op:[['rosto_f1','Delicado'],['rosto_f3','Maliciosa'],['rosto_m3','Malicioso'],['rosto_m1','Marrento'],['rosto_f2','Séria'],['rosto_m2','Sério'],['','Sem rosto']],cor:'corO',orig:true,corT:'Cor dos olhos',pal:['#2a1a12','#6b4226','#a06a2a','#2f6fd0','#5ab0f0','#2f8a4a','#7ac040','#808890','#c02828','#d8a020','#8a3ab0']},
   {k:'roupa',t:'Roupa',op:[['roupa_aventureiro','Aventureiro'],['','Sem roupa']],cor:'corR',pal:['#4a78c8','#2f4f9a','#7a4a2a','#4a3020','#3c7a3c','#7a8a3a','#a02828','#d8a020','#6a3a8a','#303030','#9a9a9a','#e8e0d0']}];
 let apTab='cab';
@@ -2132,15 +2133,16 @@ function apMostra(){const box=$('apBox');if(!box)return;const sx=S.sexo||'m',a=a
   pn.innerHTML=`<h4>${T.t}</h4><div class="apops"></div>`+(T.nota?`<div class="apnota">${T.nota}</div>`:'');
   const ops=pn.querySelector('.apops');T.op.filter(([v])=>!AP_SO[v]||AP_SO[v]===S.raca).forEach(([v,l])=>{const b=document.createElement('button');b.type='button';b.className='apop';b.dataset.apv=v;b.setAttribute('aria-pressed',a[T.k]===v);
     b.appendChild(apMini(apCv(Object.assign({},a,semCab,{[T.k]:v}),sx,cab),cab?56:32));const s=document.createElement('span');s.textContent=l;b.appendChild(s);ops.appendChild(b)});
-  if(T.cor){const d=document.createElement('div');d.className='apcor';d.innerHTML=`<span>${T.corT||'Cor'}:</span>`+(T.orig?`<button type="button" class="orig" data-apc="" aria-pressed="${!a[T.cor]}">${T.orig===true?'Original':T.orig}</button>`:'')+
-      T.pal.map(c=>`<button type="button" data-apc="${c}" style="background:${c}" aria-label="Cor ${c}" aria-pressed="${a[T.cor]===c}"></button>`).join('')+`<input type="color" aria-label="Outra cor" value="${a[T.cor]||'#6b4226'}">`;
-    pn.appendChild(d)}}
+  /* uma ou duas linhas de cor (a segunda é a da sobrancelha, em Pelos faciais) */
+  [T.cor&&{k:T.cor,t:T.corT||'Cor',orig:T.orig,pal:T.pal},T.cor2].filter(Boolean).forEach(C=>{const d=document.createElement('div');d.className='apcor';d.innerHTML=`<span>${C.t}:</span>`+(C.orig?`<button type="button" class="orig" data-apc="" data-apk="${C.k}" aria-pressed="${!a[C.k]}">${C.orig===true?'Original':C.orig}</button>`:'')+
+      C.pal.map(c=>`<button type="button" data-apc="${c}" data-apk="${C.k}" style="background:${c}" aria-label="Cor ${c}" aria-pressed="${a[C.k]===c}"></button>`).join('')+`<input type="color" data-apk="${C.k}" aria-label="Outra cor" value="${a[C.k]||'#6b4226'}">`;
+    pn.appendChild(d)})}
 $('apBox')?.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
   if(t.dataset.apon!==undefined){S.ap=Object.assign(S.ap||{},{on:!!t.dataset.apon});save();setPersonagem(true);apMostra();return}
   if(t.dataset.aptab){apTab=t.dataset.aptab;apMostra();$('apTabs').querySelector(`[data-aptab="${apTab}"]`)?.focus();return}
   const T=AP_TAB.find(x=>x.k===apTab);if(t.dataset.apv!==undefined){apSalva({[T.k]:t.dataset.apv});return}
-  if(t.dataset.apc!==undefined){apSalva({[T.cor]:t.dataset.apc||null})}});
-$('apBox')?.addEventListener('input',e=>{if(e.target.type!=='color')return;const T=AP_TAB.find(x=>x.k===apTab);const sx=S.sexo||'m';S.ap=Object.assign(apNorm(S.ap,sx),{[T.cor]:e.target.value});save();setPersonagem(true)});
+  if(t.dataset.apc!==undefined){apSalva({[t.dataset.apk||T.cor]:t.dataset.apc||null})}});
+$('apBox')?.addEventListener('input',e=>{if(e.target.type!=='color')return;const T=AP_TAB.find(x=>x.k===apTab);const sx=S.sexo||'m';S.ap=Object.assign(apNorm(S.ap,sx),{[e.target.dataset.apk||T.cor]:e.target.value});save();setPersonagem(true)});
 $('apBox')?.addEventListener('change',e=>{if(e.target.type==='color')apMostra()});
 const HK=8; /* quadros do cabelo ao vento */
 function hairEdges(o){const {W,H,D,d}=o,p=D.data,A=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&p[(y*W+x)*4+3]>0;
