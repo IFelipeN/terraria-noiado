@@ -511,7 +511,7 @@ const lerBes0=()=>{try{return JSON.parse(localStorage.getItem(BES)||'[]')}catch(
 const APAG='tdn-bes-apag',lerApag=()=>{try{return JSON.parse(localStorage.getItem(APAG)||'[]')}catch(e){return[]}};
 /* as criaturas do livro sempre aparecem, a não ser que o mestre apague */
 const lerBes=()=>{const L=lerBes0(),ap=lerApag();for(const q of L){const pd=BES_PAD.find(b=>b.n===q.n);if(!pd)continue;if(!('alma' in q))q.alma=pd.alma;if(!q.img&&pd.img)q.img=pd.img}for(const b of BES_PAD)if(!L.some(q=>q.n===b.n)&&!ap.includes(b.n))L.push(JSON.parse(JSON.stringify(b)));return L};
-const ALMN={estranheza:'Alma da estranheza',luz:'Alma da luz',noite:'Alma da noite',poder:'Alma do poder',visao:'Alma da visão',voo:'Alma do voo'};let AM='',RARO=false;const CVER=6; /* versão do tracker: suba a cada atualização do cmb.html */
+const ALMN={estranheza:'Alma da estranheza',luz:'Alma da luz',noite:'Alma da noite',poder:'Alma do poder',visao:'Alma da visão',voo:'Alma do voo'};let AM='',RARO=false;const CVER=7; /* versão do tracker: suba a cada atualização do cmb.html */
 const PASN={ossoGrosso:'Resistente a corte e perfuração',tourolouco:'Touro louco',vomito:'Vômito Ácido',bando:'Em bando',bioharzard:'Bioharzard',denticao:'Dentição canina',estrutura:'Estrutura Desmontada',formas:'Duas formas',furia:'Fúria da mãe natureza',igneo:'Ataque ígneo',manip:'Manipulação aquática',prata:'Fraco contra prata',semDesarmado:'Luta desarmado',voo:'Voo'};
 /* criaturas do livro: entram uma vez no bestiário do mestre (se ele apagar, não voltam) */
 const BES_PAD=[
@@ -527,10 +527,10 @@ const BES_PAD=[
   {n:'Morcego Gigante',img:'chefes/morcego.png',alma:'voo',chefe:1,at:{F:1,H:1,R:2,A:0,P:0},pvm:10,pmm:0,mod:{FA:1},drops:[],pas:['semDesarmado','prata','voo'],hab:['emboscada','sopro']},
   {n:'Olho de Cthulhu',img:'chefes/olho.png',alma:'estranheza',chefe:1,at:{F:0,H:1,R:2,A:0,P:2},pvm:10,pmm:0,drops:[],pas:['voo','formas'],dist:1},
   {n:'Zumbi',alma:'noite',at:{F:2,H:0,R:1,A:0,P:0},pvm:5,pmm:0,drops:[['carne_putre',1,100]],pas:['bioharzard','semDesarmado']},
-  {n:'Esqueleto Gigante',alma:'noite',chefe:1,at:{F:2,H:1,R:2,A:1,P:0},pvm:10,pmm:20,drops:[['osso',1,100],['osso_gigante',1,100],['espada_gigante',1,100]],pas:['ossoGrosso'],hab:['racha'],arm:[{s:'cabeca',n:'Elmo de osso',v:2,m:2},{s:'corpo',n:'Armadura de osso',v:2,m:2},{s:'pes',n:'Bota de osso',v:2,m:2}],rd:1,cj:'de osso'},
+  {n:'Esqueleto Gigante',img:'chefes/esqueleto_gigante.png',alma:'noite',chefe:1,at:{F:2,H:1,R:2,A:1,P:0},pvm:10,pmm:20,drops:[['osso',1,100],['osso_gigante',1,100],['espada_gigante',1,100]],pas:['ossoGrosso'],hab:['racha'],arm:[{s:'cabeca',n:'Elmo de osso',v:2,m:2},{s:'corpo',n:'Armadura de osso',v:2,m:2},{s:'pes',n:'Bota de osso',v:2,m:2}],rd:1,cj:'de osso'},
   {n:'Touro',img:'chefes/touro.png',alma:'poder',at:{F:2,H:1,R:2,A:0,P:0},pvm:10,pmm:0,drops:[['c_touro',1,100],['chifre_touro',1,100]],pas:[],hab:['disparada'],man:['derrubar','empurrar']},
-  {n:'Touro Louco',alma:'poder',chefe:1,at:{F:2,H:1,R:2,A:0,P:0},pvm:10,pmm:0,drops:[['c_touro',1,100],['chifre_touro',1,100]],pas:['tourolouco'],hab:['disparada'],man:['derrubar','empurrar']},
-  {n:'Zumbi Gigante',alma:'noite',chefe:1,at:{F:2,H:1,R:2,A:0,P:0},pvm:10,pmm:20,drops:[['suco_gastrico',1,100],['carne_putre',1,100],['osso',1,100]],pas:['semDesarmado','bioharzard','vomito'],man:['agarrar','empurrar','segurar']}];
+  {n:'Touro Louco',img:'chefes/touro_louco.png',alma:'poder',chefe:1,at:{F:2,H:1,R:2,A:0,P:0},pvm:10,pmm:0,drops:[['c_touro',1,100],['chifre_touro',1,100]],pas:['tourolouco'],hab:['disparada'],man:['derrubar','empurrar']},
+  {n:'Zumbi Gigante',img:'chefes/zumbi_gigante.png',alma:'noite',chefe:1,at:{F:2,H:1,R:2,A:0,P:0},pvm:10,pmm:20,drops:[['suco_gastrico',1,100],['carne_putre',1,100],['osso',1,100]],pas:['semDesarmado','bioharzard','vomito'],man:['agarrar','empurrar','segurar']}];
 (()=>{try{const ja=JSON.parse(localStorage.getItem('tdn-bes-pad')||'[]'),L=lerBes();let mud=0;for(const b of BES_PAD)if(!ja.includes(b.n)){if(!L.some(q=>q.n===b.n))L.push(b);ja.push(b.n);mud=1}const zb=L.find(q=>q.n==='Zumbi');if(zb&&!(zb.drops||[]).length&&!ja.includes('Zumbi:drop')){zb.drops=[['carne_putre',1,100]];ja.push('Zumbi:drop');mud=1}
   if(mud){localStorage.setItem(BES,JSON.stringify(L));localStorage.setItem('tdn-bes-pad',JSON.stringify(ja))}}catch(e){}})();
 const salvaBes=L=>localStorage.setItem(BES,JSON.stringify(L));
