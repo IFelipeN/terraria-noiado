@@ -127,7 +127,18 @@ label.f{display:grid;gap:4px;color:var(--dim);font-size:19px}
 .rpick{position:relative}.rpick .tsel-b{font-size:20px}.rpick .tsel-b small{font-size:16px}
 .rp-l{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:45;max-height:min(420px,60vh);overflow:auto;background:#10183f;border:3px solid var(--gold);border-radius:4px;padding:4px;box-shadow:4px 4px 0 rgba(0,0,0,.5)}
 .rp-g{font-family:"Pixelify Sans";color:var(--gold);font-size:17px;padding:6px 6px 2px}
-.apbox{display:grid;gap:8px;margin-top:8px}.apbox .f{display:flex;flex-direction:column;gap:2px}.apbox .sexo{flex-wrap:wrap}
+.apbox{display:grid;gap:8px}
+dialog.dlg.apdlg{max-width:min(1100px,calc(96vw / var(--uiz,1)));max-height:calc(94vh / var(--uiz,1));overflow:auto}.apgrid{display:grid;grid-template-columns:320px 1fr;gap:14px;align-items:start}
+@media(max-width:760px){.apgrid{grid-template-columns:1fr}}
+.apprevw{position:sticky;top:0;display:grid;gap:4px;justify-items:center;background:#0b1230;border:3px solid var(--edge);border-radius:4px;padding:8px}
+#apPrev{width:300px;max-width:100%;height:auto;image-rendering:pixelated;background:radial-gradient(#2a3a86,#141c48)}
+.escg{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:520px){.escg{grid-template-columns:1fr}}
+.escg button{display:grid;gap:4px;padding:14px;text-align:left;min-height:96px}.escg b{font-size:20px}.escg span{font-size:15px;opacity:.9}.escg button:disabled{opacity:.5}
+.apslots{margin-top:12px}.apslots summary{cursor:pointer;color:var(--gold);font-size:19px}
+.slotg{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.apsl{background:#10183f;border:3px solid var(--edge);border-radius:4px;padding:6px;display:grid;gap:4px;justify-items:center;font-size:14px;text-align:center}
+.apsl img{width:66px;height:114px;image-rendering:pixelated}.apsl .vz{width:66px;height:114px;display:grid;place-items:center;color:var(--dim);border:2px dashed #3a4a96;box-sizing:border-box}
+.apsl .bt{display:flex;gap:3px;flex-wrap:wrap;justify-content:center}.apsl .bt button{min-height:0;padding:2px 6px;font-size:13px}.apbox .f{display:flex;flex-direction:column;gap:2px}.apbox .sexo{flex-wrap:wrap}
 .apcri{background:#10183f;border:3px solid var(--edge);border-radius:4px;padding:6px;display:grid;gap:6px}
 .aptabs{display:flex;gap:4px;flex-wrap:wrap}.aptabs button{width:48px;height:48px;min-height:0;padding:2px;display:grid;place-items:center}.aptabs button[aria-selected=true]{background:#ffd75a;border-color:#fff2b0}
 .aptabs canvas,.apop canvas{image-rendering:pixelated;display:block}
@@ -293,13 +304,6 @@ textarea{width:100%;min-height:110px;resize:vertical;font-size:18px}
               <div class="rpick"><button type="button" class="tsel-b" id="rpB" aria-haspopup="listbox" aria-labelledby="rpLbl rpB"></button><div class="rp-l" id="rpL" role="listbox" hidden></div></div>
               <select id="raca" data-k="raca" hidden aria-hidden="true" tabindex="-1"></select></div>
             <div class="f" style="flex:0 0 auto"><span id="sxLbl">Sexo</span><div class="sexo" role="group" aria-labelledby="sxLbl"><button type="button" data-sexo="m" aria-pressed="false">♂ Masculino</button><button type="button" data-sexo="f" aria-pressed="false">♀ Feminino</button></div></div>
-          </div>
-          <div id="apBox" class="apbox" hidden>
-            <div class="f" id="apOnG"><span id="apOnL">Aparência</span><div class="sexo" role="group" aria-labelledby="apOnL"><button type="button" data-apon="" aria-pressed="false">Sprite da raça</button><button type="button" data-apon="1" aria-pressed="false">Montar (teste)</button></div></div>
-            <div class="apx apcri">
-              <div class="aptabs" role="tablist" aria-label="Partes do personagem" id="apTabs"></div>
-              <div class="appan" role="tabpanel" id="apPan"></div>
-            </div>
           </div>
         </div>
       </div>
@@ -728,6 +732,36 @@ textarea{width:100%;min-height:110px;resize:vertical;font-size:18px}
   <div class="sect" id="vmMagW"><label class="f">Custo em PM (texto)<input id="vmPmT" placeholder="Ex.: 2 PM por turno"></label>
     <p class="muted" style="margin:8px 0 4px">Almas que podem aprender (nenhuma marcada = todas):</p><div class="row" id="vmAl" style="gap:12px"></div></div>
   <div class="row" style="margin-top:12px"><button value="ok">Salvar</button><button type="button" id="vmDel">Apagar</button><button value="no" formnovalidate>Cancelar</button></div>
+</form></dialog>
+<dialog id="fotoEsc" class="dlg"><form method="dialog">
+  <h2>Imagem do personagem</h2>
+  <p class="muted" style="margin:0 0 12px">Você pode colocar uma foto ou desenho seu, ou montar a aparência do personagem em pixel art, peça por peça, como na criação de personagem dos jogos.</p>
+  <div class="escg">
+    <button type="button" id="escFoto"><b>📷 Colocar foto</b><span>Uma imagem do seu computador ou celular</span></button>
+    <button type="button" id="escMontar"><b>🧍 Montar aparência</b><span id="escMontarTx">Cabelo, rosto, corpo, roupa e cores</span></button>
+  </div>
+  <div class="row" style="margin-top:12px"><button type="button" id="escTirar" hidden>Tirar a foto</button><button value="no" formnovalidate>Fechar</button></div>
+</form></dialog>
+<dialog id="apDlg" class="dlg apdlg"><form method="dialog">
+  <h2>Montar aparência</h2>
+  <div class="apgrid">
+    <div class="apprevw"><canvas id="apPrev" width="300" height="420" aria-label="Prévia do personagem"></canvas><span class="muted" id="apPrevTx"></span></div>
+    <div class="apcol">
+      <div id="apBox" class="apbox">
+        <div class="f" id="apOnG"><span id="apOnL">Aparência</span><div class="sexo" role="group" aria-labelledby="apOnL"><button type="button" data-apon="" aria-pressed="false">Sprite da raça</button><button type="button" data-apon="1" aria-pressed="false">Montar (teste)</button></div></div>
+        <div class="apx apcri">
+          <div class="aptabs" role="tablist" aria-label="Partes do personagem" id="apTabs"></div>
+          <div class="appan" role="tabpanel" id="apPan"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <details class="apslots" open><summary>Aparências salvas</summary>
+    <p class="muted" style="margin:4px 0 8px">Grave essa aparência num espaço pra usar em outros personagens. Fica salvo neste navegador.</p>
+    <div class="slotg" id="apSlots"></div>
+    <div class="row" style="margin-top:10px;flex-wrap:wrap"><button type="button" id="apPng">⬇ Baixar PNG</button><button type="button" id="apCod">Copiar código</button><input id="apCodIn" placeholder="Cole o código de um amigo" aria-label="Código de aparência" style="flex:1;min-width:160px"><button type="button" id="apCodOk">Usar código</button></div>
+  </details>
+  <div class="row" style="margin-top:12px"><button value="ok">Concluir</button></div>
 </form></dialog>
 <dialog id="cropDlg" class="dlg"><form method="dialog">
   <h2>Ajustar foto</h2>
@@ -1844,7 +1878,7 @@ let resetArm=0;$('reset').onclick=()=>{if(!resetArm){resetArm=1;$('reset').textC
 /* ---------- foto de perfil com editor de corte ---------- */
 const CW=320;let crop=null,fotoOrig=null;
 const pickFoto=()=>$('fotoIn').click();
-$('stage').onclick=pickFoto;
+$('stage').onclick=()=>escAbre();
 $('petAdd').onclick=()=>{S.pets=S.pets||[];S.pets.push({tipo:$('petTipo').value,nome:$('petNome').value.trim()});$('petNome').value='';refresh();toast('Mascote adicionado')};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-petrm]');if(b){S.pets.splice(+b.dataset.petrm,1);refresh()}});
 $('cropOutra').onclick=pickFoto;
@@ -2108,6 +2142,46 @@ function setPersonagem(forca){const sx=S.sexo||'m';
   if(apAtivo()){if(!MQok){mqCarrega();if(!SPR[S.raca]?.[sx])return}else{const d=mqMonta(),k='_AP|'+sx;if(k===chKey&&APK===mqUlt&&!forca)return;chKey=k;mqUlt=APK;CH=null;gC.clearRect(0,0,cvC.width,cvC.height);
       SPR._AP={[sx]:d};delete CHO['_AP|'+sx];CH=charObj('_AP',sx);return}}
   const d=SPR[S.raca]?.[sx],k=d?S.raca+'|'+sx:'';if(k===chKey&&!forca)return;chKey=k;CH=null;gC.clearRect(0,0,cvC.width,cvC.height);if(!d)return;CH=charObj(S.raca,sx)}
+
+/* ---------- janela: foto ou aparência montada ---------- */
+function escAbre(){const ok=MQ_RACA.has(S.raca);$('escMontar').disabled=!ok;$('escMontarTx').textContent=ok?'Cabelo, rosto, corpo, roupa e cores':(S.raca?'A raça '+S.raca+' ainda não tem montador':'Escolha a raça primeiro');$('escTirar').hidden=!S.foto;$('fotoEsc').showModal()}
+$('escFoto').onclick=()=>{$('fotoEsc').close();pickFoto()};
+$('escTirar').onclick=()=>{S.foto='';renderChar();save();$('fotoEsc').close();toast('Foto tirada')};
+$('escMontar').onclick=()=>{$('fotoEsc').close();if(MQ_SPR.has(S.raca)&&!S.ap?.on){S.ap=Object.assign(S.ap||{},{on:true});save();setPersonagem(true)}if(!MQok)mqCarrega();$('apDlg').showModal();apMostra();apSlots()};
+/* prévia grande: cabelo, pelos e rosto mostram só a cabeça; corpo e roupa, o corpo todo (com um zoom suave entre um e outro) */
+let apBoxAt=null,apAnim=0;
+function apCompor(a,sx){const c=mqCompor(a,sx),f=anaoFil(a,sx);return f?mqAnao(c,f):c}
+function apPrev(){const cv=$('apPrev');if(!cv||!$('apDlg').open)return;const g=cv.getContext('2d');g.imageSmoothingEnabled=false;
+  if(!apAtivo()){g.clearRect(0,0,cv.width,cv.height);$('apPrevTx').textContent='Usando o sprite da raça. Clique em Montar pra criar uma aparência.';return}
+  if(!MQok){$('apPrevTx').textContent='Carregando as peças…';return}
+  const sx=S.sexo||'m',a=apNorm(S.ap,sx),c=apCompor(a,sx),cab=['cab','barba','rosto'].includes(apTab),baixo=!!anaoFil(a,sx);
+  $('apPrevTx').textContent=cab?'De perto: a cabeça':'O corpo inteiro';
+  const alvo=cab?[12,baixo?28:6,64,52]:[4,4,74,122],ini=apBoxAt||alvo,t0=performance.now(),id=++apAnim;
+  const pinta=b=>{g.clearRect(0,0,cv.width,cv.height);const s=Math.min(cv.width/b[2],cv.height/b[3]),w=b[2]*s,hh=b[3]*s;g.drawImage(c,b[0],b[1],b[2],b[3],(cv.width-w)/2,(cv.height-hh)/2,w,hh)};
+  const passo=now=>{if(id!==apAnim)return;const k=Math.min(1,(now-t0)/260),e=1-Math.pow(1-k,3),b=ini.map((v,i)=>v+(alvo[i]-v)*e);apBoxAt=b;pinta(b);if(k<1)requestAnimationFrame(passo)};
+  requestAnimationFrame(passo)}
+/* espaços de aparência salvos no navegador */
+const APK_SL='tdn-aparencias',AP_NSL=8;
+const apSlLe=()=>{try{const v=JSON.parse(localStorage.getItem(APK_SL)||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}};
+const apSlGrava=v=>{try{localStorage.setItem(APK_SL,JSON.stringify(v));return true}catch(e){toast('Sem espaço para salvar neste navegador');return false}};
+const apCorpoCv=(a,sx)=>{const c=apCompor(a,sx),o=document.createElement('canvas');o.width=66;o.height=114;o.getContext('2d').drawImage(c,8,8,66,114,0,0,66,114);return o};
+function apSlots(){const el=$('apSlots');if(!el)return;const L=apSlLe();let s='';
+  for(let i=0;i<AP_NSL;i++){const o=L[i];s+=o?`<div class="apsl"><img src="${o.png}" alt=""><b>${esc(o.nome||('Espaço '+(i+1)))}</b><span class="muted">${esc(o.raca||'')}${o.sexo==='f'?' ♀':' ♂'}</span><div class="bt"><button type="button" data-slc="${i}">Carregar</button><button type="button" data-slg="${i}">Gravar por cima</button><button type="button" data-sla="${i}">Apagar</button></div></div>`
+      :`<div class="apsl"><div class="vz">vazio</div><b>Espaço ${i+1}</b><div class="bt"><button type="button" data-slg="${i}">Gravar aqui</button></div></div>`}
+  el.innerHTML=s}
+function apUsa(o){if(!o||!o.ap)return;S.ap=Object.assign({},o.ap,{on:true});if(o.sexo)S.sexo=o.sexo;save();renderBasics?.();setPersonagem(true);apMostra();
+  toast(o.raca&&o.raca!==S.raca?'Aparência carregada (ela foi feita para '+o.raca+')':'Aparência carregada')}
+$('apSlots')?.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const L=apSlLe();
+  if(b.dataset.slg!=null){const i=+b.dataset.slg,sx=S.sexo||'m';if(!apAtivo()){toast('Monte a aparência primeiro');return}
+    const nome=(prompt('Nome dessa aparência:',L[i]?.nome||S.nome||'')||'').trim().slice(0,30);
+    L[i]={nome:nome||('Espaço '+(i+1)),raca:S.raca||'',sexo:sx,ap:apNorm(S.ap,sx),png:apCorpoCv(apNorm(S.ap,sx),sx).toDataURL()};if(apSlGrava(L)){apSlots();toast('Aparência gravada')}}
+  else if(b.dataset.slc!=null)apUsa(L[+b.dataset.slc]);
+  else if(b.dataset.sla!=null){if(!confirm('Apagar essa aparência salva?'))return;L[+b.dataset.sla]=null;if(apSlGrava(L))apSlots()}});
+/* código pra mandar pra um amigo, e PNG pra mostrar */
+$('apCod').onclick=async()=>{const sx=S.sexo||'m',code=btoa(unescape(encodeURIComponent(JSON.stringify({tipo:'aparencia',raca:S.raca||'',sexo:sx,ap:apNorm(S.ap,sx)}))));$('apCodIn').value=code;try{await navigator.clipboard.writeText(code);toast('Código da aparência copiado')}catch(err){$('apCodIn').select();toast('Copie o código do campo')}};
+$('apCodOk').onclick=()=>{try{const v=$('apCodIn').value.trim(),o=JSON.parse(decodeURIComponent(escape(atob(v))));if(o.tipo!=='aparencia')throw 0;apUsa(o);$('apCodIn').value=''}catch(e){toast('Código de aparência inválido')}};
+$('apPng').onclick=()=>{if(!apAtivo()||!MQok){toast('Monte a aparência primeiro');return}const sx=S.sexo||'m',c=apCorpoCv(apNorm(S.ap,sx),sx),o=document.createElement('canvas'),k=8;o.width=66*k;o.height=114*k;const g=o.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(c,0,0,o.width,o.height);
+  o.toBlob(b=>{const u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download=((S.nome||'personagem').replace(/[^\w\- ]+/g,'').trim()||'personagem')+' - aparencia.png';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)},'image/png')};
 /* ---------- criador de aparência, em abas como o do Terraria ---------- */
 const AP_TAB=[
   {k:'cab',t:'Cabelo',op:[['','Careca'],['cabelo_coque','Coque'],['cabelo_curto','Curto'],['cabelo_liso_trancas','Liso com tranças'],['cabelo_longo','Longo ondulado'],['cabelo_tras','Penteado pra trás'],['cabelo_rabo','Rabo de cavalo'],['cabelo_trancas','Tranças'],['cabelo_volumoso','Volumoso com franja']],cor:'corC',pal:['#1b1310','#3b2618','#6b4226','#a0652e','#d8a25a','#efe0b0','#d8302c','#e07820','#e0407a','#7a2f8a','#2f5fb8','#3c8a3c','#9a9a9a','#f4f4f4']},
@@ -2125,7 +2199,7 @@ function apIcone(k,a,sx){const b={corpo:a.corpo,corC:a.corC,corB:a.corB,corR:a.c
   if(k==='roupa')b.roupa=a.roupa||'roupa_aventureiro';const body=k==='corpo'||k==='roupa';return apMini(apCv(b,sx,!body),body?24:40)}
 function apMini(cv,px){cv.style.width=px+'px';cv.style.height=(px*cv.height/cv.width)+'px';return cv}
 function apSalva(ch){const sx=S.sexo||'m';S.ap=Object.assign(apNorm(S.ap,sx),ch);save();setPersonagem(true);apMostra()}
-function apMostra(){const box=$('apBox');if(!box)return;const sx=S.sexo||'m',a=apNorm(S.ap,sx);
+function apMostra(){const box=$('apBox');if(!box)return;apPrev();const sx=S.sexo||'m',a=apNorm(S.ap,sx);
   box.querySelectorAll('[data-apon]').forEach(b=>b.setAttribute('aria-pressed',(!!S.ap?.on)===!!b.dataset.apon));
   if(!apAtivo())return;if(!MQok){mqCarrega();return}
   const tb=$('apTabs');tb.innerHTML='';AP_TAB.forEach(T=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',T.k===apTab);b.title=T.t;b.setAttribute('aria-label',T.t);b.dataset.aptab=T.k;
