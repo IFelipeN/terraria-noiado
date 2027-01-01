@@ -23,7 +23,8 @@ input,select,textarea{background:#10183f;border:3px solid var(--edge);border-rad
 .bar .kPV,.bar .kPM{color:#fff}.kPV{color:#ff6b7a;text-decoration:none}.kPM{color:#7aa8ff;text-decoration:none}.kMov{color:#ffd23a}.kAc{color:#f0bc4a}.kFA{color:#b4e04a}.kHR{color:#d08cff}.kMg{color:#ff6fd8}.kAL{color:#ffe08a}.mgn{color:#ff6fd8!important}.invc{flex-basis:100%;width:100%;margin:6px 0 2px;padding:6px 8px;background:#0c1336;border:2px solid #5a3fa8;border-radius:4px}.ment{font-size:13px;border-radius:3px;padding:0 6px;margin-left:6px;border:2px solid;vertical-align:middle}.ment.rac{color:#9fe8ff;border-color:#2f7fa8;background:#0f2a3a}.ment.irr{color:#ffb0a0;border-color:#a8452f;background:#3a1410}.invc>b{font-family:'Pixelify Sans';color:#ffb060;font-weight:400}.invc small{display:block;font-size:15px;margin-top:2px}.mmeta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:4px 0 2px}.mtag{font-size:14px;color:#d9c4ff;background:#2a1f5c;border:2px solid #5a3fa8;border-radius:3px;padding:0 6px;line-height:1.4}.mcusto{font-size:15px;flex-basis:100%;margin-bottom:4px}.mcusto b{color:#9aa6d8;font-weight:400}.kTu{color:#ffa48a}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #chefeInfo{flex-basis:100%;margin-top:6px;padding:6px 8px;border:2px solid #6a4a2a;background:rgba(0,0,0,.35);font-size:13px;line-height:1.35}#chefeInfo small{opacity:.75}#chefeInfo p{margin:4px 0 0}.ciSem{color:#e8b04a;font-size:12px;margin-top:2px}.ciFala{color:#9fe0a0}
-@media(min-width:700px){.hero{height:clamp(300px,40vw,720px)}}
+/* em tela grande, a ficha inteira (abas, painéis, janelas) fica maior; a cena tem o zoom dela */
+nav,main,footer#build,dialog{zoom:var(--uiz,1)}
 </style>
 </head>
 <body>
@@ -31,8 +32,8 @@ input,select,textarea{background:#10183f;border:3px solid var(--edge);border-rad
 <style>
 .hero{position:relative;height:clamp(300px,36.6vw,600px);background:#4d9bf0;overflow:hidden}
 .hero canvas#scene,#sceneCh{position:absolute;left:0;top:0;width:100%}#sceneCh{pointer-events:none;image-rendering:pixelated}
-.hero .wrap{position:relative;max-width:1240px;margin:0 auto;padding:36px 16px 0}
-.hero h1{font-size:clamp(34px,6vw,58px);color:#fff;text-shadow:4px 4px 0 #1a2a55,-2px -2px 0 #1a2a55,2px -2px 0 #1a2a55,-2px 2px 0 #1a2a55}
+.hero .wrap{position:relative;padding:18px 24px 0}
+.hero h1{font-size:clamp(22px,2.6vw,38px);color:#fff;text-shadow:4px 4px 0 #1a2a55,-2px -2px 0 #1a2a55,2px -2px 0 #1a2a55,-2px 2px 0 #1a2a55}
 .hero p{margin:10px 0 0;font-size:24px;color:#fff;max-width:30ch;text-shadow:2px 2px 0 #1a2a55}
 nav{position:sticky;top:0;z-index:5;background:var(--ui2);border-bottom:4px solid var(--edge)}
 nav .in{max-width:1240px;margin:0 auto;padding:8px 16px;display:flex;gap:8px;overflow-x:auto}
@@ -58,8 +59,7 @@ nav a img{width:24px;height:24px}
   <canvas id="scene" class="px" aria-hidden="true"></canvas><canvas id="sceneCh" class="px" aria-hidden="true"></canvas>
   <div class="wrap">
     <div>
-      <h1>Terraria de Noiadão</h1>
-      <p>Ficha de personagem e livro de regras. Cave, sobreviva, fabrique.</p>
+      <h1>Terraria 3D&amp;T</h1>
     </div>
   </div>
 </header>
@@ -2270,6 +2270,15 @@ let BOT=118; /* linha da imagem que encosta na barra: um pouco de terra abaixo d
 function fit(){const w=heroEl.clientWidth,h=heroEl.clientHeight,s0=Math.max(w/SW,h/BOT),s=w<700?s0:Math.min(s0*1.6,Math.max(s0,h/82)),cw=SW*s,ch=SH*s;
   const st={width:cw+'px',height:ch+'px',left:(w-cw)/2+'px',top:(h-BOT*s)+'px'};Object.assign(cvS.style,st);Object.assign(cvC.style,st)}
 const heroRO=new ResizeObserver(fit);heroRO.observe(heroEl);fit();setPersonagem();
+/* zoom da ficha: até 1,5× quando a tela é larga */
+function uiZoom(){const w=document.documentElement.clientWidth,z=w<1100?1:Math.min(1.5,Math.max(1,(w-60)/1240));document.documentElement.style.setProperty('--uiz',z.toFixed(3))}
+uiZoom();addEventListener('resize',uiZoom);
+/* a ficha abre já nas abas; rodar o mouse pra cima no começo desliza até a cena, pra baixo volta pras abas */
+try{history.scrollRestoration='manual'}catch(e){}
+const irFicha=()=>scrollTo(0,heroEl.offsetHeight);irFicha();addEventListener('load',()=>{if(scrollY<heroEl.offsetHeight)irFicha()});
+addEventListener('wheel',e=>{if(e.ctrlKey||document.querySelector('dialog[open]'))return;const H=heroEl.offsetHeight,y=scrollY;
+  if(e.deltaY>0&&y<H-2){e.preventDefault();scrollTo({top:H,behavior:'smooth'})}
+  else if(e.deltaY<0&&y>0&&y<=H+2){e.preventDefault();scrollTo({top:0,behavior:'smooth'})}},{passive:false});
 if(!still){let vis=true,last=0;try{new IntersectionObserver(es=>{vis=es[0].isIntersecting}).observe(heroEl)}catch(e){}
   const semAnim=new URLSearchParams(location.search).has('bg');
   const loop=now=>{if(semAnim)return;requestAnimationFrame(loop);if(!vis||document.hidden||now-last<33){if(!vis||document.hidden)tPrev=now;return}last=now;const dt=Math.min(.05,(now-(tPrev||now))/1000);tPrev=now;if(ready===5){step(dt);frame(now)}};requestAnimationFrame(loop)}
