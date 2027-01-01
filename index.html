@@ -2022,21 +2022,34 @@ function charObj(raca,sx){const d=SPR[raca]?.[sx];if(!d)return null;const k=raca
     Object.assign(o,{ok:true,d,W:c.width,H:c.height,D,skin:!e?null:e.skin?at(...e.skin):at(e.xs[0],e.rows[1]+1),lash:!e?null:e.lash?at(...e.lash):at(e.xs[0]+1,e.rows[0]-1),cache:new Map()});
     if(k===chKey)CH=o;drawChar(null,performance.now()/1000)};im.src=d.src;return null}
 /* ---------- manequim: personagem montado por peças (teste com a Humana) ---------- */
-const MQV='18';/* troque este número sempre que mudar algum arquivo da pasta manequim */
-const MQ={},MQP=['corpo_f','corpo_f_magro','corpo_f_forte','corpo_m','corpo_m_magro','corpo_m_forte','rosto_f1','rosto_m1','cabelo_curto','cabelo_rabo','cabelo_coque','cabelo_longo','cabelo_tras','cabelo_trancas','rosto_m2','rosto_f2','barba_longa','cabelo_volumoso','bigode_ralo_m3','bigode_ralo_f3','cabelo_liso_trancas','rosto_m3','rosto_f3','orelha_goblin','barba_cheia','barba_rala','bigode_escovinha','roupa_aventureiro_magro','roupa_aventureiro_medio','roupa_aventureiro_forte','roupa_aventureiro_m_magro','roupa_aventureiro_m_medio','roupa_aventureiro_m_forte'];
+const MQV='19';/* troque este número sempre que mudar algum arquivo da pasta manequim */
+const MQ={},MQP=['corpo_f','corpo_f_magro','corpo_f_forte','corpo_m','corpo_m_magro','corpo_m_forte','rosto_f1','rosto_m1','cabelo_curto','cabelo_rabo','cabelo_coque','cabelo_longo','cabelo_tras','cabelo_trancas','rosto_m2','rosto_f2','barba_longa','cabelo_volumoso','bigode_ralo_m3','bigode_ralo_f3','cabelo_liso_trancas','rosto_m3','rosto_f3','orelha','barba_cheia','barba_rala','bigode_escovinha','roupa_aventureiro_magro','roupa_aventureiro_medio','roupa_aventureiro_forte','roupa_aventureiro_m_magro','roupa_aventureiro_m_medio','roupa_aventureiro_m_forte'];
 const MQC={magro:'corpo_f_magro',medio:'corpo_f',forte:'corpo_f_forte'},MQCm={magro:'corpo_m_magro',medio:'corpo_m',forte:'corpo_m_forte'};let MQok=false,APD=null,APK='',mqUlt='';
 function mqCarrega(){if(MQok||MQ._ld)return;MQ._ld=1;let n=0;MQP.forEach(p=>{const i=new Image();i.onload=()=>{MQ[p]=i;if(++n===MQP.length){MQok=true;setPersonagem(true);try{apMostra()}catch(e){}}};i.src='manequim/'+p+'.png?v='+MQV})}
-const MQ_RACA=new Set(['Humano','Anão','Goblin']),MQ_SPR=new Set(['Humano','Goblin']),apAtivo=()=>S.raca==='Anão'||(MQ_SPR.has(S.raca)&&!!S.ap?.on);
+const MQ_RACA=new Set(['Humano','Anão','Goblin','Elfo']),MQ_SPR=new Set(['Humano','Goblin']),apAtivo=()=>S.raca==='Anão'||S.raca==='Elfo'||(MQ_SPR.has(S.raca)&&!!S.ap?.on);
 /* anão: o mesmo manequim, sem estas fileiras (tronco e pernas); a cabeça não muda, então cabelo, barba e rosto servem pras duas raças */
 const ANAO_FIL={"m_magro":[56,57,60,61,62,63,68,69,82,83,92,93,94,95,98,99,100,101,102,103,108,109],"m_medio":[56,57,60,61,62,63,68,69,90,91,92,93,94,95,98,99,100,101,102,103,108,109],"m_forte":[56,57,62,63,68,69,72,73,90,91,94,95,96,97,100,101,102,103,104,105,108,109],"f_magro":[56,57,58,59,66,67,70,71,92,93,94,95,100,101,102,103,104,105,106,107,108,109],"f_medio":[58,59,64,65,66,67,70,71,94,95,96,97,98,99,102,103,104,105,106,107,108,109],"f_forte":[56,57,58,59,62,63,64,65,92,93,94,95,96,97,98,99,102,103,104,105,108,109]};
 const anaoFil=(a,sx)=>S.raca==='Anão'||S.raca==='Goblin'?ANAO_FIL[sx+'_'+(a.corpo||'medio')]||ANAO_FIL[sx+'_medio']:null;
 /* goblin: a pele do manequim vira verde (o cinza da roupa não muda); no rosto, só os tons de pele */
-const MQG=new Map();function mqVerde(img,soPele){const k=img;if(!soPele&&MQG.has(k))return MQG.get(k);const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const g=c.getContext('2d');g.drawImage(img,0,0);const D=g.getImageData(0,0,c.width,c.height),p=D.data;
+/* tom de pele por raça: g = goblin (verde), e = elfo (quase albino) */
+const PELE={g:[62,1.7,.75,0],e:[-6,.38,1,.07]};
+const MQG=new Map();function mqVerde(img,soPele,t='g'){const [dh,sm,vm,va]=PELE[t],kk=t+(img.src||'');if(!soPele&&MQG.has(img)&&MQG.get(img)[t])return MQG.get(img)[t];const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const g=c.getContext('2d');g.drawImage(img,0,0);const D=g.getImageData(0,0,c.width,c.height),p=D.data;
   for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;const r=p[i]/255,gg=p[i+1]/255,b=p[i+2]/255,M=Math.max(r,gg,b),m=Math.min(r,gg,b),d=M-m;if(!M||d/M<0.15)continue;let H=M===r?((gg-b)/d)%6:M===gg?(b-r)/d+2:(r-gg)/d+4;H=(H*60+360)%360;
-    if(soPele&&!(M>0.6&&(H<43||H>335)))continue;H=(H+62)%360;const S=Math.min(1,d/M*1.7),V=M*0.75,C=V*S,X=C*(1-Math.abs((H/60)%2-1)),o=V-C;const [a1,b1,c1]=H<60?[C,X,0]:H<120?[X,C,0]:H<180?[0,C,X]:H<240?[0,X,C]:H<300?[X,0,C]:[C,0,X];
+    if(soPele&&!(M>0.6&&(H<43||H>335)))continue;H=(H+dh+360)%360;const S=Math.min(1,d/M*sm),V=Math.min(1,M*vm+va),C=V*S,X=C*(1-Math.abs((H/60)%2-1)),o=V-C;const [a1,b1,c1]=H<60?[C,X,0]:H<120?[X,C,0]:H<180?[0,C,X]:H<240?[0,X,C]:H<300?[X,0,C]:[C,0,X];
     p[i]=Math.round((a1+o)*255);p[i+1]=Math.round((b1+o)*255);p[i+2]=Math.round((c1+o)*255)}
-  g.putImageData(D,0,0);if(!soPele)MQG.set(k,c);return c}
-const MQGR={};const mqVerdeR=n=>MQGR[n]||(MQGR[n]=mqVerde(MQ[n],1));
+  g.putImageData(D,0,0);if(!soPele){const o=MQG.get(img)||{};o[t]=c;MQG.set(img,o)}return c}
+const MQGR={};const mqVerdeR=(n,t='g')=>MQGR[t+n]||(MQGR[t+n]=mqVerde(MQ[n],1,t));
+/* sobrancelha e cílios pegam a cor do cabelo misturada com preto (pelo curto fica mais escuro); a escolha dos pixels é na camada original */
+const MQPL=new Map();function mqPelos(img,hex,nk,ref){if(!hex)return img;const k=nk+hex;if(MQPL.has(k))return MQPL.get(k);const W=img.width,H=img.height,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(img,0,0);const D=g.getImageData(0,0,W,H),p=D.data;
+  const r=document.createElement('canvas');r.width=W;r.height=H;const rg=r.getContext('2d');rg.drawImage(ref,0,0);const q=rg.getImageData(0,0,W,H).data;
+  const br=i=>{const m=Math.min(q[i],q[i+1],q[i+2]),M=Math.max(q[i],q[i+1],q[i+2]);return q[i+3]&&m>190&&M-m<45};let pts=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(br((y*W+x)*4))pts.push([x,y]);
+  const yw=pts.length?Math.min(...pts.map(t=>t[1])):H;pts=pts.filter(t=>t[1]<=yw+3);const xs=[...new Set(pts.map(t=>t[0]))].sort((a,b)=>a-b),gr=[];xs.forEach(x=>{const u=gr[gr.length-1];if(u&&x-u[1]<=4)u[1]=x;else gr.push([x,x])});
+  const perto=x=>gr.some(([a,b])=>x>=a-3&&x<=b+3);
+  if(yw<H){const col=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
+    for(let y=Math.max(0,yw-9);y<yw;y++)for(let x=0;x<W;x++){if(!perto(x))continue;const i=(y*W+x)*4,s=q[i]+q[i+1]+q[i+2];if(!q[i+3]||s>330||br(i))continue;if(q[i+1]>q[i]+10)continue; /* pele do goblin não */
+      const cil=y>=yw-1,mix=cil?.35:.6,f=Math.min(1.2,Math.max(.55,s/200));for(let z=0;z<3;z++)p[i+z]=Math.min(255,Math.round(col[z]*mix*f))}
+    g.putImageData(D,0,0)}
+  MQPL.set(k,c);return c}
 function mqAnao(c,fil){const o=document.createElement('canvas');o.width=82;o.height=130;const g=o.getContext('2d'),fs=new Set(fil);for(let y=0,k=0;y<130;y++){if(fs.has(y))continue;g.drawImage(c,0,y,82,1,0,fil.length+k,82,1);k++}return o}
 function mqTinge(img,hex){const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const g=c.getContext('2d');g.drawImage(img,0,0);const D=g.getImageData(0,0,c.width,c.height),p=D.data;
   const col=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
@@ -2058,15 +2071,15 @@ function mqOlho(img,hex,nk,ref){const k=(nk||img.src)+hex;if(MQO.has(k))return M
   MQO.set(k,c);return c}
 const AP_SO={rosto_m3:'Goblin',rosto_f3:'Goblin'};const MQ_BOCA={rosto_m3:34,rosto_f3:35};/* linha onde começa a boca *//* peças só de uma raça */
 function apNorm(a,sx){a=Object.assign({},a||{});const CC=sx==='f'?MQC:MQCm;if(!CC[a.corpo])a.corpo='medio';if(a.rosto!==undefined&&AP_SO[a.rosto]&&AP_SO[a.rosto]!==S.raca)a.rosto=undefined;if(a.cab!==undefined&&AP_SO[a.cab]&&AP_SO[a.cab]!==S.raca)a.cab=undefined;
-  if(a.rosto===undefined)a.rosto=S.raca==='Goblin'?(sx==='f'?'rosto_f3':'rosto_m3'):S.raca==='Anão'?(sx==='f'?'rosto_f2':'rosto_m2'):sx==='f'?'rosto_f1':'rosto_m1';if(a.cab===undefined)a.cab='cabelo_curto';if(a.roupa===undefined)a.roupa='roupa_aventureiro';if(a.barba===undefined)a.barba='';a.corC=a.corC||'#d8302c';a.corR=a.corR||'#4a78c8';return a}
+  if(a.rosto===undefined)a.rosto=S.raca==='Goblin'?(sx==='f'?'rosto_f3':'rosto_m3'):S.raca==='Anão'?(sx==='f'?'rosto_f2':'rosto_m2'):sx==='f'?'rosto_f1':'rosto_m1';if(a.cab===undefined)a.cab='cabelo_curto';if(a.roupa===undefined)a.roupa='roupa_aventureiro';if(a.barba===undefined)a.barba='';a.corC=a.corC||(S.raca==='Elfo'?'#efe0b0':'#d8302c');a.corR=a.corR||'#4a78c8';return a}
 /* monta as camadas: corpo, roupa, rosto, pelos faciais e cabelo */
-function mqCompor(a,sx){const gob=S.raca==='Goblin',V=i=>gob&&i?mqVerde(i):i,CC=sx==='f'?MQC:MQCm,tc=a.corpo,c=document.createElement('canvas');c.width=82;c.height=130;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
+function mqCompor(a,sx){const gob=S.raca==='Goblin',pt=gob?'g':S.raca==='Elfo'?'e':'',V=i=>pt&&i?mqVerde(i,0,pt):i,CC=sx==='f'?MQC:MQCm,tc=a.corpo,c=document.createElement('canvas');c.width=82;c.height=130;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
   const rp=V(a.roupa&&(MQ[a.roupa+(sx==='f'?'_':'_m_')+tc]||MQ[a.roupa]));
   /* a roupa traz o corpo inteiro do pescoço pra baixo (braços inclusive): o manequim só aparece acima dela */
   if(rp){const yc=mqTopo(rp);g.drawImage(V(MQ[CC[tc]]),0,0,82,yc,0,0,82,yc);g.drawImage(mqTinge(rp,a.corR),0,0)}else g.drawImage(V(MQ[CC[tc]]),0,0);
-  if(a.rosto&&MQ[a.rosto]){/* goblin: primeiro a pele do rosto fica verde, depois a cor do olho (senão o olho vermelho virava verde) */const rb=gob?mqVerdeR(a.rosto):MQ[a.rosto],ro=a.corO?mqOlho(rb,a.corO,(gob?'g:':'')+a.rosto,MQ[a.rosto]):rb;g.drawImage(ro,0,0)}
-  /* orelha do goblin: por baixo da barba e do cabelo */
-  if(gob&&MQ.orelha_goblin)g.drawImage(MQ.orelha_goblin,0,0);
+  if(a.rosto&&MQ[a.rosto]){/* goblin: primeiro a pele do rosto fica verde, depois a cor do olho (senão o olho vermelho virava verde) */const rb=pt?mqVerdeR(a.rosto,pt):MQ[a.rosto],ro0=a.corO?mqOlho(rb,a.corO,pt+':'+a.rosto,MQ[a.rosto]):rb,ro=mqPelos(ro0,a.corS||a.corC,pt+':'+a.rosto+':'+(a.corO||''),MQ[a.rosto]);g.drawImage(ro,0,0)}
+  /* orelha pontuda (goblin e elfo, cada um com a cor de pele dele): por baixo da barba e do cabelo */
+  if((gob||S.raca==='Elfo')&&MQ.orelha)g.drawImage(V(MQ.orelha),0,0);
   if(a.barba&&MQ[a.barba]){const bb=mqTinge(MQ[a.barba],a.corB||a.corC),yb=a.barba==='barba_rala'&&MQ_BOCA[a.rosto];
     /* rosto de boca grande: só a barba rala abre em volta da boca, sem cobrir os dentes */
     if(yb&&MQ[a.rosto]){const bg=bb.getContext('2d'),t=document.createElement('canvas');t.width=82;t.height=130;const tg=t.getContext('2d');tg.drawImage(MQ[a.rosto],0,yb,82,130-yb,0,yb,82,130-yb);bg.globalCompositeOperation='destination-out';bg.drawImage(t,0,0);bg.globalCompositeOperation='source-over'}
