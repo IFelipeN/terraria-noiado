@@ -128,7 +128,9 @@ label.f{display:grid;gap:4px;color:var(--dim);font-size:19px}
 .rp-l{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:45;max-height:min(420px,60vh);overflow:auto;background:#10183f;border:3px solid var(--gold);border-radius:4px;padding:4px;box-shadow:4px 4px 0 rgba(0,0,0,.5)}
 .rp-g{font-family:"Pixelify Sans";color:var(--gold);font-size:17px;padding:6px 6px 2px}
 .apbox{display:grid;gap:8px}
-dialog.dlg.apdlg{max-width:min(1100px,calc(96vw / var(--uiz,1)));max-height:calc(94vh / var(--uiz,1));overflow:auto}.apgrid{display:grid;grid-template-columns:320px 1fr;gap:14px;align-items:start}
+dialog.dlg.apdlg{max-width:min(1100px,calc(96vw / var(--uiz,1)))}
+/* a moldura roxa fica parada e o conteúdo rola por dentro dela, sem passar por cima da borda */
+dialog.dlg{overflow:hidden;max-height:calc(94vh / var(--uiz,1));display:none;flex-direction:column}dialog.dlg[open]{display:flex}dialog.dlg>form{overflow:auto;min-height:0;flex:1 1 auto;padding-right:6px;scrollbar-gutter:stable}dialog.dlg>form:focus,dialog.dlg>form:focus-visible{outline:none}.apgrid{display:grid;grid-template-columns:320px 1fr;gap:14px;align-items:start}
 @media(max-width:760px){.apgrid{grid-template-columns:1fr}}
 .apprevw{display:grid;gap:4px;justify-items:center;background:#0b1230;border:3px solid var(--edge);border-radius:4px;padding:8px}
 #apPrev{width:300px;max-width:100%;height:auto;image-rendering:pixelated;background:radial-gradient(#2a3a86,#141c48)}
@@ -748,6 +750,7 @@ textarea{width:100%;min-height:110px;resize:vertical;font-size:18px}
     <div class="apprevw"><canvas id="apPrev" width="300" height="420" aria-label="Prévia do personagem"></canvas><span class="muted" id="apPrevTx"></span></div>
     <div class="apcol">
       <div id="apBox" class="apbox">
+        <div class="f"><span id="apSxL">Sexo</span><div class="sexo" role="group" aria-labelledby="apSxL"><button type="button" data-sexo="m" aria-pressed="false">♂ Masculino</button><button type="button" data-sexo="f" aria-pressed="false">♀ Feminino</button></div></div>
         <div class="f" id="apOnG"><span id="apOnL">Aparência</span><div class="sexo" role="group" aria-labelledby="apOnL"><button type="button" data-apon="" aria-pressed="false">Sprite da raça</button><button type="button" data-apon="1" aria-pressed="false">Montar (teste)</button></div></div>
         <div class="apx apcri">
           <div class="aptabs" role="tablist" aria-label="Partes do personagem" id="apTabs"></div>
