@@ -747,7 +747,7 @@ textarea{width:100%;min-height:110px;resize:vertical;font-size:18px}
 <dialog id="apDlg" class="dlg apdlg"><form method="dialog">
   <h2>Montar aparência</h2>
   <div class="apgrid">
-    <div class="apprevw"><canvas id="apPrev" width="300" height="420" aria-label="Prévia do personagem"></canvas><span class="muted" id="apPrevTx"></span></div>
+    <div class="apprevw"><canvas id="apPrev" width="300" height="420" aria-label="Prévia do personagem"></canvas><span class="muted" id="apPrevTx"></span><div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px"><button type="button" id="apRnd">🎲 Aleatório</button><button type="button" id="apPad">↺ Voltar ao padrão</button></div></div>
     <div class="apcol">
       <div id="apBox" class="apbox">
         <div class="row" style="gap:12px;align-items:end;flex-wrap:wrap"><label class="f" style="flex:1 1 220px;margin:0">Raça<select id="apRaca" aria-label="Raça"></select></label><div class="f" style="margin:0"><span id="apSxL">Sexo</span><div class="sexo" role="group" aria-labelledby="apSxL"><button type="button" data-sexo="m" aria-pressed="false">♂ Masculino</button><button type="button" data-sexo="f" aria-pressed="false">♀ Feminino</button></div></div></div>
@@ -2059,7 +2059,7 @@ function charObj(raca,sx){const d=SPR[raca]?.[sx];if(!d)return null;const k=raca
     Object.assign(o,{ok:true,d,W:c.width,H:c.height,D,skin:!e?null:e.skin?at(...e.skin):at(e.xs[0],e.rows[1]+1),lash:!e?null:e.lash?at(...e.lash):at(e.xs[0]+1,e.rows[0]-1),cache:new Map()});
     if(k===chKey)CH=o;drawChar(null,performance.now()/1000)};im.src=d.src;return null}
 /* ---------- manequim: personagem montado por peças (teste com a Humana) ---------- */
-const MQV='31';/* troque este número sempre que mudar algum arquivo da pasta manequim */
+const MQV='32';/* troque este número sempre que mudar algum arquivo da pasta manequim */
 const MQ={},MQP=['corpo_f','corpo_f_magro','corpo_f_forte','corpo_m','corpo_m_magro','corpo_m_forte','rosto_f1','rosto_m1','cabelo_curto','cabelo_rabo','cabelo_coque','cabelo_longo','cabelo_tras','cabelo_trancas','rosto_m2','rosto_f2','barba_longa','cabelo_volumoso','bigode_ralo_m3','bigode_ralo_f3','cabelo_longo_liso','cabelo_coroa','rosto_m4','rosto_f4','rosto_m5','rosto_f5','cabelo_repicado','cabelo_chanel','cabelo_liso_trancas','rosto_m3','rosto_f3','orelha','barba_cheia','barba_rala','bigode_escovinha','roupa_aventureiro_magro','roupa_aventureiro_medio','roupa_aventureiro_forte','roupa_aventureiro_m_magro','roupa_aventureiro_m_medio','roupa_aventureiro_m_forte'];
 const MQC={magro:'corpo_f_magro',medio:'corpo_f',forte:'corpo_f_forte'},MQCm={magro:'corpo_m_magro',medio:'corpo_m',forte:'corpo_m_forte'};let MQok=false,APD=null,APK='',mqUlt='';
 function mqCarrega(){if(MQok||MQ._ld)return;MQ._ld=1;let n=0;MQP.forEach(p=>{const i=new Image();i.onload=()=>{MQ[p]=i;if(++n===MQP.length){MQok=true;setPersonagem(true);try{apMostra()}catch(e){}}};i.src='manequim/'+p+'.png?v='+MQV})}
@@ -2168,6 +2168,14 @@ function setPersonagem(forca){const sx=S.sexo||'m';
 function escAbre(){const ok=MQ_RACA.has(S.raca);$('escMontar').disabled=!ok;$('escMontarTx').textContent=ok?'Cabelo, rosto, corpo, roupa e cores':(S.raca?'A raça '+S.raca+' ainda não tem montador':'Escolha a raça primeiro');$('escTirar').hidden=!S.foto;$('fotoEsc').showModal()}
 $('escFoto').onclick=()=>{$('fotoEsc').close();pickFoto()};
 $('escTirar').onclick=()=>{S.foto='';renderChar();save();$('fotoEsc').close();toast('Foto tirada')};
+/* aleatório: sorteia cada peça (rosto do mesmo sexo, barba só às vezes) e as cores; padrão: volta ao que a raça usa */
+function apAplica(ap){S.ap=Object.assign({},ap,{on:true});save();renderBasics?.();setPersonagem(true);apMostra()}
+$('apRnd')&&($('apRnd').onclick=()=>{const sx=S.sexo||'m',pk=l=>l[Math.floor(Math.random()*l.length)],T=k=>AP_TAB.find(t=>t.k===k),ap={};
+  ap.cab=pk(T('cab').op.filter(o=>o[0]||Math.random()<.3))[0];ap.corpo=pk(T('corpo').op)[0];
+  ap.rosto=pk(T('rosto').op.filter(o=>o[0].startsWith('rosto_'+sx)))[0];
+  ap.barba=sx==='m'&&Math.random()<.45?pk(T('barba').op.filter(o=>o[0]))[0]:'';ap.roupa='roupa_aventureiro';
+  ap.corC=pk(T('cab').pal);ap.corO=pk(T('rosto').pal);ap.corR=pk(T('roupa').pal);apAplica(ap)});
+$('apPad')&&($('apPad').onclick=()=>apAplica({}));
 $('apRaca')&&($('apRaca').onchange=e=>{const v=e.target.value;if(!v)return;const rc=$('raca');rc.value=v;rc.dispatchEvent(new Event('input',{bubbles:true}));try{apMostra()}catch(_){}});
 $('escMontar').onclick=()=>{$('fotoEsc').close();if(MQ_SPR.has(S.raca)&&!S.ap?.on){S.ap=Object.assign(S.ap||{},{on:true});save();setPersonagem(true)}if(!MQok)mqCarrega();$('apDlg').showModal();apMostra();apSlots()};
 /* prévia grande: cabelo, pelos e rosto mostram só a cabeça; corpo e roupa, o corpo todo (com um zoom suave entre um e outro) */
