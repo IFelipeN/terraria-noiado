@@ -750,7 +750,7 @@ textarea{width:100%;min-height:110px;resize:vertical;font-size:18px}
     <div class="apprevw"><canvas id="apPrev" width="300" height="420" aria-label="Prévia do personagem"></canvas><span class="muted" id="apPrevTx"></span></div>
     <div class="apcol">
       <div id="apBox" class="apbox">
-        <div class="f"><span id="apSxL">Sexo</span><div class="sexo" role="group" aria-labelledby="apSxL"><button type="button" data-sexo="m" aria-pressed="false">♂ Masculino</button><button type="button" data-sexo="f" aria-pressed="false">♀ Feminino</button></div></div>
+        <div class="row" style="gap:12px;align-items:end;flex-wrap:wrap"><label class="f" style="flex:1 1 220px;margin:0">Raça<select id="apRaca" aria-label="Raça"></select></label><div class="f" style="margin:0"><span id="apSxL">Sexo</span><div class="sexo" role="group" aria-labelledby="apSxL"><button type="button" data-sexo="m" aria-pressed="false">♂ Masculino</button><button type="button" data-sexo="f" aria-pressed="false">♀ Feminino</button></div></div></div>
         <div class="f" id="apOnG"><span id="apOnL">Aparência</span><div class="sexo" role="group" aria-labelledby="apOnL"><button type="button" data-apon="" aria-pressed="false">Sprite da raça</button><button type="button" data-apon="1" aria-pressed="false">Montar (teste)</button></div></div>
         <div class="apx apcri">
           <div class="aptabs" role="tablist" aria-label="Partes do personagem" id="apTabs"></div>
@@ -2059,7 +2059,7 @@ function charObj(raca,sx){const d=SPR[raca]?.[sx];if(!d)return null;const k=raca
     Object.assign(o,{ok:true,d,W:c.width,H:c.height,D,skin:!e?null:e.skin?at(...e.skin):at(e.xs[0],e.rows[1]+1),lash:!e?null:e.lash?at(...e.lash):at(e.xs[0]+1,e.rows[0]-1),cache:new Map()});
     if(k===chKey)CH=o;drawChar(null,performance.now()/1000)};im.src=d.src;return null}
 /* ---------- manequim: personagem montado por peças (teste com a Humana) ---------- */
-const MQV='30';/* troque este número sempre que mudar algum arquivo da pasta manequim */
+const MQV='31';/* troque este número sempre que mudar algum arquivo da pasta manequim */
 const MQ={},MQP=['corpo_f','corpo_f_magro','corpo_f_forte','corpo_m','corpo_m_magro','corpo_m_forte','rosto_f1','rosto_m1','cabelo_curto','cabelo_rabo','cabelo_coque','cabelo_longo','cabelo_tras','cabelo_trancas','rosto_m2','rosto_f2','barba_longa','cabelo_volumoso','bigode_ralo_m3','bigode_ralo_f3','cabelo_longo_liso','cabelo_coroa','rosto_m4','rosto_f4','rosto_m5','rosto_f5','cabelo_repicado','cabelo_chanel','cabelo_liso_trancas','rosto_m3','rosto_f3','orelha','barba_cheia','barba_rala','bigode_escovinha','roupa_aventureiro_magro','roupa_aventureiro_medio','roupa_aventureiro_forte','roupa_aventureiro_m_magro','roupa_aventureiro_m_medio','roupa_aventureiro_m_forte'];
 const MQC={magro:'corpo_f_magro',medio:'corpo_f',forte:'corpo_f_forte'},MQCm={magro:'corpo_m_magro',medio:'corpo_m',forte:'corpo_m_forte'};let MQok=false,APD=null,APK='',mqUlt='';
 function mqCarrega(){if(MQok||MQ._ld)return;MQ._ld=1;let n=0;MQP.forEach(p=>{const i=new Image();i.onload=()=>{MQ[p]=i;if(++n===MQP.length){MQok=true;setPersonagem(true);try{apMostra()}catch(e){}}};i.src='manequim/'+p+'.png?v='+MQV})}
@@ -2168,6 +2168,7 @@ function setPersonagem(forca){const sx=S.sexo||'m';
 function escAbre(){const ok=MQ_RACA.has(S.raca);$('escMontar').disabled=!ok;$('escMontarTx').textContent=ok?'Cabelo, rosto, corpo, roupa e cores':(S.raca?'A raça '+S.raca+' ainda não tem montador':'Escolha a raça primeiro');$('escTirar').hidden=!S.foto;$('fotoEsc').showModal()}
 $('escFoto').onclick=()=>{$('fotoEsc').close();pickFoto()};
 $('escTirar').onclick=()=>{S.foto='';renderChar();save();$('fotoEsc').close();toast('Foto tirada')};
+$('apRaca')&&($('apRaca').onchange=e=>{const v=e.target.value;if(!v)return;const rc=$('raca');rc.value=v;rc.dispatchEvent(new Event('input',{bubbles:true}));try{apMostra()}catch(_){}});
 $('escMontar').onclick=()=>{$('fotoEsc').close();if(MQ_SPR.has(S.raca)&&!S.ap?.on){S.ap=Object.assign(S.ap||{},{on:true});save();setPersonagem(true)}if(!MQok)mqCarrega();$('apDlg').showModal();apMostra();apSlots()};
 /* prévia grande: cabelo, pelos e rosto mostram só a cabeça; corpo e roupa, o corpo todo (com um zoom suave entre um e outro) */
 let apBoxAt=null,apAnim=0;
@@ -2224,7 +2225,10 @@ function apIcone(k,a,sx){const b={corpo:a.corpo,corC:a.corC,corB:a.corB,corR:a.c
   if(k==='roupa')b.roupa=a.roupa||'roupa_aventureiro';const body=k==='corpo'||k==='roupa';return apMini(apCv(b,sx,!body),body?24:40)}
 function apMini(cv,px){cv.style.width=px+'px';cv.style.height=(px*cv.height/cv.width)+'px';return cv}
 function apSalva(ch){const sx=S.sexo||'m';S.ap=Object.assign(apNorm(S.ap,sx),ch);save();setPersonagem(true);apMostra()}
-function apMostra(){const box=$('apBox');if(!box)return;apPrev();const sx=S.sexo||'m',a=apNorm(S.ap,sx);
+/* raça dentro do Montar aparência: só as que têm montador; muda a raça da ficha de verdade */
+function apRacaOps(){const sel=$('apRaca'),rc=$('raca');if(!sel||!rc)return;const ops=[...rc.options].filter(o=>o.value&&MQ_RACA.has(o.value.split('||')[1])).map(o=>{const [al,r]=o.value.split('||');return [o.value,r+' · '+al]}).sort((x,y)=>x[1].localeCompare(y[1],'pt'));
+  const k=ops.map(o=>o[0]).join('|')+(MQ_RACA.has(S.raca)?'1':'0');if(sel.dataset.k!==k){sel.innerHTML=(MQ_RACA.has(S.raca)?'':'<option value="">Escolha a raça</option>')+ops.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join('');sel.dataset.k=k}sel.value=ops.some(o=>o[0]===rc.value)?rc.value:''}
+function apMostra(){const box=$('apBox');if(!box)return;apRacaOps();apPrev();const sx=S.sexo||'m',a=apNorm(S.ap,sx);
   box.querySelectorAll('[data-apon]').forEach(b=>b.setAttribute('aria-pressed',(!!S.ap?.on)===!!b.dataset.apon));
   if(!apAtivo())return;if(!MQok){mqCarrega();return}
   const tb=$('apTabs');tb.innerHTML='';AP_TAB.forEach(T=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',T.k===apTab);b.title=T.t;b.setAttribute('aria-label',T.t);b.dataset.aptab=T.k;
