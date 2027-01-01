@@ -2040,14 +2040,14 @@ const MQG=new Map();function mqVerde(img,soPele,t='g'){const [dh,sm,vm,va]=PELE[
   g.putImageData(D,0,0);if(!soPele){const o=MQG.get(img)||{};o[t]=c;MQG.set(img,o)}return c}
 const MQGR={};const mqVerdeR=(n,t='g')=>MQGR[t+n]||(MQGR[t+n]=mqVerde(MQ[n],1,t));
 /* sobrancelha e cílios pegam a cor do cabelo misturada com preto (pelo curto fica mais escuro); a escolha dos pixels é na camada original */
-const MQPL=new Map();function mqPelos(img,hex,nk,ref){if(!hex)return img;const k=nk+hex;if(MQPL.has(k))return MQPL.get(k);const W=img.width,H=img.height,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(img,0,0);const D=g.getImageData(0,0,W,H),p=D.data;
+const MQPL=new Map();function mqPelos(img,hex,nk,ref,hexL){if(!hex)return img;hexL=hexL||hex;const k=nk+hex+hexL;if(MQPL.has(k))return MQPL.get(k);const W=img.width,H=img.height,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(img,0,0);const D=g.getImageData(0,0,W,H),p=D.data;
   const r=document.createElement('canvas');r.width=W;r.height=H;const rg=r.getContext('2d');rg.drawImage(ref,0,0);const q=rg.getImageData(0,0,W,H).data;
   const br=i=>{const m=Math.min(q[i],q[i+1],q[i+2]),M=Math.max(q[i],q[i+1],q[i+2]);return q[i+3]&&m>190&&M-m<45};let pts=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(br((y*W+x)*4))pts.push([x,y]);
   const yw=pts.length?Math.min(...pts.map(t=>t[1])):H;pts=pts.filter(t=>t[1]<=yw+3);const xs=[...new Set(pts.map(t=>t[0]))].sort((a,b)=>a-b),gr=[];xs.forEach(x=>{const u=gr[gr.length-1];if(u&&x-u[1]<=4)u[1]=x;else gr.push([x,x])});
   const perto=x=>gr.some(([a,b])=>x>=a-3&&x<=b+3);
-  if(yw<H){const col=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
+  if(yw<H){const cS=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)),cL=[1,3,5].map(i=>parseInt(hexL.slice(i,i+2),16));
     for(let y=Math.max(0,yw-9);y<yw;y++)for(let x=0;x<W;x++){if(!perto(x))continue;const i=(y*W+x)*4,s=q[i]+q[i+1]+q[i+2];if(!q[i+3]||s>330||br(i))continue;if(q[i+1]>q[i]+10)continue; /* pele do goblin não */
-      const cil=y>=yw-1,mix=cil?.35:.6,f=Math.min(1.2,Math.max(.55,s/200));for(let z=0;z<3;z++)p[i+z]=Math.min(255,Math.round(col[z]*mix*f))}
+      const cil=y>=yw-1,col=cil?cL:cS,mix=cil?.35:.6,f=Math.min(1.2,Math.max(.55,s/200));for(let z=0;z<3;z++)p[i+z]=Math.min(255,Math.round(col[z]*mix*f))}
     g.putImageData(D,0,0)}
   MQPL.set(k,c);return c}
 function mqAnao(c,fil){const o=document.createElement('canvas');o.width=82;o.height=130;const g=o.getContext('2d'),fs=new Set(fil);for(let y=0,k=0;y<130;y++){if(fs.has(y))continue;g.drawImage(c,0,y,82,1,0,fil.length+k,82,1);k++}return o}
@@ -2077,7 +2077,7 @@ function mqCompor(a,sx){const gob=S.raca==='Goblin',pt=gob?'g':S.raca==='Elfo'?'
   const rp=V(a.roupa&&(MQ[a.roupa+(sx==='f'?'_':'_m_')+tc]||MQ[a.roupa]));
   /* a roupa traz o corpo inteiro do pescoço pra baixo (braços inclusive): o manequim só aparece acima dela */
   if(rp){const yc=mqTopo(rp);g.drawImage(V(MQ[CC[tc]]),0,0,82,yc,0,0,82,yc);g.drawImage(mqTinge(rp,a.corR),0,0)}else g.drawImage(V(MQ[CC[tc]]),0,0);
-  if(a.rosto&&MQ[a.rosto]){/* goblin: primeiro a pele do rosto fica verde, depois a cor do olho (senão o olho vermelho virava verde) */const rb=pt?mqVerdeR(a.rosto,pt):MQ[a.rosto],ro0=a.corO?mqOlho(rb,a.corO,pt+':'+a.rosto,MQ[a.rosto]):rb,ro=mqPelos(ro0,a.corS||a.corC,pt+':'+a.rosto+':'+(a.corO||''),MQ[a.rosto]);g.drawImage(ro,0,0)}
+  if(a.rosto&&MQ[a.rosto]){/* goblin: primeiro a pele do rosto fica verde, depois a cor do olho (senão o olho vermelho virava verde) */const rb=pt?mqVerdeR(a.rosto,pt):MQ[a.rosto],ro0=a.corO?mqOlho(rb,a.corO,pt+':'+a.rosto,MQ[a.rosto]):rb,ro=mqPelos(ro0,a.corS||a.corC,pt+':'+a.rosto+':'+(a.corO||''),MQ[a.rosto],a.corL||a.corS||a.corC);g.drawImage(ro,0,0)}
   /* orelha pontuda (goblin e elfo, cada um com a cor de pele dele): por baixo da barba e do cabelo */
   if((gob||S.raca==='Elfo')&&MQ.orelha)g.drawImage(V(MQ.orelha),0,0);
   if(a.barba&&MQ[a.barba]){const bb=mqTinge(MQ[a.barba],a.corB||a.corC),yb=a.barba==='barba_rala'&&MQ_BOCA[a.rosto];
@@ -2085,7 +2085,7 @@ function mqCompor(a,sx){const gob=S.raca==='Goblin',pt=gob?'g':S.raca==='Elfo'?'
     if(yb&&MQ[a.rosto]){const bg=bb.getContext('2d'),t=document.createElement('canvas');t.width=82;t.height=130;const tg=t.getContext('2d');tg.drawImage(MQ[a.rosto],0,yb,82,130-yb,0,yb,82,130-yb);bg.globalCompositeOperation='destination-out';bg.drawImage(t,0,0);bg.globalCompositeOperation='source-over'}
     g.drawImage(bb,0,0);const bz=yb&&MQ['bigode_ralo_'+a.rosto.slice(-2)];if(bz)g.drawImage(mqTinge(bz,a.corB||a.corC),0,0)}
   if(a.cab&&MQ[a.cab])g.drawImage(mqTinge(MQ[a.cab],a.corC),0,0);return c}
-function mqMonta(){const sx=S.sexo||'m',a=apNorm(S.ap,sx),fil=anaoFil(a,sx),key=[S.raca,sx,a.corpo,a.rosto,a.cab,a.corC,a.roupa,a.corR,a.barba,a.corO,a.corB,a.corS].join('|');if(APD&&APK===key)return APD;
+function mqMonta(){const sx=S.sexo||'m',a=apNorm(S.ap,sx),fil=anaoFil(a,sx),key=[S.raca,sx,a.corpo,a.rosto,a.cab,a.corC,a.roupa,a.corR,a.barba,a.corO,a.corB,a.corS,a.corL].join('|');if(APD&&APK===key)return APD;
   const c0=mqCompor(a,sx),c=fil?mqAnao(c0,fil):c0;
   /* corta do mesmo jeito do sprite da raça (33×57, em resolução dupla) */
   const o=document.createElement('canvas');o.width=66;o.height=114;o.getContext('2d').drawImage(c,8,8,66,114,0,0,66,114);
@@ -2113,7 +2113,8 @@ const AP_TAB=[
   {k:'cab',t:'Cabelo',op:[['','Careca'],['cabelo_coque','Coque'],['cabelo_curto','Curto'],['cabelo_liso_trancas','Liso com tranças'],['cabelo_longo','Longo ondulado'],['cabelo_tras','Penteado pra trás'],['cabelo_rabo','Rabo de cavalo'],['cabelo_trancas','Tranças'],['cabelo_volumoso','Volumoso com franja']],cor:'corC',pal:['#1b1310','#3b2618','#6b4226','#a0652e','#d8a25a','#efe0b0','#d8302c','#e07820','#e0407a','#7a2f8a','#2f5fb8','#3c8a3c','#9a9a9a','#f4f4f4']},
   {k:'corpo',t:'Corpo',op:[['magro','Magro'],['medio','Médio'],['forte','Musculoso']]},
   {k:'barba',t:'Pelos faciais',op:[['barba_cheia','Barba cheia'],['barba_longa','Barba longa'],['barba_rala','Barba rala'],['bigode_escovinha','Bigode escovinha'],['','Nenhum']],cor:'corB',corT:'Barba',orig:'Igual ao cabelo',pal:['#1b1310','#3b2618','#6b4226','#a0652e','#d8a25a','#efe0b0','#d8302c','#e07820','#7a2f8a','#2f5fb8','#3c8a3c','#9a9a9a','#f4f4f4'],
-    cor2:{k:'corS',t:'Sobrancelha',orig:'Igual ao cabelo',pal:['#1b1310','#3b2618','#6b4226','#a0652e','#d8a25a','#efe0b0','#d8302c','#e07820','#7a2f8a','#2f5fb8','#3c8a3c','#9a9a9a','#f4f4f4']}},
+    cor2:{k:'corS',t:'Sobrancelha',orig:'Igual ao cabelo',pal:['#1b1310','#3b2618','#6b4226','#a0652e','#d8a25a','#efe0b0','#d8302c','#e07820','#7a2f8a','#2f5fb8','#3c8a3c','#9a9a9a','#f4f4f4']},
+    cor3:{k:'corL',t:'Cílios',orig:'Igual à sobrancelha',pal:['#1b1310','#3b2618','#6b4226','#a0652e','#d8a25a','#efe0b0','#d8302c','#e07820','#7a2f8a','#2f5fb8','#3c8a3c','#9a9a9a','#f4f4f4']}},
   {k:'rosto',t:'Rosto',op:[['rosto_f1','Delicado'],['rosto_f3','Maliciosa'],['rosto_m3','Malicioso'],['rosto_m1','Marrento'],['rosto_f2','Séria'],['rosto_m2','Sério'],['','Sem rosto']],cor:'corO',orig:true,corT:'Cor dos olhos',pal:['#2a1a12','#6b4226','#a06a2a','#2f6fd0','#5ab0f0','#2f8a4a','#7ac040','#808890','#c02828','#d8a020','#8a3ab0']},
   {k:'roupa',t:'Roupa',op:[['roupa_aventureiro','Aventureiro'],['','Sem roupa']],cor:'corR',pal:['#4a78c8','#2f4f9a','#7a4a2a','#4a3020','#3c7a3c','#7a8a3a','#a02828','#d8a020','#6a3a8a','#303030','#9a9a9a','#e8e0d0']}];
 let apTab='cab';
@@ -2134,7 +2135,7 @@ function apMostra(){const box=$('apBox');if(!box)return;const sx=S.sexo||'m',a=a
   const ops=pn.querySelector('.apops');T.op.filter(([v])=>!AP_SO[v]||AP_SO[v]===S.raca).forEach(([v,l])=>{const b=document.createElement('button');b.type='button';b.className='apop';b.dataset.apv=v;b.setAttribute('aria-pressed',a[T.k]===v);
     b.appendChild(apMini(apCv(Object.assign({},a,semCab,{[T.k]:v}),sx,cab),cab?56:32));const s=document.createElement('span');s.textContent=l;b.appendChild(s);ops.appendChild(b)});
   /* uma ou duas linhas de cor (a segunda é a da sobrancelha, em Pelos faciais) */
-  [T.cor&&{k:T.cor,t:T.corT||'Cor',orig:T.orig,pal:T.pal},T.cor2].filter(Boolean).forEach(C=>{const d=document.createElement('div');d.className='apcor';d.innerHTML=`<span>${C.t}:</span>`+(C.orig?`<button type="button" class="orig" data-apc="" data-apk="${C.k}" aria-pressed="${!a[C.k]}">${C.orig===true?'Original':C.orig}</button>`:'')+
+  [T.cor&&{k:T.cor,t:T.corT||'Cor',orig:T.orig,pal:T.pal},T.cor2,T.cor3].filter(Boolean).forEach(C=>{const d=document.createElement('div');d.className='apcor';d.innerHTML=`<span>${C.t}:</span>`+(C.orig?`<button type="button" class="orig" data-apc="" data-apk="${C.k}" aria-pressed="${!a[C.k]}">${C.orig===true?'Original':C.orig}</button>`:'')+
       C.pal.map(c=>`<button type="button" data-apc="${c}" data-apk="${C.k}" style="background:${c}" aria-label="Cor ${c}" aria-pressed="${a[C.k]===c}"></button>`).join('')+`<input type="color" data-apk="${C.k}" aria-label="Outra cor" value="${a[C.k]||'#6b4226'}">`;
     pn.appendChild(d)})}
 $('apBox')?.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
