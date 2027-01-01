@@ -2021,8 +2021,8 @@ function charObj(raca,sx){const d=SPR[raca]?.[sx];if(!d)return null;const k=raca
     Object.assign(o,{ok:true,d,W:c.width,H:c.height,D,skin:!e?null:e.skin?at(...e.skin):at(e.xs[0],e.rows[1]+1),lash:!e?null:e.lash?at(...e.lash):at(e.xs[0]+1,e.rows[0]-1),cache:new Map()});
     if(k===chKey)CH=o;drawChar(null,performance.now()/1000)};im.src=d.src;return null}
 /* ---------- manequim: personagem montado por peças (teste com a Humana) ---------- */
-const MQV='16';/* troque este número sempre que mudar algum arquivo da pasta manequim */
-const MQ={},MQP=['corpo_f','corpo_f_magro','corpo_f_forte','corpo_m','corpo_m_magro','corpo_m_forte','rosto_f1','rosto_m1','cabelo_curto','cabelo_rabo','cabelo_coque','cabelo_longo','cabelo_tras','cabelo_trancas','rosto_m2','rosto_f2','barba_longa','cabelo_volumoso','cabelo_liso_trancas','rosto_m3','rosto_f3','orelha_goblin','barba_cheia','barba_rala','bigode_escovinha','roupa_aventureiro_magro','roupa_aventureiro_medio','roupa_aventureiro_forte','roupa_aventureiro_m_magro','roupa_aventureiro_m_medio','roupa_aventureiro_m_forte'];
+const MQV='17';/* troque este número sempre que mudar algum arquivo da pasta manequim */
+const MQ={},MQP=['corpo_f','corpo_f_magro','corpo_f_forte','corpo_m','corpo_m_magro','corpo_m_forte','rosto_f1','rosto_m1','cabelo_curto','cabelo_rabo','cabelo_coque','cabelo_longo','cabelo_tras','cabelo_trancas','rosto_m2','rosto_f2','barba_longa','cabelo_volumoso','bigode_ralo_m3','bigode_ralo_f3','cabelo_liso_trancas','rosto_m3','rosto_f3','orelha_goblin','barba_cheia','barba_rala','bigode_escovinha','roupa_aventureiro_magro','roupa_aventureiro_medio','roupa_aventureiro_forte','roupa_aventureiro_m_magro','roupa_aventureiro_m_medio','roupa_aventureiro_m_forte'];
 const MQC={magro:'corpo_f_magro',medio:'corpo_f',forte:'corpo_f_forte'},MQCm={magro:'corpo_m_magro',medio:'corpo_m',forte:'corpo_m_forte'};let MQok=false,APD=null,APK='',mqUlt='';
 function mqCarrega(){if(MQok||MQ._ld)return;MQ._ld=1;let n=0;MQP.forEach(p=>{const i=new Image();i.onload=()=>{MQ[p]=i;if(++n===MQP.length){MQok=true;setPersonagem(true);try{apMostra()}catch(e){}}};i.src='manequim/'+p+'.png?v='+MQV})}
 const MQ_RACA=new Set(['Humano','Anão','Goblin']),MQ_SPR=new Set(['Humano','Goblin']),apAtivo=()=>S.raca==='Anão'||(MQ_SPR.has(S.raca)&&!!S.ap?.on);
@@ -2062,7 +2062,7 @@ function mqCompor(a,sx){const gob=S.raca==='Goblin',V=i=>gob&&i?mqVerde(i):i,CC=
   if(a.barba&&MQ[a.barba]){const bb=mqTinge(MQ[a.barba],a.corB||a.corC),yb=a.barba==='barba_rala'&&MQ_BOCA[a.rosto];
     /* rosto de boca grande: só a barba rala abre em volta da boca, sem cobrir os dentes */
     if(yb&&MQ[a.rosto]){const bg=bb.getContext('2d'),t=document.createElement('canvas');t.width=82;t.height=130;const tg=t.getContext('2d');tg.drawImage(MQ[a.rosto],0,yb,82,130-yb,0,yb,82,130-yb);bg.globalCompositeOperation='destination-out';bg.drawImage(t,0,0);bg.globalCompositeOperation='source-over'}
-    g.drawImage(bb,0,0)}
+    g.drawImage(bb,0,0);const bz=yb&&MQ['bigode_ralo_'+a.rosto.slice(-2)];if(bz)g.drawImage(mqTinge(bz,a.corB||a.corC),0,0)}
   if(a.cab&&MQ[a.cab])g.drawImage(mqTinge(MQ[a.cab],a.corC),0,0);return c}
 function mqMonta(){const sx=S.sexo||'m',a=apNorm(S.ap,sx),fil=anaoFil(a,sx),key=[S.raca,sx,a.corpo,a.rosto,a.cab,a.corC,a.roupa,a.corR,a.barba,a.corO,a.corB].join('|');if(APD&&APK===key)return APD;
   const c0=mqCompor(a,sx),c=fil?mqAnao(c0,fil):c0;
