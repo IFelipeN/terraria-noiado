@@ -2048,7 +2048,7 @@ function mqOlho(img,hex){const k=img.src+hex;if(MQO.has(k))return MQO.get(k);con
   if(pts.length){const col=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)),y0=Math.min(...pts.map(q=>q[1]))-3,y1=Math.max(...pts.map(q=>q[1]))+1,x0=Math.min(...pts.map(q=>q[0]))-2,x1=Math.max(...pts.map(q=>q[0]))+2;
     for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=(y*W+x)*4,s=p[i]+p[i+1]+p[i+2];if(!p[i+3]||s<180||s>360)continue;const f=Math.min(1.25,s/250);for(let q=0;q<3;q++)p[i+q]=Math.min(255,col[q]*f)}g.putImageData(D,0,0)}
   MQO.set(k,c);return c}
-const AP_SO={rosto_m3:'Goblin',rosto_f3:'Goblin'};/* peças só de uma raça */
+const AP_SO={rosto_m3:'Goblin',rosto_f3:'Goblin'};const MQ_BOCA={rosto_m3:34,rosto_f3:35};/* linha onde começa a boca *//* peças só de uma raça */
 function apNorm(a,sx){a=Object.assign({},a||{});const CC=sx==='f'?MQC:MQCm;if(!CC[a.corpo])a.corpo='medio';if(a.rosto!==undefined&&AP_SO[a.rosto]&&AP_SO[a.rosto]!==S.raca)a.rosto=undefined;if(a.cab!==undefined&&AP_SO[a.cab]&&AP_SO[a.cab]!==S.raca)a.cab=undefined;
   if(a.rosto===undefined)a.rosto=S.raca==='Goblin'?(sx==='f'?'rosto_f3':'rosto_m3'):S.raca==='Anão'?(sx==='f'?'rosto_f2':'rosto_m2'):sx==='f'?'rosto_f1':'rosto_m1';if(a.cab===undefined)a.cab='cabelo_curto';if(a.roupa===undefined)a.roupa='roupa_aventureiro';if(a.barba===undefined)a.barba='';a.corC=a.corC||'#d8302c';a.corR=a.corR||'#4a78c8';return a}
 /* monta as camadas: corpo, roupa, rosto, pelos faciais e cabelo */
@@ -2059,7 +2059,10 @@ function mqCompor(a,sx){const gob=S.raca==='Goblin',V=i=>gob&&i?mqVerde(i):i,CC=
   if(a.rosto&&MQ[a.rosto]){const ro=a.corO?mqOlho(MQ[a.rosto],a.corO):MQ[a.rosto];g.drawImage(gob?mqVerde(ro,1):ro,0,0)}
   /* orelha do goblin: por baixo da barba e do cabelo */
   if(gob&&MQ.orelha_goblin)g.drawImage(MQ.orelha_goblin,0,0);
-  if(a.barba&&MQ[a.barba])g.drawImage(mqTinge(MQ[a.barba],a.corB||a.corC),0,0);
+  if(a.barba&&MQ[a.barba]){const bb=mqTinge(MQ[a.barba],a.corB||a.corC),yb=MQ_BOCA[a.rosto];
+    /* rosto de boca grande: a barba abre em volta da boca, sem cobrir os dentes */
+    if(yb&&MQ[a.rosto]){const bg=bb.getContext('2d'),t=document.createElement('canvas');t.width=82;t.height=130;const tg=t.getContext('2d');tg.drawImage(MQ[a.rosto],0,yb,82,130-yb,0,yb,82,130-yb);bg.globalCompositeOperation='destination-out';bg.drawImage(t,0,0);bg.globalCompositeOperation='source-over'}
+    g.drawImage(bb,0,0)}
   if(a.cab&&MQ[a.cab])g.drawImage(mqTinge(MQ[a.cab],a.corC),0,0);return c}
 function mqMonta(){const sx=S.sexo||'m',a=apNorm(S.ap,sx),fil=anaoFil(a,sx),key=[S.raca,sx,a.corpo,a.rosto,a.cab,a.corC,a.roupa,a.corR,a.barba,a.corO,a.corB].join('|');if(APD&&APK===key)return APD;
   const c0=mqCompor(a,sx),c=fil?mqAnao(c0,fil):c0;
