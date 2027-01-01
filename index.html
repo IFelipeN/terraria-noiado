@@ -2021,8 +2021,8 @@ function charObj(raca,sx){const d=SPR[raca]?.[sx];if(!d)return null;const k=raca
     Object.assign(o,{ok:true,d,W:c.width,H:c.height,D,skin:!e?null:e.skin?at(...e.skin):at(e.xs[0],e.rows[1]+1),lash:!e?null:e.lash?at(...e.lash):at(e.xs[0]+1,e.rows[0]-1),cache:new Map()});
     if(k===chKey)CH=o;drawChar(null,performance.now()/1000)};im.src=d.src;return null}
 /* ---------- manequim: personagem montado por peças (teste com a Humana) ---------- */
-const MQV='11';/* troque este número sempre que mudar algum arquivo da pasta manequim */
-const MQ={},MQP=['corpo_f','corpo_f_magro','corpo_f_forte','corpo_m','corpo_m_magro','corpo_m_forte','rosto_f1','rosto_m1','cabelo_curto','cabelo_rabo','cabelo_coque','barba_cheia','barba_rala','bigode_escovinha','roupa_aventureiro_magro','roupa_aventureiro_medio','roupa_aventureiro_forte','roupa_aventureiro_m_magro','roupa_aventureiro_m_medio','roupa_aventureiro_m_forte'];
+const MQV='12';/* troque este número sempre que mudar algum arquivo da pasta manequim */
+const MQ={},MQP=['corpo_f','corpo_f_magro','corpo_f_forte','corpo_m','corpo_m_magro','corpo_m_forte','rosto_f1','rosto_m1','cabelo_curto','cabelo_rabo','cabelo_coque','cabelo_longo','barba_cheia','barba_rala','bigode_escovinha','roupa_aventureiro_magro','roupa_aventureiro_medio','roupa_aventureiro_forte','roupa_aventureiro_m_magro','roupa_aventureiro_m_medio','roupa_aventureiro_m_forte'];
 const MQC={magro:'corpo_f_magro',medio:'corpo_f',forte:'corpo_f_forte'},MQCm={magro:'corpo_m_magro',medio:'corpo_m',forte:'corpo_m_forte'};let MQok=false,APD=null,APK='',mqUlt='';
 function mqCarrega(){if(MQok||MQ._ld)return;MQ._ld=1;let n=0;MQP.forEach(p=>{const i=new Image();i.onload=()=>{MQ[p]=i;if(++n===MQP.length){MQok=true;setPersonagem(true);try{apMostra()}catch(e){}}};i.src='manequim/'+p+'.png?v='+MQV})}
 const apAtivo=()=>S.raca==='Humano'&&S.ap?.on;
@@ -2069,7 +2069,7 @@ function setPersonagem(forca){const sx=S.sexo||'m';
   const d=SPR[S.raca]?.[sx],k=d?S.raca+'|'+sx:'';if(k===chKey&&!forca)return;chKey=k;CH=null;gC.clearRect(0,0,cvC.width,cvC.height);if(!d)return;CH=charObj(S.raca,sx)}
 /* ---------- criador de aparência, em abas como o do Terraria ---------- */
 const AP_TAB=[
-  {k:'cab',t:'Cabelo',op:[['','Careca'],['cabelo_coque','Coque'],['cabelo_curto','Curto'],['cabelo_rabo','Rabo de cavalo']],cor:'corC',pal:['#1b1310','#3b2618','#6b4226','#a0652e','#d8a25a','#efe0b0','#d8302c','#e07820','#7a2f8a','#2f5fb8','#3c8a3c','#9a9a9a','#f4f4f4']},
+  {k:'cab',t:'Cabelo',op:[['','Careca'],['cabelo_coque','Coque'],['cabelo_curto','Curto'],['cabelo_longo','Longo ondulado'],['cabelo_rabo','Rabo de cavalo']],cor:'corC',pal:['#1b1310','#3b2618','#6b4226','#a0652e','#d8a25a','#efe0b0','#d8302c','#e07820','#e0407a','#7a2f8a','#2f5fb8','#3c8a3c','#9a9a9a','#f4f4f4']},
   {k:'corpo',t:'Corpo',op:[['magro','Magro'],['medio','Médio'],['forte','Musculoso']]},
   {k:'barba',t:'Pelos faciais',op:[['barba_cheia','Barba cheia'],['barba_rala','Barba rala'],['bigode_escovinha','Bigode escovinha'],['','Nenhum']],cor:'corB',orig:'Igual ao cabelo',pal:['#1b1310','#3b2618','#6b4226','#a0652e','#d8a25a','#efe0b0','#d8302c','#e07820','#7a2f8a','#2f5fb8','#3c8a3c','#9a9a9a','#f4f4f4']},
   {k:'rosto',t:'Rosto',op:[['rosto_f1','Delicado'],['rosto_m1','Marrento'],['','Sem rosto']],cor:'corO',orig:true,corT:'Cor dos olhos',pal:['#2a1a12','#6b4226','#a06a2a','#2f6fd0','#5ab0f0','#2f8a4a','#7ac040','#808890','#c02828','#d8a020','#8a3ab0']},
