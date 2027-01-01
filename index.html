@@ -2021,7 +2021,7 @@ function charObj(raca,sx){const d=SPR[raca]?.[sx];if(!d)return null;const k=raca
     Object.assign(o,{ok:true,d,W:c.width,H:c.height,D,skin:!e?null:e.skin?at(...e.skin):at(e.xs[0],e.rows[1]+1),lash:!e?null:e.lash?at(...e.lash):at(e.xs[0]+1,e.rows[0]-1),cache:new Map()});
     if(k===chKey)CH=o;drawChar(null,performance.now()/1000)};im.src=d.src;return null}
 /* ---------- manequim: personagem montado por peças (teste com a Humana) ---------- */
-const MQV='15';/* troque este número sempre que mudar algum arquivo da pasta manequim */
+const MQV='16';/* troque este número sempre que mudar algum arquivo da pasta manequim */
 const MQ={},MQP=['corpo_f','corpo_f_magro','corpo_f_forte','corpo_m','corpo_m_magro','corpo_m_forte','rosto_f1','rosto_m1','cabelo_curto','cabelo_rabo','cabelo_coque','cabelo_longo','cabelo_tras','cabelo_trancas','rosto_m2','rosto_f2','barba_longa','cabelo_volumoso','cabelo_liso_trancas','rosto_m3','rosto_f3','orelha_goblin','barba_cheia','barba_rala','bigode_escovinha','roupa_aventureiro_magro','roupa_aventureiro_medio','roupa_aventureiro_forte','roupa_aventureiro_m_magro','roupa_aventureiro_m_medio','roupa_aventureiro_m_forte'];
 const MQC={magro:'corpo_f_magro',medio:'corpo_f',forte:'corpo_f_forte'},MQCm={magro:'corpo_m_magro',medio:'corpo_m',forte:'corpo_m_forte'};let MQok=false,APD=null,APK='',mqUlt='';
 function mqCarrega(){if(MQok||MQ._ld)return;MQ._ld=1;let n=0;MQP.forEach(p=>{const i=new Image();i.onload=()=>{MQ[p]=i;if(++n===MQP.length){MQok=true;setPersonagem(true);try{apMostra()}catch(e){}}};i.src='manequim/'+p+'.png?v='+MQV})}
@@ -2070,6 +2070,8 @@ function mqMonta(){const sx=S.sexo||'m',a=apNorm(S.ap,sx),fil=anaoFil(a,sx),key=
   if(a.rosto&&MQ[a.rosto]){const t=document.createElement('canvas');t.width=82;t.height=130;const tg=t.getContext('2d');tg.drawImage(MQ[a.rosto],0,0);const D=tg.getImageData(8,8,66,114).data;
     /* acha o branco dos olhos e pega só a área de cada olho */
     const br=(x,y)=>{const i=(y*66+x)*4,m=Math.min(D[i],D[i+1],D[i+2]),M=Math.max(D[i],D[i+1],D[i+2]);return D[i+3]&&m>190&&M-m<45};const pts=[];for(let y=0;y<50;y++)for(let x=0;x<66;x++)if(br(x,y))pts.push([x,y]);
+    /* só o branco mais de cima (os olhos): dente também é branco */
+    if(pts.length){const y0p=Math.min(...pts.map(q=>q[1]));for(let i=pts.length-1;i>=0;i--)if(pts[i][1]>y0p+3)pts.splice(i,1)}
     if(pts.length){const ys=pts.map(q=>q[1]),y0=Math.min(...ys)-2,y1=Math.max(...ys)+1,xs=[...new Set(pts.map(q=>q[0]))].sort((a,b)=>a-b),gr=[];xs.forEach(x=>{const g=gr[gr.length-1];if(g&&x-g[1]<=4)g[1]=x;else gr.push([x,x])});
       const dentro=x=>gr.some(([a,b])=>x>=a-3&&x<=b+3),ym=Math.round((y0+y1)/2)+1,naLinha=x=>gr.some(([a,b])=>x>=a-2&&x<=b+2);let H=null;if(a.cab&&MQ[a.cab]){const t2=document.createElement('canvas');t2.width=82;t2.height=130;const g2=t2.getContext('2d');g2.drawImage(MQ[a.cab],0,0);H=g2.getImageData(8,8,66,114).data}
       for(let y=y0;y<=y1;y++)for(let x=0;x<66;x++){const i=(y*66+x)*4;if(H&&H[i+3])continue; /* cabelo por cima do olho: não mexe */
