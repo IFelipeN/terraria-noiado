@@ -23,6 +23,7 @@ input,select,textarea{background:#10183f;border:3px solid var(--edge);border-rad
 .bar .kPV,.bar .kPM{color:#fff}.kPV{color:#ff6b7a;text-decoration:none}.kPM{color:#7aa8ff;text-decoration:none}.kMov{color:#ffd23a}.kAc{color:#f0bc4a}.kFA{color:#b4e04a}.kHR{color:#d08cff}.kMg{color:#ff6fd8}.kAL{color:#ffe08a}.mgn{color:#ff6fd8!important}.invc{flex-basis:100%;width:100%;margin:6px 0 2px;padding:6px 8px;background:#0c1336;border:2px solid #5a3fa8;border-radius:4px}.ment{font-size:13px;border-radius:3px;padding:0 6px;margin-left:6px;border:2px solid;vertical-align:middle}.ment.rac{color:#9fe8ff;border-color:#2f7fa8;background:#0f2a3a}.ment.irr{color:#ffb0a0;border-color:#a8452f;background:#3a1410}.invc>b{font-family:'Pixelify Sans';color:#ffb060;font-weight:400}.invc small{display:block;font-size:15px;margin-top:2px}.mmeta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:4px 0 2px}.mtag{font-size:14px;color:#d9c4ff;background:#2a1f5c;border:2px solid #5a3fa8;border-radius:3px;padding:0 6px;line-height:1.4}.mcusto{font-size:15px;flex-basis:100%;margin-bottom:4px}.mcusto b{color:#9aa6d8;font-weight:400}.kTu{color:#ffa48a}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #chefeInfo{flex-basis:100%;margin-top:6px;padding:6px 8px;border:2px solid #6a4a2a;background:rgba(0,0,0,.35);font-size:13px;line-height:1.35}#chefeInfo small{opacity:.75}#chefeInfo p{margin:4px 0 0}.ciSem{color:#e8b04a;font-size:12px;margin-top:2px}.ciFala{color:#9fe0a0}
+@media(min-width:700px){.hero{height:clamp(300px,40vw,720px)}}
 </style>
 </head>
 <body>
@@ -2265,7 +2266,8 @@ function frame(now){
   if(fade<1){g.globalAlpha=1-fade;g.fillStyle='#0a0618';g.fillRect(0,0,SW,SH);g.globalAlpha=1}
 }
 let BOT=118; /* linha da imagem que encosta na barra: um pouco de terra abaixo da grama */
-function fit(){const w=heroEl.clientWidth,h=heroEl.clientHeight,s=Math.max(w/SW,h/BOT),cw=SW*s,ch=SH*s;
+/* câmera mais perto: até 1,6× o tamanho que só cobre a tela, sem cortar a cabeça dos personagens (82 pixels da cena acima do chão de baixo) */
+function fit(){const w=heroEl.clientWidth,h=heroEl.clientHeight,s0=Math.max(w/SW,h/BOT),s=w<700?s0:Math.min(s0*1.6,Math.max(s0,h/82)),cw=SW*s,ch=SH*s;
   const st={width:cw+'px',height:ch+'px',left:(w-cw)/2+'px',top:(h-BOT*s)+'px'};Object.assign(cvS.style,st);Object.assign(cvC.style,st)}
 const heroRO=new ResizeObserver(fit);heroRO.observe(heroEl);fit();setPersonagem();
 if(!still){let vis=true,last=0;try{new IntersectionObserver(es=>{vis=es[0].isIntersecting}).observe(heroEl)}catch(e){}
