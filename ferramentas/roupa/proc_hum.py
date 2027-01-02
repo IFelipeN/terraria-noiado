@@ -87,4 +87,10 @@ def proc(zoom,corpo,out,K=6,topo=36,quadril=70,ya=90,fonte=None):
   Image.fromarray(L).save(out);acabamento(out)
   L=np.asarray(Image.open(out).convert('RGBA')).copy();la=L[...,3]>0;rgb=L[...,:3].astype(int);sat=rgb.max(2)-rgb.min(2)
   gz=la&(sat<=26)&(rgb.sum(2)>200);L[gz&(_viz(gz)==0)&~cm]=0
+  # buraquinhos dentro da roupa (pele/contorno aparecendo em pontinho) -> vizinho
+  for it in range(2):
+    la=L[...,3]>0;bur=~la&cm&(_viz(la)>=6);bur[:topo]=False
+    for y,x in zip(*np.where(bur)):
+      vz=[L[yy,xx] for yy in range(y-1,y+2) for xx in range(x-1,x+2) if (yy,xx)!=(y,x) and 0<=yy<130 and 0<=xx<82 and L[yy,xx,3]>0]
+      L[y,x]=sorted(vz,key=lambda v:int(v[:3].sum()))[len(vz)//2]
   Image.fromarray(L).save(out)
