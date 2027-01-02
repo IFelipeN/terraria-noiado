@@ -65,3 +65,18 @@ Formato: data | problema | causa | solução (arquivo/função)
 - Conversão (gem/corpo_novo.py): amostra o centro de cada bloco 6x6 do zoom do __moda, troca pela cor mais próxima da paleta do corpo original (assim a troca de cor de pele continua funcionando), linha do corpo = linha do zoom + 8.
 - Problema: a boca do molde vazou no queixo. Solução: restaurar do original as linhas 0–45 (cabeça+pescoço, que já são iguais às do homem).
 - Problema: 4 px a mais na axila da magra. Solução: zerar tudo que era transparente no corpo original (silhueta idêntica, nenhuma roupa vaza). Conferir com checa.py (deu 0).
+
+## Problema: arquivo recém-enviado ao Drive fica sem miniatura (ícone genérico) por vários minutos e o Gemini não abre
+- Solução: não usar o Drive para arquivo novo. Colar via JS: base64 do sprite NATIVO pequeno (82x122, paleta de 32 cores, ~2,5 KB — curto o bastante para não corromper ao digitar), desenhar num canvas 1024 magenta com imageSmoothingEnabled=false (8x em 184,16 ou 6x lado a lado), canvas.toBlob → File → DataTransfer → ClipboardEvent('paste'). Base64 de 10 KB digitado corrompe (atob falha).
+
+## Técnica lado a lado (pedida pelo Felipe) — funcionou
+- Uma imagem só: homem vestido à esquerda (x=10, y=164, 6x) e a mulher nua à direita (x=522, y=164, 6x). Pedir "dress the woman on the right in EXACTLY the same outfit as the man on the left… do not change the man".
+- Resultado sai alinhado (bbox igual ao de entrada). Captura: __moda(im,522,164,82,116,6,6).
+
+## Pegadinha: fivela/detalhe cor de pele na roupa
+- O jogo recolore pixels da paleta de pele dentro da roupa para a cor da raça → a fivela bege ficaria verde num orc. Solução: pedir ao Gemini "buckle cool grey silver metal… no beige/skin on the clothes" e conferir SEMPRE com pele verde.
+
+## Aventureira humana final (lado a lado) — processamento
+- pad.py → proc_hum.proc(zoom,corpo,out,ya=36) (ya=36 desliga o ajuste de braço, o Gemini já entrega alinhado) → calca(out,corpo,72).
+- Problema: braços/pescoço sumiram no teste. Causa: a cópia local do index estava sem a regra avf (corpo aparece até a linha 93 na aventureira feminina). Solução: testar SEMPRE com o index do git (terraria-noiado), não com cópia local velha.
+- A fivela prateada é cinza → pega a cor da roupa junto com o tecido (comportamento normal do tingimento).
