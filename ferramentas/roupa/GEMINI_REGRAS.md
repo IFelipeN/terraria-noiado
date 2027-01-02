@@ -90,3 +90,11 @@ Formato: data | problema | causa | solução (arquivo/função)
 - Causa: não era o corpo; a borda da blusa dava um "degrau" pra fora (cobria o começo do braço) na altura do peito. Nas outras versões a borda desce reta e sobra 1 px de pele do braço.
 - Como achar: comparar por linha a distância entre a borda da blusa e a borda do corpo nas 3 versões; sobrepor a área da blusa em azul translúcido sobre o corpo nu.
 - Solução: tirar só os pixels do degrau (confirmados pelo Felipe) — o braço do corpo aparece por baixo.
+
+## REGRA DO FELIPE: orientação
+- "Direita" e "esquerda" = lado da TELA (de quem olha), nunca o lado do personagem. Errei isso duas vezes (axila e cintura da aventureira forte).
+
+## Seio da musculosa encurtado na blusa
+- Causa (achada pelo Felipe): no corpo forte a sombra do seio direito se mistura com a sombra do braço; o Gemini não sabe onde o seio termina e desenha ele menor.
+- Solução: no prompt lado a lado, avisar isso e pedir "the right one a mirror of the left one, same width, same height, shadow line under each breast at the same height and length". Se vier fraco, pedir na mesma conversa "make both breasts clearly visible… symmetrical".
+- Depois só corrigir os pixels que o Felipe confirmar (aqui: 2 buracos cor de pele na borda da blusa perto do antebraço, lado direito da tela).
