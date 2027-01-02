@@ -20,7 +20,7 @@ def volta(S,pal):
   # S: pixels ciano (N,3); pal: paleta da pele do corpo (M,3)
   l=S[:,1:].mean(1)/K;lp=lum(pal.astype(float))
   return pal[np.abs(l[:,None]-lp[None,:]).argmin(1)]
-def proc(cap,corpo,out,topo=40,clarear=False,fivela=False):
+def proc(cap,corpo,out,topo=40,clarear=False,fivela=False,alvo=181):
   # cap: recorte 492x696 da captura (coluna 0 = coluna 0 do corpo, linha 0 = linha 8 do corpo), blocos 6x6
   Z=np.asarray(Image.open(cap).convert('RGB')).astype(int);S=Z[3::6,3::6][:116,:82]
   B=np.asarray(Image.open(corpo).convert('RGBA')).astype(int);pal=np.unique(B[B[...,3]>0][:,:3],axis=0)
@@ -38,6 +38,9 @@ def proc(cap,corpo,out,topo=40,clarear=False,fivela=False):
   ok=~fundo;ok[:topo-8]=False
   A[ok,:3]=S[ok];A[ok,3]=255
   sk=ok&e_ciano(S)
+  # queixo/pescoço logo abaixo do rosto: o Flow às vezes pinta com pele normal (não ciano) -> também é pele
+  qx=np.zeros_like(ok);qx[topo-8:topo-8+6]=True
+  sk|=ok&qx&(r>g+25)&(r>b+40)
   A[sk,:3]=volta(S[sk],pal);A[sk,3]=254
   # pontinho solto (ruído do Flow) no meio do pano cinza: vira a cor mediana dos vizinhos
   rgb=A[...,:3].astype(int);sat=rgb.max(-1)-rgb.min(-1);ve=A[...,3]==255
@@ -85,7 +88,7 @@ def proc(cap,corpo,out,topo=40,clarear=False,fivela=False):
   if clarear:
     # cinza da roupa: escala pra o tom claro do pano (75%) ficar em 181, como no aventureiro que já estava bom
     rgb=A[...,:3].astype(float);la=A[...,3]==255;sat=rgb.max(-1)-rgb.min(-1);gz=la&(sat<=26)&(rgb.mean(-1)>40)
-    k=181/np.percentile(rgb.mean(-1)[gz],75)
+    k=alvo/np.percentile(rgb.mean(-1)[gz],75)
     for c in range(3):A[...,c][gz]=np.clip(rgb[...,c][gz]*k,0,255).astype(np.uint8)
   Image.fromarray(L).save(out);return int(ok.sum()),int(sk.sum())
 def ciano_mascara(src,dst,esq,dir,queixo=40):

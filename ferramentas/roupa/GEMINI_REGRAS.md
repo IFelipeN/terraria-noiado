@@ -154,3 +154,6 @@ Formato: data | problema | causa | solução (arquivo/função)
 - Conferir bbox da captura contra a referência (±1 px). Se o Flow esticar a perna e não corrigir em 2-3 tentativas, propor tirar linhas repetidas da calça (mostrar em amarelo e perguntar). Pedir pro Flow corrigir na própria imagem dele piorou (esticou mais).
 - Fivela virou acessório separado (manequim/fivela_aventureiro_p{f,m}_{magro,medio,forte}.png), desenhada por cima da roupa e sempre prata (não pega cor da roupa nem da raça). A roupa por baixo continua com a fivela cinza. Recorte: diferença entre proc(fivela=True) e proc(fivela=False).
 - Todo arquivo da lista MQP tem que existir: se um faltar, o carregamento nunca termina e o manequim some.
+- Trapos pequeno (jan/2027): referência ciano feita por máscara (ciano_mascara): pele = corpo humano sem roupa por cima (ou alfa 254) e corpo pequeno inteiro, abaixo do queixo. Não usar o filtro de cor avermelhada aqui: o couro marrom viraria ciano.
+- Queixo/pescoço: o Flow pinta as 6 linhas logo abaixo do rosto com pele normal (não ciano). proc() trata tom de pele nessa faixa como pele (alfa 254).
+- Tom do pano (alvo do 75%): aventureiro 181; Trapos mulher 171, homem 136 (igual ao Trapos dos corpos normais).
