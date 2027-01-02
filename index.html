@@ -2148,8 +2148,8 @@ function mqCompor(a,sx){const gob=S.raca==='Goblin',pt=gob?'g':S.raca==='Elfo'?'
     /* rosto de boca grande: só a barba rala abre em volta da boca, sem cobrir os dentes */
     if(yb&&MQ[a.rosto]){const bg=bb.getContext('2d'),t=document.createElement('canvas');t.width=82;t.height=130;const tg=t.getContext('2d');tg.drawImage(MQ[a.rosto],0,yb,82,130-yb,0,yb,82,130-yb);bg.globalCompositeOperation='destination-out';bg.drawImage(t,0,0);bg.globalCompositeOperation='source-over'}
     g.drawImage(bb,0,0);const bz=yb&&MQ['bigode_ralo_'+a.rosto.slice(-2)];if(bz)g.drawImage(mqTinge(bz,a.corB||a.corC),0,0)}
-  /* presas do orc ficam por cima da barba (menos na barba cheia e na longa, que cobrem a boca) */
-  if(a.barba&&a.barba!=='barba_cheia'&&a.barba!=='barba_longa'&&(a.rosto==='rosto_m6'||a.rosto==='rosto_f6')&&MQ['presas_'+a.rosto.slice(-2)])g.drawImage(MQ['presas_'+a.rosto.slice(-2)],0,0);
+  /* presas do orc ficam por cima da barba (menos na barba longa, que cobre a boca) */
+  if(a.barba&&a.barba!=='barba_longa'&&(a.rosto==='rosto_m6'||a.rosto==='rosto_f6')&&MQ['presas_'+a.rosto.slice(-2)])g.drawImage(MQ['presas_'+a.rosto.slice(-2)],0,0);
   if(a.cab&&MQ[a.cab])g.drawImage(mqTinge(MQ[a.cab],a.corC),0,0);
   /* orelha pontuda (goblin e elfo, cada um com a cor de pele dele): sai da lateral da cabeça, na altura da orelha humana, por cima do cabelo (o cabelo é desenhado no molde humano, completo por baixo dela) */
   if((gob||S.raca==='Elfo'||S.raca==='Elfo negro'||S.raca==='Orc')&&MQ.orelha)g.drawImage(V(MQ.orelha),0,0);return c}
