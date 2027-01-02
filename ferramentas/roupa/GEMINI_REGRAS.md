@@ -22,3 +22,19 @@ Cada crédito gasto errado faz falta. Seguir exatamente isto.
 - Buraco da saia/faixa onde aparece contorno ou pele do corpo -> preencher com marrom/vizinho (senão aparece listra verde na pele verde).
 - Manchas coloridas dentro do pano -> cinza; contorno vinho/magenta -> marrom escuro.
 - Testar SEMPRE: pele verde + pano cinza, pele rosa + pano vermelho, e checa.py = 0.
+
+## Registro de problemas -> solução (acrescentar SEMPRE que aparecer um novo)
+Formato: data | problema | causa | solução (arquivo/função)
+
+- 2027-01-02 | Túnica da orc forte com manchas marrons que não tingiam ("suja de barro") | pixels coloridos dentro do pano cinza | acabamento.py: pixel com saturação >26 cercado de cinza vira cinza
+- 2027-01-02 | Contorno magenta/avermelhado em volta da orc média | sobra do fundo magenta | acabamento.py: vinho/rosado -> marrom escuro; pele avermelhada solta -> vizinho
+- 2027-01-02 | Saia dos humanos "comida" e pedaços flutuando | tom escuro da saia ~ contorno da perna, era tratado como pele; corte por distância do corpo; erosão das pontas | processa_pele.py: pele só se clara (soma>=330) ou quase igual ao corpo (<=18); proc_hum.py: limite 14 px abaixo do quadril; pedaço < 25 px some
+- 2027-01-02 | Listras verdes na saia com pele verde | buraco da saia mostrava o contorno da perna (pega cor da pele) | buraco entre pedaços de saia em cima de contorno do corpo -> marrom escuro da própria saia
+- 2027-01-02 | Pontinhos de pele verde na faixa da cintura | buraquinho dentro da roupa | proc_hum.py: transparente dentro do corpo com >=6 vizinhos de roupa -> cor do vizinho (abaixo do topo)
+- 2027-01-02 | Gemini redesenhando o corpo (pixel pequeno / chibi / 864x1152) | molde novo SEM rosto + prompt "blank head" | usar molde antigo COM rosto + prompt curto "keep everything else exactly the same"
+- 2027-01-02 | Versão feminina ruim quando completada na mão | invenção minha | pedir ao Gemini: personagem da referência -> versão mulher (desenho normal), depois vestir o molde feminino com ela
+
+## Fluxo de conferência automática (fazer sem o usuário pedir)
+1. Renderizar os 3 corpos + pele verde/pano cinza + pele rosa/pano vermelho, ampliado.
+2. Procurar: pixel de cor errada dentro do pano, buraco mostrando pele/contorno, pedaço solto, contorno magenta, pele humana sobrando (checa.py = 0).
+3. Corrigir com script, registrar aqui o problema novo e a solução, e só então mandar pro GitHub.
