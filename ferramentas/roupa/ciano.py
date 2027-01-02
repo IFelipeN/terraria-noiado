@@ -48,7 +48,7 @@ def proc(cap,corpo,out,topo=40,clarear=False,fivela=False,alvo=181):
   escuro=ok&((e_ciano(S)&(g<80))|((g>r+20)&(b>r+15)&((r+g+b)/3<90)))
   borda=ndimage.binary_dilation(~ok,structure=np.ones((3,3)))
   ct=escuro&borda
-  A[ct,:3]=[22,22,24];A[ct,3]=255
+  if False:A[ct,:3]=[22,22,24];A[ct,3]=255  # desligado: o Felipe não gostou do contorno preto
   # pontinho solto (ruído do Flow) no meio do pano cinza: vira a cor mediana dos vizinhos
   rgb=A[...,:3].astype(int);sat=rgb.max(-1)-rgb.min(-1);ve=A[...,3]==255
   cinza=ve&(sat<=26)
