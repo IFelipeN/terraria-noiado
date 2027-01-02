@@ -22,3 +22,4 @@
 12. Prompt feminino: descrever os detalhes exatos (escada de tiras douradas, luva e bota MARROM ESCURO com flor-de-lis, faixa azul-petróleo na calça); se vier diferente, pedir correção na mesma conversa.
 13. Roupa que mostra pele (ex.: Trapos do clã): usar processa_pele.py — pixel que o Gemini deixou igual ao corpo (pele) vira transparente e o corpo da raça aparece; ilhas só são apagadas se < 8 px (punhos/faixas soltas são roupa).
 14. Cinza "bege" (saturação 13-55) vira cinza puro, senão a parte não tinge com a cor escolhida.
+15. Depois do processa_pele rodar acabamento.py: manchas marrons/coloridas dentro do pano (ficam "sujas de barro" quando troca a cor) viram cinza; contorno vinho/magenta vira marrom escuro; pontinho de pele avermelhada solto some. Testar SEMPRE com pele verde-clara + roupa verde e pele rosa + roupa vermelha.
