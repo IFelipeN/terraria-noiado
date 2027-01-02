@@ -305,7 +305,7 @@ textarea{width:100%;min-height:110px;resize:vertical;font-size:18px}
             <div class="f" style="flex:1 1 220px"><span id="rpLbl">Alma e raça</span>
               <div class="rpick"><button type="button" class="tsel-b" id="rpB" aria-haspopup="listbox" aria-labelledby="rpLbl rpB"></button><div class="rp-l" id="rpL" role="listbox" hidden></div></div>
               <select id="raca" data-k="raca" hidden aria-hidden="true" tabindex="-1"></select></div>
-            <div class="f" style="flex:0 0 auto"><span id="sxLbl">Sexo</span><div class="sexo" role="group" aria-labelledby="sxLbl"><button type="button" data-sexo="m" aria-pressed="false">♂ Masculino</button><button type="button" data-sexo="f" aria-pressed="false">♀ Feminino</button></div></div>
+            <div class="f" style="flex:0 0 auto"><span id="sxLbl">Sexo</span><div class="sexo" role="group" aria-labelledby="sxLbl"><button type="button" data-sexo="m" aria-pressed="false">♂ Masculino</button><button type="button" data-sexo="f" aria-pressed="false">♀ Feminino</button></div><span id="idLbl">Idade</span><div class="sexo" role="group" aria-labelledby="idLbl"><button type="button" data-crianca="" aria-pressed="true">Adulto</button><button type="button" data-crianca="1" aria-pressed="false">Criança</button></div></div>
           </div>
         </div>
       </div>
@@ -750,7 +750,7 @@ textarea{width:100%;min-height:110px;resize:vertical;font-size:18px}
     <div class="apprevw"><canvas id="apPrev" width="300" height="420" aria-label="Prévia do personagem"></canvas><span class="muted" id="apPrevTx"></span><div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px"><button type="button" id="apRnd">🎲 Aleatório</button><button type="button" id="apPad">↺ Voltar ao padrão</button></div></div>
     <div class="apcol">
       <div id="apBox" class="apbox">
-        <div class="row" style="gap:12px;align-items:end;flex-wrap:wrap"><label class="f" style="flex:1 1 220px;margin:0">Raça<select id="apRaca" aria-label="Raça"></select></label><div class="f" style="margin:0"><span id="apSxL">Sexo</span><div class="sexo" role="group" aria-labelledby="apSxL"><button type="button" data-sexo="m" aria-pressed="false">♂ Masculino</button><button type="button" data-sexo="f" aria-pressed="false">♀ Feminino</button></div></div></div>
+        <div class="row" style="gap:12px;align-items:end;flex-wrap:wrap"><label class="f" style="flex:1 1 220px;margin:0">Raça<select id="apRaca" aria-label="Raça"></select></label><div class="f" style="margin:0"><span id="apSxL">Sexo</span><div class="sexo" role="group" aria-labelledby="apSxL"><button type="button" data-sexo="m" aria-pressed="false">♂ Masculino</button><button type="button" data-sexo="f" aria-pressed="false">♀ Feminino</button></div><span id="apIdL">Idade</span><div class="sexo" role="group" aria-labelledby="apIdL"><button type="button" data-crianca="" aria-pressed="true">Adulto</button><button type="button" data-crianca="1" aria-pressed="false">Criança</button></div></div></div>
         <div class="f" id="apOnG"><span id="apOnL">Aparência</span><div class="sexo" role="group" aria-labelledby="apOnL"><button type="button" data-apon="" aria-pressed="false">Sprite da raça</button><button type="button" data-apon="1" aria-pressed="false">Montar (teste)</button></div></div>
         <div class="apx apcri">
           <div class="aptabs" role="tablist" aria-label="Partes do personagem" id="apTabs"></div>
@@ -1525,7 +1525,7 @@ function renderBasics(){
   const has=S.raca&&(AE[S.alma]||[]).includes(S.raca);
   $('rpB').innerHTML=`<span>${has?`${esc(S.raca)} <small>· ${almaTag(S.alma)}</small>`:'Escolha a alma e a raça'}</span><span aria-hidden="true">▾</span>`;
   $('rpL').innerHTML=Object.entries(AE).map(([a,L])=>`<div class="rp-g">${almaTag(a)}</div>`+L.map(r=>{const on=a===S.alma&&r===S.raca;return `<div class="rp-o${on?' on':''}" role="option" tabindex="0" aria-selected="${on}" data-rp="${esc(a)}||${esc(r)}" data-rn="${esc(r)}">${esc(r)}${difTag(r)}</div>`}).join('')).join('');
-  $('alma').value=S.alma||'';setAmbiente(S.alma);document.querySelectorAll('[data-sexo]').forEach(b=>b.setAttribute('aria-pressed',(S.sexo||'m')===b.dataset.sexo));try{apMostra();setPersonagem()}catch(e){}
+  $('alma').value=S.alma||'';setAmbiente(S.alma);document.querySelectorAll('[data-sexo]').forEach(b=>b.setAttribute('aria-pressed',(S.sexo||'m')===b.dataset.sexo));document.querySelectorAll('[data-crianca]').forEach(b=>b.setAttribute('aria-pressed',(!!S.ap?.crianca)===!!b.dataset.crianca));try{apMostra();setPersonagem()}catch(e){}
 }
 function renderMeters(){
   const f=rfx(),M={pv:[S.pv,maxPV()],pm:[S.pm,maxPM()],fome:[S.fome,fMax()],sede:[S.sede,sMax()]};if(f.sangue)M.sangue=[S.sangue||0,sgMax()];if(f.energia)M.energia=[S.energia||0,enMax()];
@@ -1854,6 +1854,7 @@ document.addEventListener('click',e=>{
   if(D.sgconv){const amt=Math.max(1,parseInt($('sangueAmt').value,10)||1),n=Math.min(amt,S.sangue||0,maxPV()-S.pv);if(n<=0){toast(S.sangue?'PV já está cheio':'Sem Sede Sanguínea pra converter');return}S.sangue-=n;S.pv+=n;toast(`${n} de Sede Sanguínea virou ${n} PV`);refresh()}
   if(D.full){const antes=S[D.full]||0;S[D.full]=D.full==='pm'?maxPM():D.full==='energia'?enMax():maxPV();if(D.full==='energia')enCheia(antes);refresh()}
   if(D.sexo){S.sexo=D.sexo;refresh();renderBasics()}
+  if(D.crianca!==undefined){S.ap=Object.assign(S.ap||{},{crianca:!!D.crianca});if(D.crianca&&MQ_SPR.has(S.raca))S.ap.on=true;save();refresh();renderBasics();try{setPersonagem(true);apMostra()}catch(e){}}
   if(D.alsx){const [i,k]=D.alsx.split(':');if(S.aliados?.[+i]){S.aliados[+i].sexo=k;refresh();renderAli()}}
   if(D.roll)roll(D.roll),save();
   if(D.s){const i=S.status.indexOf(D.s);i<0?S.status.push(D.s):S.status.splice(i,1);refresh()}
@@ -2059,7 +2060,7 @@ function charObj(raca,sx){const d=SPR[raca]?.[sx];if(!d)return null;const k=raca
     Object.assign(o,{ok:true,d,W:c.width,H:c.height,D,skin:!e?null:e.skin?at(...e.skin):at(e.xs[0],e.rows[1]+1),lash:!e?null:e.lash?at(...e.lash):at(e.xs[0]+1,e.rows[0]-1),cache:new Map()});
     if(k===chKey)CH=o;drawChar(null,performance.now()/1000)};im.src=d.src;return null}
 /* ---------- manequim: personagem montado por peças (teste com a Humana) ---------- */
-const MQV='115';/* troque este número sempre que mudar algum arquivo da pasta manequim */
+const MQV='116';/* troque este número sempre que mudar algum arquivo da pasta manequim */
 const MQ={},MQP=['corpo_pf_magro','corpo_pf_medio','corpo_pf_forte','corpo_pm_magro','corpo_pm_medio','corpo_pm_forte','presas_m6','presas_f6','cabelo_espetado','cabelo_juba','roupa_aventureiro_gf_magro','roupa_aventureiro_gf_medio','roupa_aventureiro_gf_forte','roupa_aventureiro_gm_magro','roupa_aventureiro_gm_medio','roupa_aventureiro_gm_forte','corpo_gf','corpo_gf_magro','corpo_gf_forte','corpo_gm','corpo_gm_magro','corpo_gm_forte','rosto_f6','rosto_m6','rosto_f6s','rosto_m6s','corpo_f','corpo_f_magro','corpo_f_forte','corpo_m','corpo_m_magro','corpo_m_forte','rosto_f1','rosto_m1','cabelo_curto','cabelo_rabo','cabelo_coque','cabelo_longo','cabelo_tras','cabelo_trancas','rosto_m2','rosto_f2','barba_longa','cabelo_volumoso','bigode_ralo_m3','bigode_ralo_f3','cabelo_longo_liso','cabelo_coroa','rosto_m4','rosto_f4','rosto_m5','rosto_f5','cabelo_repicado','cabelo_chanel','cabelo_liso_trancas','rosto_m3','rosto_f3','orelha','barba_cheia','barba_rala','bigode_escovinha','roupa_elfo_m_magro','roupa_elfo_m_medio','roupa_elfo_m_forte','roupa_elfo_gm_magro','roupa_elfo_gm_medio','roupa_elfo_gm_forte','roupa_elfo_magro','roupa_elfo_medio','roupa_elfo_forte','roupa_elfo_gf_magro','roupa_elfo_gf_medio','roupa_elfo_gf_forte','roupa_orc_gm_magro','roupa_orc_gm_medio','roupa_orc_gm_forte','roupa_orc_gf_magro','roupa_orc_gf_medio','roupa_orc_gf_forte','roupa_orc_m_magro','roupa_orc_m_medio','roupa_orc_m_forte','roupa_orc_magro','roupa_orc_medio','roupa_orc_forte','roupa_aventureiro_magro','roupa_aventureiro_medio','roupa_aventureiro_forte','roupa_aventureiro_m_magro','roupa_aventureiro_m_medio','roupa_aventureiro_m_forte'];
 const MQC={magro:'corpo_f_magro',medio:'corpo_f',forte:'corpo_f_forte'},MQCm={magro:'corpo_m_magro',medio:'corpo_m',forte:'corpo_m_forte'};
 /* raças grandes: 10 pixels mais altas e mais largas, mesma cabeça do humano (cabelo, rosto, barba e orelha servem igual) */
@@ -2265,7 +2266,7 @@ function apMostra(){const box=$('apBox');if(!box)return;apRacaOps();apPrev();con
     b.appendChild(apIcone(T.k,a,sx));tb.appendChild(b)});
   const T=AP_TAB.find(t=>t.k===apTab),pn=$('apPan'),cab=!(T.k==='roupa'||T.k==='corpo'),semCab=T.k==='rosto'?{cab:''}:{};
   pn.innerHTML=`<h4>${T.t}</h4><div class="apops"></div>`+(T.nota?`<div class="apnota">${T.nota}</div>`:'');
-  if(T.k==='corpo'&&!MQ_GR.has(S.raca)&&!MQ_PQ.has(S.raca)){const d=document.createElement('div');d.className='apops';const b=document.createElement('button');b.type='button';b.className='apop';b.dataset.apcri='1';b.setAttribute('aria-pressed',!!a.crianca);b.appendChild(apMini(apCv(Object.assign({},a,{crianca:true}),sx,false),32));const sp=document.createElement('span');sp.textContent='Criança';b.appendChild(sp);d.appendChild(b);pn.appendChild(d)}
+  
   const ops0=pn.querySelector('.apops'),pad=RACA_PAD[S.raca]?.[T.k],lista=T.op.filter(([v])=>!AP_SO[v]||AP_SO[v]===S.raca);
   const bot=([v,l],ops)=>{const b=document.createElement('button');b.type='button';b.className='apop';b.dataset.apv=v;b.setAttribute('aria-pressed',a[T.k]===v);
     b.appendChild(apMini(apCv(Object.assign({},a,semCab,{[T.k]:v}),sx,cab),cab?56:32));const s=document.createElement('span');s.textContent=l;b.appendChild(s);ops.appendChild(b)};
