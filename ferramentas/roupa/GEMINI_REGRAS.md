@@ -112,3 +112,19 @@ Formato: data | problema | causa | solução (arquivo/função)
 - Baixa = ADULTO de baixa estatura (ex.: humano de 1,50 m). Qualquer raça de tamanho humano passa a usar o corpo pequeno (corpo_pf/corpo_pm), igual ao anão e ao goblin. Barba e busto normais de adulto.
 - Não existe opção de criança na ficha (foi removida). Nunca desenhar personagem criança sem roupa nem com corpo adulto.
 - "Sem roupa" na aba Roupa agora se chama "Esqueleto entidade".
+
+## Aventureiro nos corpos pequenos (jan/2027)
+- Base64 digitado com checksum errado: calcular o checksum por pedaço de 700 (com o índice global) no bash e no navegador; o pedaço que diverge mostra onde está o erro (ex.: "o/" digitado no lugar de "ow"). Corrigir só aquele pedaço.
+- Se o `__l_*` não foi salvo, o `__lado` falha e o prompt sai sem imagem: sempre conferir o checksum ANTES de colar.
+- A fivela bege voltou nos homens médio e forte: o follow-up no mesmo chat ("make his whole buckle cool grey silver metal...") resolve. Pedir "silver, not beige" já no primeiro prompt ajudou no magro.
+- O overlay `__ov` (do `__moda`) fica por cima do menu e bloqueia o Excluir: remover antes de apagar o chat.
+- Processo: `pad` → `proc(..., 'corpo_p{f,m}_{t}', ya=36)` → `calca(..., 64)`. Conferir vazamento renderizando a mesma roupa com pele normal e pele verde e marcando pixel verde cercado de pano.
+
+## Trapos e elfo nos corpos pequenos + Google Flow (jan/2027)
+- Prompt que segura o tamanho: "Do NOT move, scale or redraw the short man: the top of his head stays at the same height as the top of the left man's head, his feet stay exactly where they are now (he is much shorter than the left man)". Sem isso o Gemini aumentava e descia o boneco da direita.
+- Referência lado a lado: corpo humano + rosto_{f,m}1 + roupa humana à esquerda (linhas 8..124 → 0..116, x 0), corpo pequeno + rosto à direita (x 85). Sem rosto o Gemini estraga a cabeça. Salvas em ferramentas/roupa/pequenos/lado/.
+- NÃO digitar base64 de cabeça: eu "completava" com pedaço de outra imagem. Se precisar digitar, mandar pedaços de 600 com checksum por pedaço.
+- Limite do Gemini acabou → usar o Google Flow (flow.google.com, projeto novo, Nano Banana 3). Lá o fetch do GitHub funciona: `__mk(n)` baixa o lado do repo (raw.githubusercontent, commit fixo), monta 1024 magenta a 6x em (2,164) e cola no campo "O que você quer criar?" com ClipboardEvent paste. Configurações: proporção 1:1, 1k, x2 (0 créditos). Imagem cheia: trocar `=s512-rw` do src por `=s1024`. Captura igual (recorte 512,164 492x696 num canvas por cima, zoom).
+- Processo Trapos: orc_pq.py (proc sem clarear o cinza, sem calca). No jogo, corpo pequeno com Trapos usa yc=130 (pé descalço aparece).
+- Processo elfo: elfo_pq.py (proc + da linha 60 pra baixo volta a cor da captura onde o proc achou "pele" no brilho do couro).
+- Teste de vazamento com pele verde não serve pro elfo (a capa padrão é verde): olhar com pele rosa e roupa vermelha.
