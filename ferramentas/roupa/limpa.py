@@ -38,7 +38,7 @@ def conserta(p,log=True):
     if viz:
       from collections import Counter
       # cor mais comum entre os vizinhos; empate -> a mais escura
-      cnt=Counter(viz);m=max(cnt.values());cands=[c for c in cnt if cnt[c]==m];L[y,x,:3]=min(cands,key=sum)
+      cnt=Counter(viz);m=max(cnt.values());cands=[c for c in cnt if cnt[c]==m];L[y,x,:3]=min(cands,key=lambda c:sum(int(v) for v in c))
     else: L[y,x]=0
   Image.fromarray(L).save(p)
   if log:print(p.split('/')[-1],'ilhas',int(ilha.sum()),'pontos soltos',int(esp.sum()),'cor estranha',int(cor.sum()))

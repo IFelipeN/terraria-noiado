@@ -18,3 +18,5 @@
 - pixels soltos fora do boneco
 - remendo espalhado que apaga músculos (não tapar: pedir outra imagem)
 - pele aparecendo na presilha da capa
+11. Metal (ombreira/fivela): cinza claro vira prata-quente fixo (saturação 28, acima do limite 26 do tingimento) e a região cresce por cima dos cinzas do mesmo metal — senão a ombreira pega a cor da roupa.
+12. Prompt feminino: descrever os detalhes exatos (escada de tiras douradas, luva e bota MARROM ESCURO com flor-de-lis, faixa azul-petróleo na calça); se vier diferente, pedir correção na mesma conversa.
