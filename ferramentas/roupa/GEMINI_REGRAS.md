@@ -164,3 +164,4 @@ Formato: data | problema | causa | solução (arquivo/função)
 - Quando o Felipe apontar um problema numa roupa sem dizer o sexo: olhar os DOIS sexos, mostrar e perguntar qual é antes de mexer (errei a alça do Trapos: mexi no homem, era a mulher).
 - Cabeça e começo do pescoço SEMPRE iguais ao esqueleto entidade: o ciano só serve pra achar a pele. Depois: linhas 40-42 vêm da cabeça (topo=43) e nas linhas 43-48 a pele da roupa vira o pixel do corpo (pescoco_entidade). Pano que passa por ali fica.
 - Piscada das raças pequenas: em mqMonta o deslocamento do olho usava fil.length, mas na raça pequena fil é um número (PQ_DY) → NaN e a piscada sumia. Corrigido (typeof fil==='number').
+- Magro pequeno tinha 2 px a mais de altura (84 vs 82). Cortadas 2 linhas repetidas da perna no corpo e nas 3 roupas magras (mulher: 84 e 90; homem: 78 e 86) e PQ_DY do magro 25→27. Roupa nova do magro tem que sair com 82 de altura (pé na linha 93).
