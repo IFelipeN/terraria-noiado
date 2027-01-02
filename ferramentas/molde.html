@@ -1,0 +1,7 @@
+<!DOCTYPE html><meta charset="utf-8"><title>moldes</title><body>enviando…
+<script>
+const fs=(new URLSearchParams(location.search).get('f')||'').split(',').filter(Boolean);
+Promise.all(fs.map(f=>fetch('moldes/'+f).then(r=>{if(!r.ok)throw f;return r.arrayBuffer()}).then(b=>({f,b}))))
+.then(L=>{(window.opener||parent).postMessage({moldes:L},'https://gemini.google.com');document.body.textContent='enviado '+L.length;setTimeout(()=>window.close(),500)})
+.catch(e=>{document.body.textContent='erro '+e;(window.opener||parent).postMessage({erro:String(e)},'https://gemini.google.com')});
+</script>
