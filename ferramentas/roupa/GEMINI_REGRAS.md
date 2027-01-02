@@ -132,3 +132,9 @@ Formato: data | problema | causa | solução (arquivo/função)
 - Depois de corrigir, gerar a imagem de conferência de novo a partir do arquivo novo antes de mostrar (mandei uma imagem velha e pareceu que a correção não tinha pegado).
 - ERRO (patrulheiro homem magro): cobri pixel de pele com a mediana dos vizinhos e saiu um marrom-acinzentado quase cinza (saturação ≤ 26). No jogo todo cinza da roupa pega a cor escolhida, então a bolsa ficou com 2 pixels verdes. Solução: em couro/bolsa/cinto usar a cor de um vizinho com saturação > 26 (que não tinge); em pano cinza, usar cinza. Conferir sempre com a cor de roupa padrão, não só com a pele trocada.
 - A borda magenta nas luvas/botas do elfo pequeno veio do fundo magenta do Gemini no processamento (elfo_pq.py não limpa). Não foi a correção de pixel; ainda assim tem que limpar.
+
+## Sem esqueleto atrás da roupa (jan/2027, pedido do Felipe)
+- Regra: roupa = sprite vestido inteiro (braço, pescoço, perna à mostra ficam DENTRO da roupa). A ficha desenha o corpo só acima do topo da roupa (cabeça), via mqTopo. Nada de corpo inteiro por baixo: é isso que fazia a pele vazar nos furos e a "aura" do contorno do corpo em volta da roupa.
+- Como montar: onde a roupa está transparente e a captura do Gemini tem figura (não é fundo), copiar o pixel do corpo (mesma paleta, então a cor de pele da raça continua funcionando). Onde a captura é fundo, fica transparente. Tirar magenta (sobra do fundo).
+- Roupa colorida (Trapos, patrulheiro) não tingia nada além do cinza: agora a pele que é da paleta do corpo também pega a cor da raça (mqRoupa com a paleta do corpo).
+- Conferir o pescoço: o furo entre cabelo e pescoço também existe no corpo sem roupa, não é defeito.
