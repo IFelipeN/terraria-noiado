@@ -20,7 +20,8 @@ def volta(S,pal):
   # S: pixels ciano (N,3); pal: paleta da pele do corpo (M,3)
   l=S[:,1:].mean(1)/K;lp=lum(pal.astype(float))
   return pal[np.abs(l[:,None]-lp[None,:]).argmin(1)]
-def proc(cap,corpo,out,topo=43,clarear=False,fivela=False,alvo=181,sujeira=False,creme=False,fixo=False):
+def proc(cap,corpo,out,topo=43,clarear=False,fivela=False,alvo=181,sujeira=False,creme=False,fixo=False,leve=False):
+  # leve=True: captura já endireitada pela grade.py (sem ruído) -> não roda as limpezas de pontinho, que apagam detalhe de 1 pixel (botão da bolsa)
   # cap: recorte 492x696 da captura (coluna 0 = coluna 0 do corpo, linha 0 = linha 8 do corpo), blocos 6x6
   Z=np.asarray(Image.open(cap).convert('RGB')).astype(int);S=Z[3::6,3::6][:116,:82]
   B=np.asarray(Image.open(corpo).convert('RGBA')).astype(int);pal=np.unique(B[B[...,3]>0][:,:3],axis=0)
@@ -57,14 +58,14 @@ def proc(cap,corpo,out,topo=43,clarear=False,fivela=False,alvo=181,sujeira=False
   cinza=ve&(sat<=26)
   for y in range(1,115):
     for x in range(1,81):
-      if ve[y,x] and sat[y,x]>26:
+      if ve[y,x] and sat[y,x]>26 and not leve:
         viz=cinza[y-1:y+2,x-1:x+2].sum()
         if viz>=5:A[y,x,:3]=np.median(rgb[y-1:y+2,x-1:x+2][cinza[y-1:y+2,x-1:x+2]],0).astype(np.uint8)
   # pontinho claro isolado (ruído branco/acinzentado do Flow) no pano: vira a mediana dos vizinhos
   rgb=A[...,:3].astype(int);lm=rgb.mean(-1);ve=A[...,3]==255
   for y in range(1,115):
     for x in range(1,81):
-      if not ve[y,x]:continue
+      if not ve[y,x] or leve:continue
       jan=ve[y-1:y+2,x-1:x+2].copy();jan[1,1]=False
       if jan.sum()<7:continue
       vz=lm[y-1:y+2,x-1:x+2][jan];md=np.median(vz)
@@ -103,14 +104,15 @@ def proc(cap,corpo,out,topo=43,clarear=False,fivela=False,alvo=181,sujeira=False
   if creme:
     # calça clara (patrulheiro): cinza muito claro pegaria a cor da capa (manchas verdes na calça) -> vira creme, fica com a cor do desenho
     rgb=A[...,:3].astype(int);sat=rgb.max(-1)-rgb.min(-1);cl=(A[...,3]==255)&(sat<=26)&(rgb.mean(-1)>150)
+    if leve:cl&=(rgb[...,0]-rgb[...,2]>=18)  # só o que já veio quente (calça creme); cinza neutro da túnica continua pano
     l=rgb.mean(-1)
     A[cl,0]=np.clip(l[cl]+8,0,250);A[cl,1]=np.clip(l[cl]-2,0,240);A[cl,2]=np.clip(l[cl]-30,0,215)
     # cinza claro colado na calça creme também é calça (2 passadas)
     from scipy import ndimage
-    for _ in range(2):
+    for _ in range(0 if leve else 6):
       rgb=A[...,:3].astype(int);sat=rgb.max(-1)-rgb.min(-1);l=rgb.mean(-1)
-      cr=(A[...,3]==255)&(sat>26)&(l>150)&(rgb[...,0]>rgb[...,2]+20)
-      cz=(A[...,3]==255)&(sat<=26)&(l>105)&ndimage.binary_dilation(cr)
+      cr=(A[...,3]==255)&(sat>26)&(l>140)&(rgb[...,0]>rgb[...,2]+20)
+      cz=(A[...,3]==255)&(sat<=26)&(l>110)&ndimage.binary_dilation(cr)
       A[cz,0]=np.clip(l[cz]+8,0,250);A[cz,1]=np.clip(l[cz]-2,0,240);A[cz,2]=np.clip(l[cz]-30,0,215)
   if fixo:
     # acessório fixo (couro, calça, bronze): pedacinho cinza (até 12 px) cercado de acessório colorido não é capa -> pega a cor mediana da volta
@@ -120,9 +122,9 @@ def proc(cap,corpo,out,topo=43,clarear=False,fivela=False,alvo=181,sujeira=False
     lb,n=ndimage.label(cz)
     for k in range(1,n+1):
       c=lb==k
-      if c.sum()>12:continue
+      if c.sum()>30:continue
       an=ndimage.binary_dilation(c)&~c
-      if an.sum()==0 or (an&col).sum()/an.sum()<0.6:continue
+      if an.sum()==0 or (an&col).sum()/an.sum()<0.5:continue
       A[c,:3]=np.median(rgb[an&col],0).astype(np.uint8)
   if sujeira:
     # sujeira verde-azulada que sobrou (não é ciano nem pano): vira contorno bem escuro
@@ -144,6 +146,10 @@ def proc(cap,corpo,out,topo=43,clarear=False,fivela=False,alvo=181,sujeira=False
       if best is not None:nv[y,x]=A[best]
       else:v=int(lm[y,x]);nv[y,x,:3]=[v,v,v]
     A[...]=nv
+  # pixel solto fora da figura (no máximo 1 vizinho): some
+  for _ in range(2):
+    op=L[...,3]>0;nb=sum(np.roll(np.roll(op,dy,0),dx,1) for dy in (-1,0,1) for dx in (-1,0,1) if dy or dx)
+    L[op&(nb<=1)]=0
   Image.fromarray(L).save(out);return int(ok.sum()),int(sk.sum())
 def ciano_mascara(src,dst,esq,dir,queixo=40):
   # esq/dir: máscaras de pele no tamanho do corpo (130x82); lado = linhas 8..124, esquerda em x=0, direita em x=85
@@ -194,3 +200,21 @@ def parte16(raw,i,out):
   Z=np.asarray(Image.open(raw).convert('RGB'))[1::3,1::3][:116,:340]
   S=Z[:,85+i*85:85+i*85+82]
   Image.fromarray(np.kron(S,np.ones((6,6,1),np.uint8))).save(out)
+def alisa(out,passadas=2,tol=28):
+  # pixel solto dentro da roupa (diferente dos 4 vizinhos, e 3+ vizinhos parecidos entre si): vira a cor desses vizinhos
+  A=np.asarray(Image.open(out).convert('RGBA')).astype(int)
+  for _ in range(passadas):
+    N=A.copy()
+    for y in range(1,A.shape[0]-1):
+      for x in range(1,A.shape[1]-1):
+        if A[y,x,3]!=255:continue
+        vz=[A[y-1,x],A[y+1,x],A[y,x-1],A[y,x+1]]
+        if any(v[3]==0 for v in vz):continue
+        c=A[y,x,:3]
+        if min(np.abs(v[:3]-c).sum() for v in vz)<=tol:continue
+        for v in vz:
+          par=[w for w in vz if np.abs(w[:3]-v[:3]).sum()<=tol]
+          if len(par)>=3:
+            N[y,x,:3]=np.mean([w[:3] for w in par],0).astype(int);N[y,x,3]=max(w[3] for w in par) if v[3]!=254 else 254;break
+    A=N
+  Image.fromarray(A.astype(np.uint8)).save(out)

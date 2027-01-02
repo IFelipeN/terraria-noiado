@@ -169,3 +169,12 @@ Formato: data | problema | causa | solução (arquivo/função)
 - Contorno arroxeado da roupa (magenta misturado): vira o vizinho mais escuro que não é roxo (contorno da peça do lado). Vale pra toda roupa.
 - Patrulheiro com acessórios fixos: prompt pedindo capa e túnica em cinza neutro puro e o resto colorido (couro marrom, calça creme, ombreira de bronze). Só o cinza muda de cor. proc(fixo=True): pedacinho cinza (≤12 px) cercado de acessório vira a cor da volta; creme=True pra calça.
 - Esperar ~12 s depois de colar a referência antes de enviar o prompt (se enviar antes, o Flow não recebe).
+
+## Grade certa da imagem do Gemini (jan/2027)
+- ERRO: o Gemini devolve a figura deslocada (~7 px) e com escala um pouco diferente (0.647–0.652 em vez de 0.656); cortar na posição fixa misturava pixel vizinho ("roupa rasgada").
+- SOLUÇÃO: registrar pela cabeça (conhecida pixel por pixel), ler a cor no miolo de cada pixel, paleta de 32 cores (gem/snap/reg.py + snap.py).
+- ERRO 2: depois disso o proc apagava detalhe de 1 pixel (botão da bolsa) e o creme deixava bege o cinza da túnica embaixo do cinto.
+- SOLUÇÃO 2: proc(leve=True) com captura endireitada: sem limpeza de pontinho, sem alisa, creme só no que já veio quente (r-b≥18). Sempre comparar o final lado a lado com a imagem do Gemini.
+- ERRO 3 (patrulheira magra/musculosa): a costura do meio das pernas veio num cinza neutro no Gemini e pegava a cor da capa. Pintar de creme claro ficou feio. SOLUÇÃO: manter o brilho do Gemini e só esquentar o tom (r=l+12, g=l, b=l-18), igual à costura da média, que já veio quente.
+- ERRO 4 (patrulheira magra/média): o fixo=True achou que a barra cinza da túnica embaixo do cinto, do lado esquerdo, era um pedaço de acessório e pintou com a mediana bege da volta. SOLUÇÃO: nessa faixa, voltar a cor da captura endireitada onde ela era cinza. Comparar sempre os dois lados da barra da túnica.
+- SOLUÇÃO FINAL (patrulheira pequena): Pixel Snapper (pip install pixel-snapper; `pixel-snapper in.png out.png 32`) na imagem do Gemini, registro pela cabeça pra achar o recorte de cada corpo, e proc(alvo=123, creme=True, leve=True), SEM fixo, + pescoco_entidade. Nenhuma correção manual. O Felipe aprovou assim.
