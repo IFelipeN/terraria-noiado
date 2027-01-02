@@ -34,6 +34,10 @@ Formato: data | problema | causa | solução (arquivo/função)
 - 2027-01-02 | Gemini redesenhando o corpo (pixel pequeno / chibi / 864x1152) | molde novo SEM rosto + prompt "blank head" | usar molde antigo COM rosto + prompt curto "keep everything else exactly the same"
 - 2027-01-02 | Versão feminina ruim quando completada na mão | invenção minha | pedir ao Gemini: personagem da referência -> versão mulher (desenho normal), depois vestir o molde feminino com ela
 
+- 2027-01-02 | Pedi pro Gemini só "mexer no peito" de uma imagem já vestida (molde+roupa composto por mim) -> ele redesenhou tudo (outra mulher, close) | o Gemini só respeita o molde pelado com rosto + referência da roupa | sempre: molde PELADO com rosto + imagem de referência; se a mudança é pequena, gerar a roupa inteira e copiar só a região que muda (ex.: peito) pro arquivo atual
+- 2027-01-02 | Servidor de teste (porta 8765) morre entre respostas | processo em segundo plano é encerrado | antes de renderizar: (setsid nohup python3 -m http.server 8765 &) na pasta terraria-ficha
+- 2027-01-02 | Detalhe pequeno (peito na camisa de aventureiro): roupa inteira gerada de novo muda o desenho (camisa por dentro, calça e bota diferentes, contorno preto) e deixa braço de fora -> braço some (aventureiro cobre o corpo todo, não mostra pele) | transplantar sombreado/meia camisa do Gemini fica borrado | NÃO transplantar; ou gerar a roupa feminina inteira nova (fluxo normal, processar como roupa que cobre: processa.py) ou pedir ao usuário; perguntar antes de gastar crédito
+
 ## Fluxo de conferência automática (fazer sem o usuário pedir)
 1. Renderizar os 3 corpos + pele verde/pano cinza + pele rosa/pano vermelho, ampliado.
 2. Procurar: pixel de cor errada dentro do pano, buraco mostrando pele/contorno, pedaço solto, contorno magenta, pele humana sobrando (checa.py = 0).
