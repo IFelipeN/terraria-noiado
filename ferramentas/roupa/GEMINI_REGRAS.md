@@ -130,3 +130,5 @@ Formato: data | problema | causa | solução (arquivo/função)
 - Teste de vazamento com pele verde não serve pro elfo (a capa padrão é verde): olhar com pele rosa e roupa vermelha.
 - Pixel de pele na cintura: marcar só pixel solto colado na roupa. A faixa verde colada no braço é a borda de dentro do próprio braço, não é vazamento (o Felipe corrigiu: "do outro lado você está selecionando os braços").
 - Depois de corrigir, gerar a imagem de conferência de novo a partir do arquivo novo antes de mostrar (mandei uma imagem velha e pareceu que a correção não tinha pegado).
+- ERRO (patrulheiro homem magro): cobri pixel de pele com a mediana dos vizinhos e saiu um marrom-acinzentado quase cinza (saturação ≤ 26). No jogo todo cinza da roupa pega a cor escolhida, então a bolsa ficou com 2 pixels verdes. Solução: em couro/bolsa/cinto usar a cor de um vizinho com saturação > 26 (que não tinge); em pano cinza, usar cinza. Conferir sempre com a cor de roupa padrão, não só com a pele trocada.
+- A borda magenta nas luvas/botas do elfo pequeno veio do fundo magenta do Gemini no processamento (elfo_pq.py não limpa). Não foi a correção de pixel; ainda assim tem que limpar.
