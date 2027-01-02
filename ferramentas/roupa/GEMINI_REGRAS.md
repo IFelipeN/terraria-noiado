@@ -80,3 +80,8 @@ Formato: data | problema | causa | solução (arquivo/função)
 - pad.py → proc_hum.proc(zoom,corpo,out,ya=36) (ya=36 desliga o ajuste de braço, o Gemini já entrega alinhado) → calca(out,corpo,72).
 - Problema: braços/pescoço sumiram no teste. Causa: a cópia local do index estava sem a regra avf (corpo aparece até a linha 93 na aventureira feminina). Solução: testar SEMPRE com o index do git (terraria-noiado), não com cópia local velha.
 - A fivela prateada é cinza → pega a cor da roupa junto com o tecido (comportamento normal do tingimento).
+
+## REGRA DO FELIPE: dúvida sobre qual pixel corrigir
+- Sempre que eu tiver dúvida de qual pixel ele está falando: NÃO mexer antes. Renderizar ampliado (12x), marcar com quadrados coloridos os pixels candidatos, mandar a imagem e perguntar se são esses mesmo. Só depois corrigir — e só os que ele confirmar.
+- Erro que originou a regra: cobri 2 pixels no lado errado da axila da aventureira forte (ele queria o outro lado). Tive que reverter.
+- Sempre conferir a mudança com um diff contra a versão anterior (só os pixels confirmados podem mudar).
