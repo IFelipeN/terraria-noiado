@@ -57,12 +57,12 @@ def proc(zoom,corpo,out,K=6,topo=36,quadril=70,ya=90,fonte=None):
     L[so]=0
   for it in range(3):
     la=L[...,3]>0;rgb=L[...,:3].astype(int);esc=la&cm&(rgb.sum(2)<320)
-    so=esc&(_viz(la&~esc)<=1)&(_viz(~la)>=5)
+    so=esc&(_viz(la&~esc)<=1)&(_viz(~la)>=6)
     L[so]=0
   # fora do corpo: só perto do corpo (até 2 px) acima do quadril; saia pode abrir
   from scipy import ndimage
   dist=ndimage.distance_transform_edt(~cm)
-  lim=np.where(np.arange(130)[:,None]<quadril,2,5)
+  lim=np.where(np.arange(130)[:,None]<quadril,2,14)
   L[(dist>lim)&(L[...,3]>0)]=0
   # contorno avermelhado do corpo do Gemini dentro do corpo -> pele (transparente)
   rgb=L[...,:3].astype(int);la=L[...,3]>0
@@ -79,5 +79,12 @@ def proc(zoom,corpo,out,K=6,topo=36,quadril=70,ya=90,fonte=None):
   gz=la&(sat<=26)&(v>40)
   for c in range(3):L[...,c][gz]=np.clip(rgb[...,c][gz]*1.38,0,255).astype(np.uint8)
   for it in range(3):
-    la=L[...,3]>0;L[la&(_viz(la)<=1)]=0;la=L[...,3]>0;L[la&~cm&(_viz(la)<=2)]=0
+    la=L[...,3]>0;L[la&(_viz(la)<=0)]=0
+  # pedaços soltos (não ligados à roupa principal) somem
+  la=L[...,3]>0;lb,n=ndimage.label(la,structure=np.ones((3,3)));tam=ndimage.sum(la,lb,range(1,n+1))
+  for i,t in enumerate(tam):
+    if t<25:L[lb==i+1]=0
   Image.fromarray(L).save(out);acabamento(out)
+  L=np.asarray(Image.open(out).convert('RGBA')).copy();la=L[...,3]>0;rgb=L[...,:3].astype(int);sat=rgb.max(2)-rgb.min(2)
+  gz=la&(sat<=26)&(rgb.sum(2)>200);L[gz&(_viz(gz)==0)&~cm]=0
+  Image.fromarray(L).save(out)

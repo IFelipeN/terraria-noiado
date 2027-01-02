@@ -10,13 +10,15 @@ def processa_pele(zoom,K,corpo,out,H=124,alt=142,topo=42,oy=8):
   Z=np.asarray(Image.open(zoom).convert('RGB')).astype(int);S=Z[K//2::K,K//2::K][:H,:82]
   B=Image.new('RGBA',(82,alt),(0,0,0,0));B.alpha_composite(Image.open(M+corpo+'.png').convert('RGBA'));B=np.asarray(B).astype(int)[oy:oy+H]
   r,g,b=S[...,0],S[...,1],S[...,2]
-  bg=(r-g>70)&(b-g>70);fg=~bg;cm=B[...,3]>0
+  bg=(np.abs(S-[255,0,255]).sum(2)<150);fg=~bg;cm=B[...,3]>0
   pal=np.unique(B[...,:3][cm],axis=0)
   dpal=np.abs(S[:,:,None,:]-pal[None,None]).sum(3).min(2)
   dloc=np.abs(S-B[...,:3]).sum(2)
   clara=S.sum(2)>=420
-  pele=fg&cm&((dloc<=48)|((dpal<=22)&clara))
+  pele=fg&cm&(((dloc<=48)&(S.sum(2)>=330))|(dloc<=18)|((dpal<=22)&clara))
   y0=topo-oy
+  pfora=fg&~cm&(dpal<=40)&(S.sum(2)>=420)
+  pele|=pfora
   lay=fg&~pele;lay[:y0]=False
   # fora do corpo: só roupa de verdade (nada de pele solta)
   buraco=cm&bg;buraco[:y0]=False
