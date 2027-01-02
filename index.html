@@ -2111,7 +2111,7 @@ const MQO=new Map();
 /* recolore só a íris: pixels médios (nem contorno escuro, nem pele) perto do branco dos olhos */
 /* cor do olho: só a íris, que fica nas mesmas linhas do branco do olho e encostada nele; nunca pálpebra, sobrancelha ou pele (nem a verde do goblin).
    Os pixels são escolhidos na camada original (ref) e pintados na que vai pra tela (img) */
-const MQ_IRIS={rosto_m6:[[45,30],[44,31],[45,31],[53,30],[54,30],[54,31],[55,31]],rosto_m6s:[[45,30],[44,31],[45,31],[53,30],[54,30],[54,31],[55,31]],rosto_f6:[[44,30],[45,30],[44,31],[45,31],[44,32],[45,32],[54,30],[54,31],[55,31],[54,32],[55,32]],rosto_f6s:[[44,30],[45,30],[44,31],[45,31],[44,32],[45,32],[54,30],[54,31],[55,31],[54,32],[55,32]],rosto_f5:[[44,32],[46,32],[54,32],[56,32]],rosto_m5:[[44,32],[45,32],[54,32],[55,32]]};
+const MQ_IRIS={rosto_m6:[[45,30],[44,31],[45,31],[54,30],[54,31],[55,31]],rosto_m6s:[[45,30],[44,31],[45,31],[54,30],[54,31],[55,31]],rosto_f6:[[45,30],[44,31],[45,31],[44,32],[45,32],[54,30],[54,31],[55,31],[54,32],[55,32]],rosto_f6s:[[45,30],[44,31],[45,31],[44,32],[45,32],[54,30],[54,31],[55,31],[54,32],[55,32]],rosto_f5:[[44,32],[46,32],[54,32],[56,32]],rosto_m5:[[44,32],[45,32],[54,32],[55,32]]};
 function mqOlho(img,hex,nk,ref){const k=(nk||img.src)+hex;if(MQO.has(k))return MQO.get(k);ref=ref||img;const W=img.width,H=img.height,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(img,0,0);const D=g.getImageData(0,0,W,H),p=D.data;
   const r=document.createElement('canvas');r.width=W;r.height=H;const rg=r.getContext('2d');rg.drawImage(ref,0,0);const q=rg.getImageData(0,0,W,H).data;
   /* rostos com olheira e pálpebra colorida: a íris vai marcada pixel a pixel, o resto do olho não pinta */
