@@ -85,3 +85,8 @@ Formato: data | problema | causa | solução (arquivo/função)
 - Sempre que eu tiver dúvida de qual pixel ele está falando: NÃO mexer antes. Renderizar ampliado (12x), marcar com quadrados coloridos os pixels candidatos, mandar a imagem e perguntar se são esses mesmo. Só depois corrigir — e só os que ele confirmar.
 - Erro que originou a regra: cobri 2 pixels no lado errado da axila da aventureira forte (ele queria o outro lado). Tive que reverter.
 - Sempre conferir a mudança com um diff contra a versão anterior (só os pixels confirmados podem mudar).
+
+## Problema: peito da aventureira média parecia grande demais de um lado
+- Causa: não era o corpo; a borda da blusa dava um "degrau" pra fora (cobria o começo do braço) na altura do peito. Nas outras versões a borda desce reta e sobra 1 px de pele do braço.
+- Como achar: comparar por linha a distância entre a borda da blusa e a borda do corpo nas 3 versões; sobrepor a área da blusa em azul translúcido sobre o corpo nu.
+- Solução: tirar só os pixels do degrau (confirmados pelo Felipe) — o braço do corpo aparece por baixo.
