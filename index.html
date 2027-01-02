@@ -2154,7 +2154,7 @@ function mqCompor(a,sx){const gob=S.raca==='Goblin',pt=gob?'g':S.raca==='Elfo'?'
 function mqMonta(){const sx=S.sexo||'m',a=apNorm(S.ap,sx),fil=anaoFil(a,sx),key=[S.raca,sx,a.corpo,a.rosto,a.cab,a.corC,a.roupa,a.corR,a.barba,a.corO,a.corB,a.corS,a.corL,a.corP].join('|');if(APD&&APK===key)return APD;
   const c0=mqCompor(a,sx),c=fil?mqAnao(c0,fil):c0;
   /* corta do mesmo jeito do sprite da raça (33×57, em resolução dupla) */
-  const o=document.createElement('canvas');o.width=66;o.height=114;o.getContext('2d').drawImage(c,8,8,66,114,0,0,66,114);
+  const AH=MQ_GR.has(S.raca)?124:114/* raça grande: 10 pixels a mais de perna, senão o pé entra no chão */,o=document.createElement('canvas');o.width=66;o.height=AH;o.getContext('2d').drawImage(c,8,8,66,AH,0,0,66,AH);
   /* piscada: os pixels do olho viram pele, com a linha de baixo como cílio */
   let px=[],skin=[30,30],lash=[30,30];
   if(a.rosto&&MQ[a.rosto]){const t=document.createElement('canvas');t.width=82;t.height=130;const tg=t.getContext('2d');tg.drawImage(MQ[a.rosto],0,0);const D=tg.getImageData(8,8,66,114).data;
@@ -2197,7 +2197,7 @@ function apPrev(){const cv=$('apPrev');if(!cv||!$('apDlg').open)return;const g=c
   if(!MQok){$('apPrevTx').textContent='Carregando as peças…';return}
   const sx=S.sexo||'m',a=apNorm(S.ap,sx),c=apCompor(a,sx),cab=['cab','barba','rosto'].includes(apTab),baixo=!!anaoFil(a,sx);
   $('apPrevTx').textContent=cab?'De perto: a cabeça':'O corpo inteiro';
-  const alvo=cab?[12,baixo?28:6,64,52]:[4,4,74,122],ini=apBoxAt||alvo,t0=performance.now(),id=++apAnim;
+  const alvo=cab?[12,baixo?28:6,64,52]:MQ_GR.has(S.raca)?[2,2,78,128]:[4,4,74,122],ini=apBoxAt||alvo,t0=performance.now(),id=++apAnim;
   const pinta=b=>{g.clearRect(0,0,cv.width,cv.height);const s=Math.min(cv.width/b[2],cv.height/b[3]),w=b[2]*s,hh=b[3]*s;g.drawImage(c,b[0],b[1],b[2],b[3],(cv.width-w)/2,(cv.height-hh)/2,w,hh)};
   const passo=now=>{if(id!==apAnim)return;const k=Math.min(1,(now-t0)/260),e=1-Math.pow(1-k,3),b=ini.map((v,i)=>v+(alvo[i]-v)*e);apBoxAt=b;pinta(b);if(k<1)requestAnimationFrame(passo)};
   requestAnimationFrame(passo)}
@@ -2205,7 +2205,7 @@ function apPrev(){const cv=$('apPrev');if(!cv||!$('apDlg').open)return;const g=c
 const APK_SL='tdn-aparencias',AP_NSL=8;
 const apSlLe=()=>{try{const v=JSON.parse(localStorage.getItem(APK_SL)||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}};
 const apSlGrava=v=>{try{localStorage.setItem(APK_SL,JSON.stringify(v));return true}catch(e){toast('Sem espaço para salvar neste navegador');return false}};
-const apCorpoCv=(a,sx)=>{const c=apCompor(a,sx),o=document.createElement('canvas');o.width=66;o.height=114;o.getContext('2d').drawImage(c,8,8,66,114,0,0,66,114);return o};
+const apCorpoCv=(a,sx)=>{const c=apCompor(a,sx),h=MQ_GR.has(S.raca)?124:114,o=document.createElement('canvas');o.width=66;o.height=h;o.getContext('2d').drawImage(c,8,8,66,h,0,0,66,h);return o};
 function apSlots(){const el=$('apSlots');if(!el)return;const L=apSlLe();let s='';
   for(let i=0;i<AP_NSL;i++){const o=L[i];s+=o?`<div class="apsl"><img src="${o.png}" alt=""><b>${esc(o.nome||('Espaço '+(i+1)))}</b><span class="muted">${esc(o.raca||'')}${o.sexo==='f'?' ♀':' ♂'}</span><div class="bt"><button type="button" data-slc="${i}">Carregar</button><button type="button" data-slg="${i}">Gravar por cima</button><button type="button" data-sla="${i}">Apagar</button></div></div>`
       :`<div class="apsl"><div class="vz">vazio</div><b>Espaço ${i+1}</b><div class="bt"><button type="button" data-slg="${i}">Gravar aqui</button></div></div>`}
@@ -2237,7 +2237,7 @@ const AP_TAB=[
   {k:'rosto',t:'Rosto',op:[['rosto_f1','Delicado'],['rosto_f6','Furiosa'],['rosto_m6','Furioso'],['rosto_f3','Maliciosa'],['rosto_m3','Malicioso'],['rosto_m1','Marrento'],['rosto_f4','Serena'],['rosto_m4','Sereno'],['rosto_f2','Séria'],['rosto_m2','Sério'],['rosto_f5','Sombria'],['rosto_m5','Sombrio'],['','Sem rosto']],cor:'corO',orig:true,corT:'Cor dos olhos',pal:['#2a1a12','#6b4226','#a06a2a','#2f6fd0','#5ab0f0','#2f8a4a','#7ac040','#808890','#c02828','#d8a020','#8a3ab0']},
   {k:'roupa',t:'Roupa',op:[['roupa_aventureiro','Aventureiro'],['','Sem roupa']],cor:'corR',pal:['#4a78c8','#2f4f9a','#7a4a2a','#4a3020','#3c7a3c','#7a8a3a','#a02828','#d8a020','#6a3a8a','#303030','#9a9a9a','#e8e0d0']}];
 let apTab='cab';
-const apCv=(a,sx,cab)=>{const c0=mqCompor(a,sx),f=!cab&&anaoFil(a,sx),c=f?mqAnao(c0,f):c0,o=document.createElement('canvas');const [x,y,w,h]=cab?[22,8,44,44]:[8,8,66,114];o.width=w;o.height=h;o.getContext('2d').drawImage(c,x,y,w,h,0,0,w,h);return o};
+const apCv=(a,sx,cab)=>{const c0=mqCompor(a,sx),f=!cab&&anaoFil(a,sx),c=f?mqAnao(c0,f):c0,o=document.createElement('canvas');const [x,y,w,h]=cab?[22,8,44,44]:[8,8,66,MQ_GR.has(S.raca)?124:114];o.width=w;o.height=h;o.getContext('2d').drawImage(c,x,y,w,h,0,0,w,h);return o};
 /* ícone de cada aba: só a peça daquela aba */
 function apIcone(k,a,sx){const b={corpo:a.corpo,corC:a.corC,corB:a.corB,corR:a.corR,corO:a.corO,rosto:'',cab:'',barba:'',roupa:''};
   if(k==='cab')b.cab=a.cab||'cabelo_curto';if(k==='barba')b.barba=a.barba||'barba_cheia';if(k==='rosto')b.rosto=a.rosto||'rosto_f1';
