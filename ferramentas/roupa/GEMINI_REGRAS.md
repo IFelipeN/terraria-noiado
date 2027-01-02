@@ -108,5 +108,7 @@ Formato: data | problema | causa | solução (arquivo/função)
 - Base64 digitado pode perder caracteres: conferir tamanho + soma de verificação antes (imagem corrompida sai vazia e o Gemini responde "unsafe").
 - Guardar os sprites nativos no localStorage do Gemini (__n_*) e as funções em __fn pra não redigitar a cada conversa.
 
-## Opção "Criança" (aba Corpo da aparência)
-- Criança de qualquer raça de tamanho humano usa o corpo pequeno. SEMPRE o corpo e a roupa de menino (sem busto), mesmo se a personagem for menina, e sempre vestida (sem roupa → aventureiro). Rosto e cabelo continuam os escolhidos; barba e bigode somem. Nunca usar corpo/roupa feminina adulta em criança.
+## Opção "Estatura" (Normal / Baixa) — embaixo do Sexo
+- Baixa = ADULTO de baixa estatura (ex.: humano de 1,50 m). Qualquer raça de tamanho humano passa a usar o corpo pequeno (corpo_pf/corpo_pm), igual ao anão e ao goblin. Barba e busto normais de adulto.
+- Não existe opção de criança na ficha (foi removida). Nunca desenhar personagem criança sem roupa nem com corpo adulto.
+- "Sem roupa" na aba Roupa agora se chama "Esqueleto entidade".
