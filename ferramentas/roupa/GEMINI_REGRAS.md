@@ -165,3 +165,7 @@ Formato: data | problema | causa | solução (arquivo/função)
 - Cabeça e começo do pescoço SEMPRE iguais ao esqueleto entidade: o ciano só serve pra achar a pele. Depois: linhas 40-42 vêm da cabeça (topo=43) e nas linhas 43-48 a pele da roupa vira o pixel do corpo (pescoco_entidade). Pano que passa por ali fica.
 - Piscada das raças pequenas: em mqMonta o deslocamento do olho usava fil.length, mas na raça pequena fil é um número (PQ_DY) → NaN e a piscada sumia. Corrigido (typeof fil==='number').
 - Magro pequeno tinha 2 px a mais de altura (84 vs 82). Cortadas 2 linhas repetidas da perna no corpo e nas 3 roupas magras (mulher: 84 e 90; homem: 78 e 86) e PQ_DY do magro 25→27. Roupa nova do magro tem que sair com 82 de altura (pé na linha 93).
+- Regra do queixo (pele normal nas 6 linhas abaixo do rosto) e pescoco_entidade: só na largura do pescoço do corpo (linha 43 ±1). Fora disso a ombreira de bronze virava pele.
+- Contorno arroxeado da roupa (magenta misturado): vira o vizinho mais escuro que não é roxo (contorno da peça do lado). Vale pra toda roupa.
+- Patrulheiro com acessórios fixos: prompt pedindo capa e túnica em cinza neutro puro e o resto colorido (couro marrom, calça creme, ombreira de bronze). Só o cinza muda de cor. proc(fixo=True): pedacinho cinza (≤12 px) cercado de acessório vira a cor da volta; creme=True pra calça.
+- Esperar ~12 s depois de colar a referência antes de enviar o prompt (se enviar antes, o Flow não recebe).

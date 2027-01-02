@@ -20,7 +20,7 @@ def volta(S,pal):
   # S: pixels ciano (N,3); pal: paleta da pele do corpo (M,3)
   l=S[:,1:].mean(1)/K;lp=lum(pal.astype(float))
   return pal[np.abs(l[:,None]-lp[None,:]).argmin(1)]
-def proc(cap,corpo,out,topo=43,clarear=False,fivela=False,alvo=181,sujeira=False):
+def proc(cap,corpo,out,topo=43,clarear=False,fivela=False,alvo=181,sujeira=False,creme=False,fixo=False):
   # cap: recorte 492x696 da captura (coluna 0 = coluna 0 do corpo, linha 0 = linha 8 do corpo), blocos 6x6
   Z=np.asarray(Image.open(cap).convert('RGB')).astype(int);S=Z[3::6,3::6][:116,:82]
   B=np.asarray(Image.open(corpo).convert('RGBA')).astype(int);pal=np.unique(B[B[...,3]>0][:,:3],axis=0)
@@ -40,6 +40,9 @@ def proc(cap,corpo,out,topo=43,clarear=False,fivela=False,alvo=181,sujeira=False
   sk=ok&e_ciano(S)
   # queixo/pescoço logo abaixo do rosto: o Flow às vezes pinta com pele normal (não ciano) -> também é pele
   qx=np.zeros_like(ok);qx[topo-8:topo-8+6]=True
+  # só na largura do pescoço do corpo (senão a ombreira de bronze vira pele)
+  pc=B[43,:,3]>0;xs=np.nonzero(pc)[0]
+  if len(xs):qx[:,:max(0,xs.min()-1)]=False;qx[:,xs.max()+2:]=False
   sk|=ok&qx&(r>g+25)&(r>b+40)
   A[sk,:3]=volta(S[sk],pal);A[sk,3]=254
   # contorno da pele (ciano escuro / verde-azulado escuro na borda da figura): vira contorno preto, igual ao da roupa
@@ -97,11 +100,50 @@ def proc(cap,corpo,out,topo=43,clarear=False,fivela=False,alvo=181,sujeira=False
     rgb=A[...,:3].astype(float);la=A[...,3]==255;sat=rgb.max(-1)-rgb.min(-1);gz=la&(sat<=26)&(rgb.mean(-1)>40)
     k=alvo/np.percentile(rgb.mean(-1)[gz],75)
     for c in range(3):A[...,c][gz]=np.clip(rgb[...,c][gz]*k,0,255).astype(np.uint8)
+  if creme:
+    # calça clara (patrulheiro): cinza muito claro pegaria a cor da capa (manchas verdes na calça) -> vira creme, fica com a cor do desenho
+    rgb=A[...,:3].astype(int);sat=rgb.max(-1)-rgb.min(-1);cl=(A[...,3]==255)&(sat<=26)&(rgb.mean(-1)>150)
+    l=rgb.mean(-1)
+    A[cl,0]=np.clip(l[cl]+8,0,250);A[cl,1]=np.clip(l[cl]-2,0,240);A[cl,2]=np.clip(l[cl]-30,0,215)
+    # cinza claro colado na calça creme também é calça (2 passadas)
+    from scipy import ndimage
+    for _ in range(2):
+      rgb=A[...,:3].astype(int);sat=rgb.max(-1)-rgb.min(-1);l=rgb.mean(-1)
+      cr=(A[...,3]==255)&(sat>26)&(l>150)&(rgb[...,0]>rgb[...,2]+20)
+      cz=(A[...,3]==255)&(sat<=26)&(l>105)&ndimage.binary_dilation(cr)
+      A[cz,0]=np.clip(l[cz]+8,0,250);A[cz,1]=np.clip(l[cz]-2,0,240);A[cz,2]=np.clip(l[cz]-30,0,215)
+  if fixo:
+    # acessório fixo (couro, calça, bronze): pedacinho cinza (até 12 px) cercado de acessório colorido não é capa -> pega a cor mediana da volta
+    from scipy import ndimage
+    rgb=A[...,:3].astype(int);sat=rgb.max(-1)-rgb.min(-1);ve=A[...,3]==255
+    cz=ve&(sat<=26)&(rgb.mean(-1)>35);col=ve&(sat>26)
+    lb,n=ndimage.label(cz)
+    for k in range(1,n+1):
+      c=lb==k
+      if c.sum()>12:continue
+      an=ndimage.binary_dilation(c)&~c
+      if an.sum()==0 or (an&col).sum()/an.sum()<0.6:continue
+      A[c,:3]=np.median(rgb[an&col],0).astype(np.uint8)
   if sujeira:
     # sujeira verde-azulada que sobrou (não é ciano nem pano): vira contorno bem escuro
     rr,gg,bb=[A[...,c].astype(int) for c in range(3)]
     su=(A[...,3]==255)&(gg>rr+20)&(bb>rr+15)
     A[su,:3]=[20,18,20]
+  # contorno arroxeado (magenta do fundo misturado no contorno da roupa): vira o contorno da peça do lado (o vizinho mais escuro que não é roxo)
+  for _ in range(2):
+    rgb=A[...,:3].astype(int);lm=rgb.mean(-1);ve=A[...,3]>0
+    rx=ve&(rgb[...,0]>rgb[...,1]+10)&(rgb[...,2]>rgb[...,1]+10)&(lm<110)
+    nv=A.copy()
+    for y,x in np.argwhere(rx):
+      best=None
+      for dy in (-1,0,1):
+        for dx in (-1,0,1):
+          yy,xx=y+dy,x+dx
+          if (dy or dx) and 0<=yy<A.shape[0] and 0<=xx<A.shape[1] and ve[yy,xx] and not rx[yy,xx]:
+            if best is None or lm[yy,xx]<lm[best]:best=(yy,xx)
+      if best is not None:nv[y,x]=A[best]
+      else:v=int(lm[y,x]);nv[y,x,:3]=[v,v,v]
+    A[...]=nv
   Image.fromarray(L).save(out);return int(ok.sum()),int(sk.sum())
 def ciano_mascara(src,dst,esq,dir,queixo=40):
   # esq/dir: máscaras de pele no tamanho do corpo (130x82); lado = linhas 8..124, esquerda em x=0, direita em x=85
@@ -133,6 +175,7 @@ def pescoco_entidade(out,corpo,y0=43,y1=49):
   O=np.asarray(Image.open(out).convert('RGBA')).copy();B=np.asarray(Image.open(corpo).convert('RGBA'))
   f=np.zeros(O.shape[:2],bool);f[y0:y1]=True
   m=f&(O[...,3]==254)&(B[...,3]>0)
+  xs=np.nonzero(B[43,:,3]>0)[0];cx=np.zeros(O.shape[:2],bool);cx[:,max(0,xs.min()-1):xs.max()+2]=True;m&=cx
   rgb=O[...,:3].astype(int);esc=f&(O[...,3]==255)&(rgb.mean(-1)<70)&(B[...,3]>0)
   for y,x in np.argwhere(esc):
     if (O[y-1:y+2,x-1:x+2,3]==254).sum()>=3:m[y,x]=True
