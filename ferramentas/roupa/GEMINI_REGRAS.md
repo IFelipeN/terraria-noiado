@@ -40,8 +40,11 @@ Formato: data | problema | causa | solução (arquivo/função)
 - 2027-01-02 | Peito na aventureira (deu certo) | - | molde pelado com rosto + imagem da roupa atual (av_f_*) + ref do peito; do resultado usei só a parte de cima (acima do cinto, topo_camisa.py, cinza ajustado pro tom atual); cinto/calça/bota ficaram os antigos
 - 2027-01-02 | Braço sumiu / perna verde aparecendo na aventureira | a roupa nova mostra o braço, mas o jogo só desenhava o corpo acima da gola; e desenhar o corpo todo deixava a perna aparecer do lado da calça | index.html: aventureira humana desenha o corpo até a linha 93 (mãos), perna fica coberta
 - 2027-01-02 | Pele humana nas mãos da aventureira (não pegava a cor da raça) | o arquivo da roupa tinha as mãos desenhadas em pele | tirar pixel de pele humana do arquivo da roupa; o corpo da raça aparece por baixo
+- 2027-01-02 | Usuário pediu SÓ o peito e eu troquei a parte de cima inteira (mangas do Gemini por cima do braço antigo = vários braços, pixel do corpo pra fora) | desobedeci o pedido e não conferi em cor escura | REGRA: fazer exatamente o que foi pedido; se o detalhe não dá pra fazer sozinho, perguntar. Conferir SEMPRE também com a roupa preta (#303030), que mostra os erros que o azul esconde
+- 2027-01-02 | Desenhar detalhe (peito) na mão ficou feio | - | não desenhar na mão; usar a roupa INTEIRA do Gemini (fluxo normal) e limpar
+- 2027-01-02 | Aventureira inteira do Gemini: buraco na calça/cinto mostrando perna (tachas do cinto viraram "pele"), tom azulado na calça, contorno marrom que não tinge, pele solta entre braço e cinto | cores parecidas com pele | calca.py: buraco dentro da calça -> cor da calça; colorido fraco -> cinza; marrom -> cinza; pele solta (<=2 vizinhos visíveis) -> coberta; corpo desenhado só até a linha 93
 
 ## Fluxo de conferência automática (fazer sem o usuário pedir)
-1. Renderizar os 3 corpos + pele verde/pano cinza + pele rosa/pano vermelho, ampliado.
+1. Renderizar os 3 corpos + pele verde/pano cinza + pele rosa/pano vermelho + ROUPA PRETA (#303030), ampliado 7-8x.
 2. Procurar: pixel de cor errada dentro do pano, buraco mostrando pele/contorno, pedaço solto, contorno magenta, pele humana sobrando (checa.py = 0).
 3. Corrigir com script, registrar aqui o problema novo e a solução, e só então mandar pro GitHub.
