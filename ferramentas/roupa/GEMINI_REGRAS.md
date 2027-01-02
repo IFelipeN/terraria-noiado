@@ -109,4 +109,4 @@ Formato: data | problema | causa | solução (arquivo/função)
 - Guardar os sprites nativos no localStorage do Gemini (__n_*) e as funções em __fn pra não redigitar a cada conversa.
 
 ## Opção "Criança" (aba Corpo da aparência)
-- Criança de qualquer raça de tamanho humano usa o corpo pequeno. SEMPRE o corpo e a roupa de menino (sem busto), mesmo se a personagem for menina, e sempre vestida (sem roupa → aventureiro). Rosto e cabelo continuam os escolhidos. Nunca usar corpo/roupa feminina adulta em criança.
+- Criança de qualquer raça de tamanho humano usa o corpo pequeno. SEMPRE o corpo e a roupa de menino (sem busto), mesmo se a personagem for menina, e sempre vestida (sem roupa → aventureiro). Rosto e cabelo continuam os escolhidos; barba e bigode somem. Nunca usar corpo/roupa feminina adulta em criança.
