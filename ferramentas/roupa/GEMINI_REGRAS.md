@@ -158,3 +158,4 @@ Formato: data | problema | causa | solução (arquivo/função)
 - Queixo/pescoço: o Flow pinta as 6 linhas logo abaixo do rosto com pele normal (não ciano). proc() trata tom de pele nessa faixa como pele (alfa 254).
 - Tom do pano (alvo do 75%): aventureiro 181; Trapos mulher 171, homem 136 (igual ao Trapos dos corpos normais).
 - NÃO usar contorno preto na pele (testado e desfeito: o Felipe não gostou). O contorno da pele fica como a paleta do corpo mapeia.
+- Trapos simples (homem forte): prompt pedindo áreas lisas, só 3 tons por material, sem ruído nem pixel solto. e_ciano() agora aceita também o ciano bem escuro do contorno (verde-azulado escuro), que vira contorno do corpo.

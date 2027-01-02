@@ -15,7 +15,7 @@ def ciano(src,dst,queixo=QUEIXO):
   v=np.clip(lum(L)*K,0,255)
   L[m,0]=0;L[m,1]=v[m];L[m,2]=v[m]
   Image.fromarray(L.astype(np.uint8)).save(dst);return int(m.sum())
-def e_ciano(a):return (a[...,1]>a[...,0]+40)&(a[...,2]>a[...,0]+40)&(np.abs(a[...,1]-a[...,2])<45)
+def e_ciano(a):return ((a[...,1]>a[...,0]+40)&(a[...,2]>a[...,0]+40)&(np.abs(a[...,1]-a[...,2])<45))|((a[...,1]>a[...,0]+20)&(a[...,2]>a[...,0]+15)&(np.abs(a[...,1]-a[...,2])<30)&(a[...,:3].mean(-1)<90))  # inclui o ciano bem escuro do contorno
 def volta(S,pal):
   # S: pixels ciano (N,3); pal: paleta da pele do corpo (M,3)
   l=S[:,1:].mean(1)/K;lp=lum(pal.astype(float))
