@@ -98,3 +98,12 @@ Formato: data | problema | causa | solução (arquivo/função)
 - Causa (achada pelo Felipe): no corpo forte a sombra do seio direito se mistura com a sombra do braço; o Gemini não sabe onde o seio termina e desenha ele menor.
 - Solução: no prompt lado a lado, avisar isso e pedir "the right one a mirror of the left one, same width, same height, shadow line under each breast at the same height and length". Se vier fraco, pedir na mesma conversa "make both breasts clearly visible… symmetrical".
 - Depois só corrigir os pixels que o Felipe confirmar (aqui: 2 buracos cor de pele na borda da blusa perto do antebraço, lado direito da tela).
+
+## Corpo das raças pequenas (25% menor) — como gerar
+- Colar o molde (corpo+rosto) via JS com uma LINHA GUIA CIANO horizontal em y=704 (canvas 1024) e pedir "the soles of her feet stand exactly on the cyan horizontal line… then remove the cyan line". Cabeça igual, corpo abaixo do pescoço encurtado.
+- Um corpo por CONVERSA NOVA (na mesma conversa o Gemini devolve a imagem sem mudar).
+- Se errar a altura, não adianta pedir correção na mesma conversa (devolve igual): abrir conversa nova.
+- NUNCA usar o botão "Editar" do Gemini (pedido do Felipe: estraga tudo). Sempre prompt novo.
+- Palavra "mannequin"/"character creator" faz ele redesenhar tudo sem rosto → não usar.
+- Base64 digitado pode perder caracteres: conferir tamanho + soma de verificação antes (imagem corrompida sai vazia e o Gemini responde "unsafe").
+- Guardar os sprites nativos no localStorage do Gemini (__n_*) e as funções em __fn pra não redigitar a cada conversa.
