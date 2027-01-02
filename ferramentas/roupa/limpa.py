@@ -7,7 +7,8 @@ def analisa(L,corpo=None):
   la=L[...,3]>0;H,W=la.shape;rgb=L[...,:3].astype(int)
   lab,n=ndimage.label(la,structure=np.ones((3,3)));sz=ndimage.sum(la,lab,range(1,n+1))
   main=np.argmax(sz)+1
-  ilha=la&(lab!=main)
+  peq=np.isin(lab,[i+1 for i in range(n) if sz[i]<8])
+  ilha=la&(lab!=main)&peq
   esp=np.zeros_like(la);cor=np.zeros_like(la)
   for y in range(H):
     for x in range(W):
