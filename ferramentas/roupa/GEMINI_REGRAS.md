@@ -157,3 +157,4 @@ Formato: data | problema | causa | solução (arquivo/função)
 - Trapos pequeno (jan/2027): referência ciano feita por máscara (ciano_mascara): pele = corpo humano sem roupa por cima (ou alfa 254) e corpo pequeno inteiro, abaixo do queixo. Não usar o filtro de cor avermelhada aqui: o couro marrom viraria ciano.
 - Queixo/pescoço: o Flow pinta as 6 linhas logo abaixo do rosto com pele normal (não ciano). proc() trata tom de pele nessa faixa como pele (alfa 254).
 - Tom do pano (alvo do 75%): aventureiro 181; Trapos mulher 171, homem 136 (igual ao Trapos dos corpos normais).
+- Contorno da pele (ciano escuro ou verde-azulado escuro na borda da figura) vira preto (22,22,24), igual ao contorno da roupa. Mapeado pela paleta ele ficava verde-oliva no goblin (Felipe pediu preto).
