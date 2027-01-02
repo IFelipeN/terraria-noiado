@@ -128,3 +128,5 @@ Formato: data | problema | causa | solução (arquivo/função)
 - Processo Trapos: orc_pq.py (proc sem clarear o cinza, sem calca). No jogo, corpo pequeno com Trapos usa yc=130 (pé descalço aparece).
 - Processo elfo: elfo_pq.py (proc + da linha 60 pra baixo volta a cor da captura onde o proc achou "pele" no brilho do couro).
 - Teste de vazamento com pele verde não serve pro elfo (a capa padrão é verde): olhar com pele rosa e roupa vermelha.
+- Pixel de pele na cintura: marcar só pixel solto colado na roupa. A faixa verde colada no braço é a borda de dentro do próprio braço, não é vazamento (o Felipe corrigiu: "do outro lado você está selecionando os braços").
+- Depois de corrigir, gerar a imagem de conferência de novo a partir do arquivo novo antes de mostrar (mandei uma imagem velha e pareceu que a correção não tinha pegado).
