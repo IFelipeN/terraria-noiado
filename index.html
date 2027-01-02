@@ -2059,7 +2059,7 @@ function charObj(raca,sx){const d=SPR[raca]?.[sx];if(!d)return null;const k=raca
     Object.assign(o,{ok:true,d,W:c.width,H:c.height,D,skin:!e?null:e.skin?at(...e.skin):at(e.xs[0],e.rows[1]+1),lash:!e?null:e.lash?at(...e.lash):at(e.xs[0]+1,e.rows[0]-1),cache:new Map()});
     if(k===chKey)CH=o;drawChar(null,performance.now()/1000)};im.src=d.src;return null}
 /* ---------- manequim: personagem montado por peças (teste com a Humana) ---------- */
-const MQV='48';/* troque este número sempre que mudar algum arquivo da pasta manequim */
+const MQV='49';/* troque este número sempre que mudar algum arquivo da pasta manequim */
 const MQ={},MQP=['presas_m6','presas_f6','cabelo_espetado','cabelo_juba','roupa_aventureiro_gf_magro','roupa_aventureiro_gf_medio','roupa_aventureiro_gf_forte','roupa_aventureiro_gm_magro','roupa_aventureiro_gm_medio','roupa_aventureiro_gm_forte','corpo_gf','corpo_gf_magro','corpo_gf_forte','corpo_gm','corpo_gm_magro','corpo_gm_forte','rosto_f6','rosto_m6','rosto_f6s','rosto_m6s','corpo_f','corpo_f_magro','corpo_f_forte','corpo_m','corpo_m_magro','corpo_m_forte','rosto_f1','rosto_m1','cabelo_curto','cabelo_rabo','cabelo_coque','cabelo_longo','cabelo_tras','cabelo_trancas','rosto_m2','rosto_f2','barba_longa','cabelo_volumoso','bigode_ralo_m3','bigode_ralo_f3','cabelo_longo_liso','cabelo_coroa','rosto_m4','rosto_f4','rosto_m5','rosto_f5','cabelo_repicado','cabelo_chanel','cabelo_liso_trancas','rosto_m3','rosto_f3','orelha','barba_cheia','barba_rala','bigode_escovinha','roupa_aventureiro_magro','roupa_aventureiro_medio','roupa_aventureiro_forte','roupa_aventureiro_m_magro','roupa_aventureiro_m_medio','roupa_aventureiro_m_forte'];
 const MQC={magro:'corpo_f_magro',medio:'corpo_f',forte:'corpo_f_forte'},MQCm={magro:'corpo_m_magro',medio:'corpo_m',forte:'corpo_m_forte'};
 /* raças grandes: 10 pixels mais altas e mais largas, mesma cabeça do humano (cabelo, rosto, barba e orelha servem igual) */
@@ -2111,11 +2111,11 @@ const MQO=new Map();
 /* recolore só a íris: pixels médios (nem contorno escuro, nem pele) perto do branco dos olhos */
 /* cor do olho: só a íris, que fica nas mesmas linhas do branco do olho e encostada nele; nunca pálpebra, sobrancelha ou pele (nem a verde do goblin).
    Os pixels são escolhidos na camada original (ref) e pintados na que vai pra tela (img) */
-const MQ_IRIS={rosto_f5:[[44,32],[46,32],[54,32],[56,32]],rosto_m5:[[44,32],[45,32],[54,32],[55,32]]};
+const MQ_IRIS={rosto_m6:[[45,30],[44,31],[45,31],[53,30],[54,30],[54,31],[55,31]],rosto_m6s:[[45,30],[44,31],[45,31],[53,30],[54,30],[54,31],[55,31]],rosto_f6:[[44,30],[45,30],[44,31],[45,31],[44,32],[45,32],[54,30],[54,31],[55,31],[54,32],[55,32]],rosto_f6s:[[44,30],[45,30],[44,31],[45,31],[44,32],[45,32],[54,30],[54,31],[55,31],[54,32],[55,32]],rosto_f5:[[44,32],[46,32],[54,32],[56,32]],rosto_m5:[[44,32],[45,32],[54,32],[55,32]]};
 function mqOlho(img,hex,nk,ref){const k=(nk||img.src)+hex;if(MQO.has(k))return MQO.get(k);ref=ref||img;const W=img.width,H=img.height,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(img,0,0);const D=g.getImageData(0,0,W,H),p=D.data;
   const r=document.createElement('canvas');r.width=W;r.height=H;const rg=r.getContext('2d');rg.drawImage(ref,0,0);const q=rg.getImageData(0,0,W,H).data;
   /* rostos com olheira e pálpebra colorida: a íris vai marcada pixel a pixel, o resto do olho não pinta */
-  const ir=MQ_IRIS[(nk||'').split(':')[1]];if(ir){const col=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));ir.forEach(([x,y])=>{const i=(y*W+x)*4,s=q[i]+q[i+1]+q[i+2],f=Math.min(1.25,Math.max(.55,s/250));for(let z=0;z<3;z++)p[i+z]=Math.min(255,col[z]*f)});g.putImageData(D,0,0);MQO.set(k,c);return c}
+  const ir=MQ_IRIS[(nk||'').split(':')[1]];if(ir){const col=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));ir.forEach(([x,y])=>{const i=(y*W+x)*4,s=q[i]+q[i+1]+q[i+2],f=Math.min(1.25,Math.max(.8,s/250));for(let z=0;z<3;z++)p[i+z]=Math.min(255,col[z]*f)});g.putImageData(D,0,0);MQO.set(k,c);return c}
   const br=i=>{const m=Math.min(q[i],q[i+1],q[i+2]),M=Math.max(q[i],q[i+1],q[i+2]);return q[i+3]&&m>190&&M-m<45};let pts=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(br((y*W+x)*4))pts.push([x,y]);
   if(pts.length){const y0p=Math.min(...pts.map(t=>t[1]));pts=pts.filter(t=>t[1]<=y0p+3);const xs=[...new Set(pts.map(t=>t[0]))].sort((a,b)=>a-b),gr=[];xs.forEach(x=>{const u=gr[gr.length-1];if(u&&x-u[1]<=4)u[1]=x;else gr.push([x,x])});
     const col=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
