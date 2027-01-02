@@ -49,3 +49,19 @@ Formato: data | problema | causa | solução (arquivo/função)
 1. Renderizar os 3 corpos + pele verde/pano cinza + pele rosa/pano vermelho + ROUPA PRETA (#303030), ampliado 7-8x.
 2. Procurar: pixel de cor errada dentro do pano, buraco mostrando pele/contorno, pedaço solto, contorno magenta, pele humana sobrando (checa.py = 0).
 3. Corrigir com script, registrar aqui o problema novo e a solução, e só então mandar pro GitHub.
+
+## Problema: anexo do Drive fica com ícone genérico e o Gemini não abre a imagem
+- Solução: colar a imagem direto no campo via JS (DataTransfer + ClipboardEvent 'paste'), com o PNG reduzido (corte do sprite, NEAREST, paleta de 32 cores, ~2 KB, base64 gerado no shell e colado inteiro). Esperar 7 s e conferir a miniatura antes de enviar.
+
+## Problema: Gemini alongou as botas ~8 blocos para baixo (bbox até 976 em vez de 912)
+- Solução: conferir o perfil das linhas contra o molde (largura por linha a cada 48 px). No pedido seguinte, dizer "the boots must end exactly where her feet end in the original naked woman image".
+
+## Problema: pedido de busto "noticeable" sai quase liso
+- Solução: pedir de novo na mesma conversa com força: "MUCH bigger and obvious… bulge out past the chest line… dark shadow line under them… Change ONLY the chest area". Na 2ª tentativa funcionou.
+
+## Rework do corpo feminino humano (busto) — deu certo de primeira
+- Backup antes: manequim/backup_corpo_f_original/.
+- Gemini: molde_fem_f_{medio,magro,forte} COM rosto, um por vez na mesma conversa. Prompt: "more defined bust with two rounded breast shapes, soft shading and a darker curved line under each one, medium natural size (not huge), slightly narrower waist… Keep the head and face exactly the same… Only change the chest and waist." Magro e forte: "Perfect. Now do exactly the same edit on this new image…".
+- Conversão (gem/corpo_novo.py): amostra o centro de cada bloco 6x6 do zoom do __moda, troca pela cor mais próxima da paleta do corpo original (assim a troca de cor de pele continua funcionando), linha do corpo = linha do zoom + 8.
+- Problema: a boca do molde vazou no queixo. Solução: restaurar do original as linhas 0–45 (cabeça+pescoço, que já são iguais às do homem).
+- Problema: 4 px a mais na axila da magra. Solução: zerar tudo que era transparente no corpo original (silhueta idêntica, nenhuma roupa vaza). Conferir com checa.py (deu 0).
