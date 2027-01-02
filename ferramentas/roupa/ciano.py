@@ -112,3 +112,28 @@ def ciano_mascara(src,dst,esq,dir,queixo=40):
   v=np.clip(lum(L)*K,0,255)
   L[m,0]=0;L[m,1]=v[m];L[m,2]=v[m]
   Image.fromarray(L.astype(np.uint8)).save(dst);return int(m.sum())
+def alca(cap,corpo,out,**kw):
+  # roupa começa na linha 43 (queixo vem da cabeça), mas o pano que sobe acima disso (alça no ombro) volta:
+  # nas linhas 40-42 entra o pano (cinza e o contorno colado nele); o resto dessas linhas vem do corpo (pescoço), marcado como pele
+  from scipy import ndimage
+  proc(cap,corpo,out,topo=43,**kw);proc(cap,corpo,'/tmp/_t40.png',topo=40,**kw)
+  A=np.asarray(Image.open(out).convert('RGBA')).copy();T=np.asarray(Image.open('/tmp/_t40.png').convert('RGBA')).astype(int)
+  B=np.asarray(Image.open(corpo).convert('RGBA'))
+  f=np.zeros(A.shape[:2],bool);f[40:43]=True
+  rgb=T[...,:3];pano=(T[...,3]==255)&(rgb.max(-1)-rgb.min(-1)<=26)&(rgb.mean(-1)>60)&f
+  if not pano.any():return 0
+  junto=ndimage.binary_dilation(pano)&(T[...,3]==255)&f
+  m=pano|junto
+  A[m]=T[m].astype(np.uint8)
+  resto=f&~m&(B[...,3]>0)
+  A[resto,:3]=B[resto,:3];A[resto,3]=254
+  Image.fromarray(A).save(out);return int(m.sum())
+def pescoco_entidade(out,corpo,y0=43,y1=49):
+  # o começo do pescoço tem que ser igual ao esqueleto entidade: pele da roupa nessas linhas vira o pixel do corpo
+  O=np.asarray(Image.open(out).convert('RGBA')).copy();B=np.asarray(Image.open(corpo).convert('RGBA'))
+  f=np.zeros(O.shape[:2],bool);f[y0:y1]=True
+  m=f&(O[...,3]==254)&(B[...,3]>0)
+  rgb=O[...,:3].astype(int);esc=f&(O[...,3]==255)&(rgb.mean(-1)<70)&(B[...,3]>0)
+  for y,x in np.argwhere(esc):
+    if (O[y-1:y+2,x-1:x+2,3]==254).sum()>=3:m[y,x]=True
+  O[m,:3]=B[m,:3];O[m,3]=254;Image.fromarray(O).save(out);return int(m.sum())

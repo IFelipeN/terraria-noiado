@@ -162,3 +162,4 @@ Formato: data | problema | causa | solução (arquivo/função)
 - Queixo: a roupa pequena começa na linha 43 (topo=43), não 40. As 3 linhas de cima o Flow desenhava por cima do queixo; agora o queixo e o começo do pescoço vêm da cabeça (corpo), igual sem roupa. Aprovado pelo Felipe no Trapos.
 - Sujeira verde-azulada que sobra na roupa (não é ciano nem pano) → contorno bem escuro (20,18,20): proc(sujeira=True). Aprovado no Trapos.
 - Quando o Felipe apontar um problema numa roupa sem dizer o sexo: olhar os DOIS sexos, mostrar e perguntar qual é antes de mexer (errei a alça do Trapos: mexi no homem, era a mulher).
+- Cabeça e começo do pescoço SEMPRE iguais ao esqueleto entidade: o ciano só serve pra achar a pele. Depois: linhas 40-42 vêm da cabeça (topo=43) e nas linhas 43-48 a pele da roupa vira o pixel do corpo (pescoco_entidade). Pano que passa por ali fica.
