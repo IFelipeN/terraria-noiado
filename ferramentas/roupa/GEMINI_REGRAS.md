@@ -159,3 +159,5 @@ Formato: data | problema | causa | solução (arquivo/função)
 - Tom do pano (alvo do 75%): aventureiro 181; Trapos mulher 171, homem 136 (igual ao Trapos dos corpos normais).
 - NÃO usar contorno preto na pele (testado e desfeito: o Felipe não gostou). O contorno da pele fica como a paleta do corpo mapeia.
 - Trapos simples (homem forte): prompt pedindo áreas lisas, só 3 tons por material, sem ruído nem pixel solto. e_ciano() agora aceita também o ciano bem escuro do contorno (verde-azulado escuro), que vira contorno do corpo.
+- Queixo: a roupa pequena começa na linha 43 (topo=43), não 40. As 3 linhas de cima o Flow desenhava por cima do queixo; agora o queixo e o começo do pescoço vêm da cabeça (corpo), igual sem roupa. Aprovado pelo Felipe no Trapos.
+- Sujeira verde-azulada que sobra na roupa (não é ciano nem pano) → contorno bem escuro (20,18,20): proc(sujeira=True). Aprovado no Trapos.
