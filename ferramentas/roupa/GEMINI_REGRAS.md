@@ -152,3 +152,5 @@ Formato: data | problema | causa | solução (arquivo/função)
 - Pontinho claro isolado no pano (ruído do Flow) → mediana dos vizinhos.
 - Fivela: o Felipe quer pintada com a cor da roupa, como antes (não prata). O Flow pinta bege → vira cinza.
 - Conferir bbox da captura contra a referência (±1 px). Se o Flow esticar a perna e não corrigir em 2-3 tentativas, propor tirar linhas repetidas da calça (mostrar em amarelo e perguntar). Pedir pro Flow corrigir na própria imagem dele piorou (esticou mais).
+- Fivela virou acessório separado (manequim/fivela_aventureiro_p{f,m}_{magro,medio,forte}.png), desenhada por cima da roupa e sempre prata (não pega cor da roupa nem da raça). A roupa por baixo continua com a fivela cinza. Recorte: diferença entre proc(fivela=True) e proc(fivela=False).
+- Todo arquivo da lista MQP tem que existir: se um faltar, o carregamento nunca termina e o manequim some.
