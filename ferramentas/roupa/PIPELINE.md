@@ -7,3 +7,14 @@
 6. croma.croma: ruído de cor (tom) substituído pelo tom dos vizinhos, mantendo o brilho.
 7. contorno avermelhado na borda do tecido cinza -> contorno neutro escuro.
 8. Checagem: /tmp/it/checa.py (pele verde-pura abaixo do pescoço) + olhar o zoom 6-8x antes de mandar.
+9. Gola: abaixo de (topo da roupa + 2) NENHUM buraco — todo pixel do corpo é coberto pela roupa (a fivela/presilha da capa estava deixando pele aparecer).
+10. Só entrega com checa.py = 0 em TODAS as raças e tamanhos (pele verde-pura) e depois de olhar a gola e as bordas ampliadas.
+
+## Problemas já vistos (não repetir)
+- pele humana na gola (não troca pro tom da raça)
+- braço saindo pela manga / corpo aparecendo (buracos)
+- ombreira de metal confundida com pescoço
+- contorno roxo/rosado do magenta e pontinhos verdes/azuis de ruído no cinza
+- pixels soltos fora do boneco
+- remendo espalhado que apaga músculos (não tapar: pedir outra imagem)
+- pele aparecendo na presilha da capa
