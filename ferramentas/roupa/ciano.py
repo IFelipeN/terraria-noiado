@@ -20,18 +20,71 @@ def volta(S,pal):
   # S: pixels ciano (N,3); pal: paleta da pele do corpo (M,3)
   l=S[:,1:].mean(1)/K;lp=lum(pal.astype(float))
   return pal[np.abs(l[:,None]-lp[None,:]).argmin(1)]
-def proc(cap,corpo,out,topo=40,clarear=False):
+def proc(cap,corpo,out,topo=40,clarear=False,fivela=False):
   # cap: recorte 492x696 da captura (coluna 0 = coluna 0 do corpo, linha 0 = linha 8 do corpo), blocos 6x6
   Z=np.asarray(Image.open(cap).convert('RGB')).astype(int);S=Z[3::6,3::6][:116,:82]
   B=np.asarray(Image.open(corpo).convert('RGBA')).astype(int);pal=np.unique(B[B[...,3]>0][:,:3],axis=0)
   r,g,b=S[...,0],S[...,1],S[...,2]
-  fundo=((r>150)&(g<110)&(b>150)&(r-g>80)&(b-g>60))|((r>g+35)&(b>g+35))  # fundo e franja magenta
+  fundo=(r>150)&(g<110)&(b>150)&(r-g>80)&(b-g>60)
+  # franja arroxeada (fundo magenta misturado no contorno): só some se encostar no fundo; dentro da figura vira cinza escuro do mesmo brilho
+  from scipy import ndimage
+  roxo=(r>g+35)&(b>g+35)&~fundo
+  borda=roxo&ndimage.binary_dilation(fundo)
+  fundo=fundo|borda
+  den=roxo&~borda
+  S=S.copy();S[den]=np.repeat(S[den].mean(1,keepdims=True).astype(int),3,1)
+  r,g,b=S[...,0],S[...,1],S[...,2]
   L=np.zeros((130,82,4),np.uint8);A=L[8:124]
   ok=~fundo;ok[:topo-8]=False
   A[ok,:3]=S[ok];A[ok,3]=255
   sk=ok&e_ciano(S)
   A[sk,:3]=volta(S[sk],pal);A[sk,3]=254
+  # pontinho solto (ruído do Flow) no meio do pano cinza: vira a cor mediana dos vizinhos
+  rgb=A[...,:3].astype(int);sat=rgb.max(-1)-rgb.min(-1);ve=A[...,3]==255
+  cinza=ve&(sat<=26)
+  for y in range(1,115):
+    for x in range(1,81):
+      if ve[y,x] and sat[y,x]>26:
+        viz=cinza[y-1:y+2,x-1:x+2].sum()
+        if viz>=5:A[y,x,:3]=np.median(rgb[y-1:y+2,x-1:x+2][cinza[y-1:y+2,x-1:x+2]],0).astype(np.uint8)
+  # pontinho claro isolado (ruído branco/acinzentado do Flow) no pano: vira a mediana dos vizinhos
+  rgb=A[...,:3].astype(int);lm=rgb.mean(-1);ve=A[...,3]==255
+  for y in range(1,115):
+    for x in range(1,81):
+      if not ve[y,x]:continue
+      jan=ve[y-1:y+2,x-1:x+2].copy();jan[1,1]=False
+      if jan.sum()<7:continue
+      vz=lm[y-1:y+2,x-1:x+2][jan];md=np.median(vz)
+      if lm[y,x]-md>40 and (vz>md+30).sum()<=1:A[y,x,:3]=np.median(rgb[y-1:y+2,x-1:x+2][jan],0).astype(np.uint8)
+  if fivela:
+    # fivela: pedacinho claro no cinto (o Flow pinta bege) vira cinza, pra pegar a cor da roupa como antes
+    from scipy import ndimage
+    rgb=A[...,:3].astype(int);lm=rgb.mean(-1);ve=A[...,3]==255
+    esc=(A[...,3]>0)&(lm<50)
+    # cinto: primeira linha (do meio da figura pra baixo) com 10+ pixels pretos seguidos; a fivela fica nessa faixa de 4 linhas, perto do centro
+    ys,xs=np.nonzero(A[...,3]>0);y0,y1=ys.min(),ys.max();xc=(xs.min()+xs.max())/2
+    def corrida(l):
+      m=b=0
+      for v in l:b=b+1 if v else 0;m=max(m,b)
+      return m
+    cand=np.zeros_like(ve)
+    for y in range(int(y0+(y1-y0)*0.4),int(y0+(y1-y0)*0.8)):
+      if corrida(esc[y])>=10:cand[y:y+4]=True;break
+    # fivela bege (o Flow às vezes pinta ela bege/dourada): tom quente claro no meio da cintura
+    q=np.zeros_like(ve);q[int(y0+(y1-y0)*0.4):int(y0+(y1-y0)*0.8)]=True
+    cand|=q&(rgb[...,0]-rgb[...,2]>25)&(lm>90)
+    cand[:,:int(xc-10)]=False;cand[:,int(xc+11):]=False
+    cand&=ve&(lm>95)
+    cand&=~ndimage.binary_erosion(cand|~ve,iterations=0) if False else cand
+    lb,n=ndimage.label(cand)
+    for k in range(1,n+1):
+      c=lb==k
+      if c.sum()>30:continue
+      l=lm[c].astype(float)
+      A[...,0][c]=A[...,1][c]=A[...,2][c]=np.clip(l,0,255).astype(np.uint8)  # fivela vira cinza: pega a cor da roupa, como antes
   if clarear:
+    # cinza da roupa: escala pra o tom claro do pano (75%) ficar em 181, como no aventureiro que já estava bom
     rgb=A[...,:3].astype(float);la=A[...,3]==255;sat=rgb.max(-1)-rgb.min(-1);gz=la&(sat<=26)&(rgb.mean(-1)>40)
-    for c in range(3):A[...,c][gz]=np.clip(rgb[...,c][gz]*1.38,0,255).astype(np.uint8)
+    k=181/np.percentile(rgb.mean(-1)[gz],75)
+    for c in range(3):A[...,c][gz]=np.clip(rgb[...,c][gz]*k,0,255).astype(np.uint8)
   Image.fromarray(L).save(out);return int(ok.sum()),int(sk.sum())

@@ -142,3 +142,13 @@ Formato: data | problema | causa | solução (arquivo/função)
 - REGRA DO FELIPE (não esquecer): NÃO copiar pixel do corpo pra dentro do sprite vestido só porque o Gemini desenhou alguma coisa ali. Pixel "fodido" (pele sobrando do lado da capa, pedaço de corpo fora da roupa, sujeira) → REMOVER (fica transparente, aparece o fundo). Furo dentro da roupa → analisar a imagem e tapar com a cor da roupa em volta. Se estiver em dúvida, marcar e trazer pra ele analisar, ou gerar de novo no Flow.
 - ERRO: pintar com a cor da raça tudo que tivesse cor da paleta do corpo deixou parte da ombreira verde (a armadura usa cores parecidas com a pele). Solução: a pele de verdade dentro do sprite vestido vai marcada com alfa 254; só ela pega a cor da raça nas roupas coloridas.
 - Pixel de pele colado na roupa/armadura: primeiro PINTAR com a cor da peça do lado (capa → cor da capa, ombreira → prata/bege da ombreira). Só apagar se for pixel solto fora da silhueta.
+
+## Pele em ciano (jan/2027) — jeito novo das roupas pequenas
+- Problema: o script adivinhava o que era pele na imagem do Gemini e juntava com o esqueleto entidade → pé pra fora, sombra em volta, pele manchada, couro virando pele.
+- Solução: a referência (ferramentas/roupa/pequenos/ciano/) tem a pele do pescoço pra baixo pintada em tons de ciano (ciano.py: ciano()). O prompt manda manter a pele exatamente nesse ciano e não usar ciano na roupa. Na volta (ciano.py: proc()), ciano → tom da pele do corpo pelo brilho (alfa 254); o resto fica como o Flow desenhou. Nenhum pixel do esqueleto entra.
+- Pedacinhos claros soltos na referência (fivela) NÃO viram ciano (componentes ≤20 px ficam como estão), senão o Flow apaga a fivela.
+- Franja arroxeada: só apaga se encostar no fundo; dentro da figura vira cinza escuro (senão abre buraco, ex.: entre as pernas do homem forte).
+- Brilho do cinza: não usar ×1.38 fixo. Escala pra o 75% do pano ficar em 181 (o Flow às vezes desenha a blusa bem mais clara → estourava no branco, ex.: mulher forte).
+- Pontinho claro isolado no pano (ruído do Flow) → mediana dos vizinhos.
+- Fivela: o Felipe quer pintada com a cor da roupa, como antes (não prata). O Flow pinta bege → vira cinza.
+- Conferir bbox da captura contra a referência (±1 px). Se o Flow esticar a perna e não corrigir em 2-3 tentativas, propor tirar linhas repetidas da calça (mostrar em amarelo e perguntar). Pedir pro Flow corrigir na própria imagem dele piorou (esticou mais).
