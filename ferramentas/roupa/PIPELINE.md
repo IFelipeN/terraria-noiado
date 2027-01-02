@@ -1,0 +1,9 @@
+# Pipeline de roupa (Gemini -> camada)
+1. Molde: UM boneco por imagem, bloco 8 (grandes) — corpo pelado no magenta.
+2. Captura: no navegador, cor MAIS COMUM dentro de cada bloco (ignora a borda), desenhada em bloco 6/7 e salva por zoom (PNG).
+3. paleta.gera(ncor=0): fundo magenta fora; pescoço aberto só na largura do pescoço do corpo; pele fora do pescoço -> tecido vizinho; buraco no corpo -> tecido vizinho.
+4. limpa.conserta: ilhas soltas fora, pontos soltos raros, tons verde/azul/roxo -> vizinho ou contorno.
+5. ruído no cinza: pixel meio colorido cercado de cinza -> cinza.
+6. croma.croma: ruído de cor (tom) substituído pelo tom dos vizinhos, mantendo o brilho.
+7. contorno avermelhado na borda do tecido cinza -> contorno neutro escuro.
+8. Checagem: /tmp/it/checa.py (pele verde-pura abaixo do pescoço) + olhar o zoom 6-8x antes de mandar.
