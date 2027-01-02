@@ -180,3 +180,17 @@ def pescoco_entidade(out,corpo,y0=43,y1=49):
   for y,x in np.argwhere(esc):
     if (O[y-1:y+2,x-1:x+2,3]==254).sum()>=3:m[y,x]=True
   O[m,:3]=B[m,:3];O[m,3]=254;Image.fromarray(O).save(out);return int(m.sum())
+def parte3(raw,i,out,y0=332):
+  # imagem com 3 corpos (escala 3, começando em x=2, y=338): tira o corpo i (0 magro,1 médio,2 forte) e monta no formato de 6x6 que o proc usa
+  Z=np.asarray(Image.open(raw).convert('RGB'))
+  S=np.zeros((116,82,3),np.uint8)
+  for r in range(116):
+    for c in range(82):
+      x=2+3*(85+i*85+c)+1;y=338+3*r+1-y0
+      S[r,c]=Z[y,x] if 0<=y<Z.shape[0] and x<Z.shape[1] else [255,0,255]
+  Image.fromarray(np.kron(S,np.ones((6,6,1),np.uint8))).save(out)
+def parte16(raw,i,out):
+  # captura 1020x348 (amostra 340x116 desenhada a 3x): corpo i (0 magro,1 médio,2 forte) no formato 6x6 do proc
+  Z=np.asarray(Image.open(raw).convert('RGB'))[1::3,1::3][:116,:340]
+  S=Z[:,85+i*85:85+i*85+82]
+  Image.fromarray(np.kron(S,np.ones((6,6,1),np.uint8))).save(out)
