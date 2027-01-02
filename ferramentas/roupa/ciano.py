@@ -88,3 +88,12 @@ def proc(cap,corpo,out,topo=40,clarear=False,fivela=False):
     k=181/np.percentile(rgb.mean(-1)[gz],75)
     for c in range(3):A[...,c][gz]=np.clip(rgb[...,c][gz]*k,0,255).astype(np.uint8)
   Image.fromarray(L).save(out);return int(ok.sum()),int(sk.sum())
+def ciano_mascara(src,dst,esq,dir,queixo=40):
+  # esq/dir: máscaras de pele no tamanho do corpo (130x82); lado = linhas 8..124, esquerda em x=0, direita em x=85
+  L=np.asarray(Image.open(src).convert('RGBA')).astype(float)
+  m=np.zeros(L.shape[:2],bool)
+  e=esq.copy();e[:queixo]=False;d=dir.copy();d[:queixo]=False
+  m[:,:82]|=e[8:124];m[:,85:167]|=d[8:124]
+  v=np.clip(lum(L)*K,0,255)
+  L[m,0]=0;L[m,1]=v[m];L[m,2]=v[m]
+  Image.fromarray(L.astype(np.uint8)).save(dst);return int(m.sum())
